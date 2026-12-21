@@ -176,9 +176,10 @@ function App() {
         return;
       }
       const registration = await navigator.serviceWorker.ready;
-      const keyResponse = await fetch(`${supabaseUrl}/functions/v1/send-push`);
-      const keyData = await keyResponse.json();
-      if (!keyResponse.ok || !keyData.publicKey) throw new Error('Não foi possível obter a chave pública de notificações.');
+      const { data: keyData, error: keyError } = await supabase.functions.invoke('send-push', {
+        body: { action: 'get-public-key' }
+      });
+      if (keyError || !keyData?.publicKey) throw new Error(keyError?.message || 'Não foi possível obter a chave pública de notificações.');
       const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({
         userVisibleOnly: true,
         applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
