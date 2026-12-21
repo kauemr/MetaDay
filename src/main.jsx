@@ -7,8 +7,10 @@ import './style.css';
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
-const today = () => new Date().toISOString().slice(0, 10);
-const lastSevenDays = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setUTCHours(12, 0, 0, 0); d.setUTCDate(d.getUTCDate() - (6 - i)); return d.toISOString().slice(0, 10); });
+const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const today = () => dateKey(new Date());
+const lastSevenDays = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() - (6 - i)); return dateKey(d); });
+const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
 const starter = { habits: [{ id: 'h1', title: 'Beber água ao acordar', completed: false }, { id: 'h2', title: 'Planejar meu dia', completed: false }], goals: [{ id: 'g1', title: 'Concluir uma tarefa importante', completed: false }], water: 0, target: 2000 };
 
 function readDemo() {
@@ -29,6 +31,7 @@ function App() {
   const [goalText, setGoalText] = useState('');
   const [notice, setNotice] = useState('');
   const [historyRows, setHistoryRows] = useState([]);
+  const [selectedCalendarHabit, setSelectedCalendarHabit] = useState('');
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -40,6 +43,14 @@ function App() {
   const bestDay = bestDayCount ? dailyCounts.find(item => item.count === bestDayCount)?.day : null;
   const bestDayLabel = bestDay ? new Date(bestDay + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long' }) : 'Ainda sem registros';
   const streak = (() => { let total = 0; for (let i = weekDays.length - 1; i >= 0; i--) { if (dailyCounts[i].count > 0) total++; else break; } return total; })();
+  const calendarHabit = data.habits.find(habit => habit.id === selectedCalendarHabit) || data.habits[0];
+  const calendarNow = new Date();
+  const calendarYear = calendarNow.getFullYear();
+  const calendarMonth = calendarNow.getMonth();
+  const calendarMonthLabel = calendarNow.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const calendarOffset = new Date(calendarYear, calendarMonth, 1).getDay();
+  const calendarDayCount = new Date(calendarYear, calendarMonth + 1, 0).getDate();
+  const calendarCells = [...Array(calendarOffset).fill(null), ...Array.from({ length: calendarDayCount }, (_, i) => dateKey(new Date(calendarYear, calendarMonth, i + 1)))];
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -65,12 +76,11 @@ function App() {
     let active = true;
     (async () => {
       const date = today();
-      const days = lastSevenDays();
       const [h, g, w, history] = await Promise.all([
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
         supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
-        supabase.from('habit_completions').select('completed_on').gte('completed_on', days[0]).lte('completed_on', days[6])
+        supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', monthStart()).lte('completed_on', date)
       ]);
       if (!active) return;
       const error = h.error || g.error || w.error || history.error;
@@ -118,8 +128,7 @@ function App() {
           setNotice('Não foi possível salvar o histórico: ' + historyResult.error.message);
           return;
         }
-        const days = lastSevenDays();
-        const { data: rows, error: historyError } = await supabase.from('habit_completions').select('completed_on').gte('completed_on', days[0]).lte('completed_on', days[6]);
+        const { data: rows, error: historyError } = await supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', monthStart()).lte('completed_on', today());
         if (!historyError) setHistoryRows(rows || []);
       }
     }
@@ -158,6 +167,7 @@ function App() {
     <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button></div><p className="footnote">Acompanhe seu registro diário. A quantidade ideal varia de pessoa para pessoa.</p></div>
     <div className="panel history-panel"><div className="panel-heading"><div><p className="eyebrow">SEUS ÚLTIMOS 7 DIAS</p><h2>Histórico de hábitos</h2></div><Activity className="heading-icon"/></div><p className="history-caption">Conclusões registradas por dia. O histórico começa a contar a partir desta atualização.</p><div className="history-chart">{lastSevenDays().map(day => { const count = historyRows.filter(row => row.completed_on === day).length; const max = Math.max(1, ...lastSevenDays().map(d => historyRows.filter(row => row.completed_on === d).length)); return <div className="history-day" key={day}><strong>{count}</strong><div className="history-track"><i style={{height: (count ? Math.max(10, count / max * 100) : 3) + '%'}}/></div><span>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>; })}</div><p className="history-total"><strong>{historyRows.length}</strong> conclusões registradas nesta semana</p></div>
     <div className="panel insights-panel"><div className="panel-heading"><div><p className="eyebrow">SEU DESEMPENHO</p><h2>Resumo da semana</h2></div><Sparkles className="heading-icon"/></div><div className="insights-grid"><div className="insight-item"><span>Conclusão de hoje</span><strong>{progress}%</strong><small>{completed} de {data.habits.length} hábitos</small></div><div className="insight-item"><span>Melhor dia</span><strong className="insight-day">{bestDayLabel}</strong><small>{bestDayCount} {bestDayCount === 1 ? 'conclusão' : 'conclusões'}</small></div><div className="insight-item"><span>Total na semana</span><strong>{weeklyTotal}</strong><small>conclusões registradas</small></div><div className="insight-item"><span>Sequência atual</span><strong>{streak} {streak === 1 ? 'dia' : 'dias'}</strong><small>dias seguidos com registros</small></div></div><p className="history-caption">A sequência considera dias consecutivos com pelo menos um hábito concluído, incluindo hoje.</p></div>
+    <div className="panel calendar-panel"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA AO LONGO DO MÊS</p><h2>Calendário de hábitos</h2></div><CalendarDays className="heading-icon"/></div><div className="calendar-controls">{data.habits.length ? <select aria-label="Escolher hábito" value={calendarHabit?.id || ''} onChange={e=>setSelectedCalendarHabit(e.target.value)}>{data.habits.map(habit=><option key={habit.id} value={habit.id}>{habit.title}</option>)}</select> : <p className="empty">Adicione um hábito para começar seu calendário.</p>}<strong>{calendarMonthLabel}</strong></div>{calendarHabit && <><div className="calendar-weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(day=><span key={day}>{day}</span>)}</div><div className="calendar-grid">{calendarCells.map((day, index)=>{const marked=day && historyRows.some(row=>row.habit_id===calendarHabit.id && row.completed_on===day);const isToday=day===today();return <div key={day || `blank-${index}`} className={'calendar-cell '+(!day?'blank ':'')+(marked?' marked ':'')+(isToday?' today':'')}>{day ? <><span>{Number(day.slice(-2))}</span>{marked&&<i/>}</> : null}</div>;})}</div><p className="calendar-legend"><i/> Hábito concluído <span>•</span> O calendário mostra os registros deste mês.</p></>}</div>
     <div className="panel focus-panel"><div className="focus-orb"><CalendarDays size={28}/></div><p className="eyebrow">UM DIA DE CADA VEZ</p><h2>Progresso é continuar.</h2><p className="muted">Marque seus hábitos, acompanhe suas metas e construa uma rotina que faça sentido para você.</p></div></section>
     <footer>MetaDay <span>•</span> Seu dia sob controle.</footer>
     {mode==='demo'&&<div className="demo-note">Seus dados ficam salvos neste navegador no modo demonstração.</div>}
