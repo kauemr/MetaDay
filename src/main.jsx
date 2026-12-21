@@ -8,6 +8,7 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
 const today = () => new Date().toISOString().slice(0, 10);
+const lastSevenDays = () => Array.from({ length: 7 }, (_, i) => { const d = new Date(); d.setUTCHours(12, 0, 0, 0); d.setUTCDate(d.getUTCDate() - (6 - i)); return d.toISOString().slice(0, 10); });
 const starter = { habits: [{ id: 'h1', title: 'Beber água ao acordar', completed: false }, { id: 'h2', title: 'Planejar meu dia', completed: false }], goals: [{ id: 'g1', title: 'Concluir uma tarefa importante', completed: false }], water: 0, target: 2000 };
 
 function readDemo() {
@@ -27,6 +28,7 @@ function App() {
   const [habitText, setHabitText] = useState('');
   const [goalText, setGoalText] = useState('');
   const [notice, setNotice] = useState('');
+  const [historyRows, setHistoryRows] = useState([]);
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -56,15 +58,18 @@ function App() {
     let active = true;
     (async () => {
       const date = today();
-      const [h, g, w] = await Promise.all([
+      const days = lastSevenDays();
+      const [h, g, w, history] = await Promise.all([
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
-        supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle()
+        supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
+        supabase.from('habit_completions').select('completed_on').gte('completed_on', days[0]).lte('completed_on', days[6])
       ]);
       if (!active) return;
-      const error = h.error || g.error || w.error;
+      const error = h.error || g.error || w.error || history.error;
       if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
       setData(d => ({ ...d, habits: h.data || [], goals: g.data || [], water: w.data?.amount_ml || 0 }));
+      setHistoryRows(history.data || []);
     })();
     return () => { active = false; };
   }, [user]);
@@ -97,6 +102,19 @@ function App() {
     if (mode === 'cloud' && user) {
       const { error } = await supabase.from(kind).update({ completed: completedValue }).eq('id', item.id);
       if (error) { setNotice(error.message); return; }
+      if (kind === 'habits') {
+        const historyResult = completedValue
+          ? await supabase.from('habit_completions').upsert({ user_id: user.id, habit_id: item.id, completed_on: today() }, { onConflict: 'habit_id,completed_on' })
+          : await supabase.from('habit_completions').delete().eq('habit_id', item.id).eq('completed_on', today()).eq('user_id', user.id);
+        if (historyResult.error) {
+          await supabase.from(kind).update({ completed: item.completed }).eq('id', item.id);
+          setNotice('Não foi possível salvar o histórico: ' + historyResult.error.message);
+          return;
+        }
+        const days = lastSevenDays();
+        const { data: rows, error: historyError } = await supabase.from('habit_completions').select('completed_on').gte('completed_on', days[0]).lte('completed_on', days[6]);
+        if (!historyError) setHistoryRows(rows || []);
+      }
     }
     setData(d => ({ ...d, [kind]: d[kind].map(x => x.id === item.id ? { ...x, completed: completedValue } : x) }));
   }
@@ -131,6 +149,7 @@ function App() {
     <section className="content-grid"><div className="panel" id="habits"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length}</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
     <div className="panel" id="goals"><div className="panel-heading"><div><p className="eyebrow">SEUS PRÓXIMOS PASSOS</p><h2>Minhas metas</h2></div><Target className="heading-icon"/></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('goals',goalText);setGoalText('')}}><input value={goalText} onChange={e=>setGoalText(e.target.value)} placeholder="Adicionar uma meta..."/><button className="primary" aria-label="Adicionar meta"><Plus size={18}/></button></form><ItemList kind="goals" items={data.goals}/></div>
     <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button></div><p className="footnote">Acompanhe seu registro diário. A quantidade ideal varia de pessoa para pessoa.</p></div>
+    <div className="panel history-panel"><div className="panel-heading"><div><p className="eyebrow">SEUS ÚLTIMOS 7 DIAS</p><h2>Histórico de hábitos</h2></div><Activity className="heading-icon"/></div><p className="history-caption">Conclusões registradas por dia. O histórico começa a contar a partir desta atualização.</p><div className="history-chart">{lastSevenDays().map(day => { const count = historyRows.filter(row => row.completed_on === day).length; const max = Math.max(1, ...lastSevenDays().map(d => historyRows.filter(row => row.completed_on === d).length)); return <div className="history-day" key={day}><strong>{count}</strong><div className="history-track"><i style={{height: (count ? Math.max(10, count / max * 100) : 3) + '%'}}/></div><span>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>; })}</div><p className="history-total"><strong>{historyRows.length}</strong> conclusões registradas nesta semana</p></div>
     <div className="panel focus-panel"><div className="focus-orb"><CalendarDays size={28}/></div><p className="eyebrow">UM DIA DE CADA VEZ</p><h2>Progresso é continuar.</h2><p className="muted">Marque seus hábitos, acompanhe suas metas e construa uma rotina que faça sentido para você.</p></div></section>
     <footer>MetaDay <span>•</span> Seu dia sob controle.</footer>
     {mode==='demo'&&<div className="demo-note">Seus dados ficam salvos neste navegador no modo demonstração.</div>}
