@@ -6,5 +6,5 @@ import react from '@vitejs/plugin-react'
 // Para testar localmente, a configuração também funciona.
 export default defineConfig({
   plugins: [react()],
-  base: '/metaday/'
+  base: '/MetaDay/'
 })
