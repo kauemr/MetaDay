@@ -13,6 +13,13 @@ const lastSevenDays = () => Array.from({ length: 7 }, (_, i) => { const d = new 
 const monthStart = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-01`; };
 const starter = { habits: [{ id: 'h1', title: 'Beber água ao acordar', completed: false }, { id: 'h2', title: 'Planejar meu dia', completed: false }], goals: [{ id: 'g1', title: 'Concluir uma tarefa importante', completed: false }], water: 0, target: 2000 };
 
+function urlBase64ToUint8Array(base64String) {
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
+}
+
 function readDemo() {
   try { return { ...starter, ...JSON.parse(localStorage.getItem('metaday-demo') || '{}') }; }
   catch { return starter; }
@@ -32,6 +39,8 @@ function App() {
   const [notice, setNotice] = useState('');
   const [historyRows, setHistoryRows] = useState([]);
   const [selectedCalendarHabit, setSelectedCalendarHabit] = useState('');
+  const [pushBusy, setPushBusy] = useState(false);
+  const [pushEnabled, setPushEnabled] = useState(false);
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -152,13 +161,52 @@ function App() {
     setData(d => ({ ...d, water: next }));
   }
 
+
+  async function enablePush() {
+    if (!supabase || !user) return;
+    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
+      setNotice('Este navegador não oferece suporte a notificações push.');
+      return;
+    }
+    setPushBusy(true);
+    try {
+      const permission = await Notification.requestPermission();
+      if (permission !== 'granted') {
+        setNotice('A permissão para notificações não foi concedida.');
+        return;
+      }
+      const registration = await navigator.serviceWorker.ready;
+      const keyResponse = await fetch(`${supabaseUrl}/functions/v1/send-push`);
+      const keyData = await keyResponse.json();
+      if (!keyResponse.ok || !keyData.publicKey) throw new Error('Não foi possível obter a chave pública de notificações.');
+      const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+      });
+      const json = subscription.toJSON();
+      const { error } = await supabase.from('push_subscriptions').upsert({
+        user_id: user.id,
+        endpoint: json.endpoint,
+        p256dh: json.keys?.p256dh,
+        auth: json.keys?.auth
+      }, { onConflict: 'endpoint' });
+      if (error) throw error;
+      setPushEnabled(true);
+      setNotice('Notificações ativadas neste dispositivo!');
+    } catch (error) {
+      setNotice(error.message || 'Não foi possível ativar as notificações.');
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
   async function logout() { if (supabase) await supabase.auth.signOut(); setSession(null); setMode(supabase ? 'auth' : 'demo'); }
   const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
 
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span>{mode==='cloud'&&<button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button>}</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span>{mode==='cloud'&&<><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
     <section className="welcome"><div><p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}! <span>Vamos fazer acontecer.</span></h1><p className="muted">Pequenos passos constroem grandes mudanças.</p></div><div className="streak"><Flame size={19}/><strong>{completed}</strong><small>hábitos feitos</small></div></section>
     {notice && <div className="notice" onClick={()=>setNotice('')}>{notice} <button>×</button></div>}
     <section className="stats-grid" id="overview"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Sparkles/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article><article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article></section>
