@@ -1,0 +1,11 @@
+{
+  "name": "MetaDay — Seu dia sob controle",
+  "short_name": "MetaDay",
+  "description": "Organize sua rotina, acompanhe seus hábitos e evolua um dia de cada vez.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#080d0a",
+  "theme_color": "#080d0a",
+  "icons": [{ "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}
