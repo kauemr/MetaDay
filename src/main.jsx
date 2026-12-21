@@ -1,0 +1,141 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { createRoot } from 'react-dom/client';
+import { createClient } from '@supabase/supabase-js';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays } from 'lucide-react';
+import './style.css';
+
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
+const today = () => new Date().toISOString().slice(0, 10);
+const starter = { habits: [{ id: 'h1', title: 'Beber água ao acordar', completed: false }, { id: 'h2', title: 'Planejar meu dia', completed: false }], goals: [{ id: 'g1', title: 'Concluir uma tarefa importante', completed: false }], water: 0, target: 2000 };
+
+function readDemo() {
+  try { return { ...starter, ...JSON.parse(localStorage.getItem('metaday-demo') || '{}') }; }
+  catch { return starter; }
+}
+
+function App() {
+  const [session, setSession] = useState(null);
+  const [mode, setMode] = useState(supabase ? 'auth' : 'demo');
+  const [authMode, setAuthMode] = useState('login');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [authError, setAuthError] = useState('');
+  const [busy, setBusy] = useState(false);
+  const [data, setData] = useState(readDemo);
+  const [habitText, setHabitText] = useState('');
+  const [goalText, setGoalText] = useState('');
+  const [notice, setNotice] = useState('');
+
+  const user = session?.user;
+  const completed = data.habits.filter(x => x.completed).length;
+  const progress = data.habits.length ? Math.round(completed / data.habits.length * 100) : 0;
+  const greeting = useMemo(() => {
+    const hour = new Date().getHours();
+    return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
+  }, []);
+
+  useEffect(() => {
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data: d }) => { setSession(d.session); if (d.session) setMode('cloud'); });
+    const { data: listener } = supabase.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
+      if (next) setMode('cloud');
+      else setMode('auth');
+    });
+    return () => listener.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    if (mode === 'demo') localStorage.setItem('metaday-demo', JSON.stringify(data));
+  }, [data, mode]);
+
+  useEffect(() => {
+    if (!supabase || !user) return;
+    let active = true;
+    (async () => {
+      const date = today();
+      const [h, g, w] = await Promise.all([
+        supabase.from('habits').select('*').order('created_at'),
+        supabase.from('goals').select('*').order('created_at'),
+        supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle()
+      ]);
+      if (!active) return;
+      const error = h.error || g.error || w.error;
+      if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
+      setData(d => ({ ...d, habits: h.data || [], goals: g.data || [], water: w.data?.amount_ml || 0 }));
+    })();
+    return () => { active = false; };
+  }, [user]);
+
+  async function authenticate(e) {
+    e.preventDefault(); setAuthError(''); setBusy(true);
+    try {
+      const result = authMode === 'login'
+        ? await supabase.auth.signInWithPassword({ email, password })
+        : await supabase.auth.signUp({ email, password });
+      if (result.error) throw result.error;
+      if (authMode === 'signup' && !result.data.session) setAuthError('Cadastro criado! Confirme seu e-mail para entrar.');
+    } catch (err) { setAuthError(err.message || 'Não foi possível entrar.'); }
+    finally { setBusy(false); }
+  }
+
+  async function addItem(kind, value) {
+    const title = value.trim(); if (!title) return;
+    if (mode === 'cloud' && user) {
+      const { data: row, error } = await supabase.from(kind).insert({ title, user_id: user.id }).select().single();
+      if (error) { setNotice(error.message); return; }
+      setData(d => ({ ...d, [kind]: [...d[kind], row] }));
+    } else {
+      setData(d => ({ ...d, [kind]: [...d[kind], { id: crypto.randomUUID(), title, completed: false }] }));
+    }
+  }
+
+  async function toggleItem(kind, item) {
+    const completedValue = !item.completed;
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from(kind).update({ completed: completedValue }).eq('id', item.id);
+      if (error) { setNotice(error.message); return; }
+    }
+    setData(d => ({ ...d, [kind]: d[kind].map(x => x.id === item.id ? { ...x, completed: completedValue } : x) }));
+  }
+
+  async function removeItem(kind, id) {
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from(kind).delete().eq('id', id);
+      if (error) { setNotice(error.message); return; }
+    }
+    setData(d => ({ ...d, [kind]: d[kind].filter(x => x.id !== id) }));
+  }
+
+  async function addWater(amount) {
+    const next = data.water + amount;
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from('water_logs').upsert({ user_id: user.id, log_date: today(), amount_ml: next }, { onConflict: 'user_id,log_date' });
+      if (error) { setNotice(error.message); return; }
+    }
+    setData(d => ({ ...d, water: next }));
+  }
+
+  async function logout() { if (supabase) await supabase.auth.signOut(); setSession(null); setMode(supabase ? 'auth' : 'demo'); }
+  const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
+
+  if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
+
+  return <main className="app-shell">
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span>{mode==='cloud'&&<button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button>}</div></header>
+    <section className="welcome"><div><p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}! <span>Vamos fazer acontecer.</span></h1><p className="muted">Pequenos passos constroem grandes mudanças.</p></div><div className="streak"><Flame size={19}/><strong>{completed}</strong><small>hábitos feitos</small></div></section>
+    {notice && <div className="notice" onClick={()=>setNotice('')}>{notice} <button>×</button></div>}
+    <section className="stats-grid"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Sparkles/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article><article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article></section>
+    <section className="content-grid"><div className="panel"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length}</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
+    <div className="panel"><div className="panel-heading"><div><p className="eyebrow">SEUS PRÓXIMOS PASSOS</p><h2>Minhas metas</h2></div><Target className="heading-icon"/></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('goals',goalText);setGoalText('')}}><input value={goalText} onChange={e=>setGoalText(e.target.value)} placeholder="Adicionar uma meta..."/><button className="primary" aria-label="Adicionar meta"><Plus size={18}/></button></form><ItemList kind="goals" items={data.goals}/></div>
+    <div className="panel water-panel"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button></div><p className="footnote">Acompanhe seu registro diário. A quantidade ideal varia de pessoa para pessoa.</p></div>
+    <div className="panel focus-panel"><div className="focus-orb"><CalendarDays size={28}/></div><p className="eyebrow">UM DIA DE CADA VEZ</p><h2>Progresso é continuar.</h2><p className="muted">Marque seus hábitos, acompanhe suas metas e construa uma rotina que faça sentido para você.</p></div></section>
+    <footer>MetaDay <span>•</span> Seu dia sob controle.</footer>
+    {mode==='demo'&&<div className="demo-note">Seus dados ficam salvos neste navegador no modo demonstração.</div>}
+  </main>;
+}
+
+if ('serviceWorker' in navigator && import.meta.env.PROD) window.addEventListener('load', () => navigator.serviceWorker.register(import.meta.env.BASE_URL + 'sw.js').catch(()=>{}));
+createRoot(document.getElementById('root')).render(<App/>);
