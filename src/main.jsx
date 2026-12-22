@@ -130,15 +130,19 @@ function App() {
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
   const progress = data.habits.length ? Math.round(completed / data.habits.length * 100) : 0;
+  const dailyPlanAvailable = data.habits.filter(habit => !habit.completed);
   const dailyPlanLimit = onboardingAnswers.dailyTime === '5 minutos' ? 1 : onboardingAnswers.dailyTime === '10 minutos' ? 2 : onboardingAnswers.dailyTime === '15 minutos' ? 3 : 4;
-  const dailyPlanTasks = data.habits.filter(habit => !habit.completed).slice(0, dailyPlanLimit);
+  const dailyPlanTasks = dailyPlanAvailable.slice(0, dailyPlanLimit);
+  const dailyPlanDeferred = Math.max(0, dailyPlanAvailable.length - dailyPlanTasks.length);
   const dailyPlanStart = onboardingAnswers.period === 'Manhã' ? 8 : onboardingAnswers.period === 'Tarde' ? 14 : onboardingAnswers.period === 'Noite' ? 19 : 8;
   const dailyPlanSlots = dailyPlanTasks.map((habit, index) => {
-    const defaultMinutes = dailyPlanStart * 60 + index * 30;
+    const defaultMinutes = dailyPlanStart * 60 + index * 15;
     const defaultTime = `${String(Math.floor(defaultMinutes / 60) % 24).padStart(2, '0')}:${String(defaultMinutes % 60).padStart(2, '0')}`;
     const savedTime = habitReminders[habit.id]?.reminder_time;
-    return { ...habit, slotTime: (savedTime || defaultTime).slice(0, 5), slotDuration: '5 min' };
+    return { ...habit, slotTime: (savedTime || defaultTime).slice(0, 5), slotDuration: '5 min', planRole: index === 0 ? 'PRIORIDADE DO DIA' : 'PRÓXIMA ETAPA' };
   });
+  const dailyPlanEstimatedMinutes = dailyPlanSlots.length * 5;
+  const dailyPlanNextTask = dailyPlanSlots[0] || null;
   const dailyPlanDone = data.habits.filter(habit => habit.completed).length;
   const dailyPlanProgress = data.habits.length ? Math.round(dailyPlanDone / data.habits.length * 100) : 0;
   const dailyPlanAdvice = onboardingAnswers.challenge === 'Procrastinação'
@@ -1130,14 +1134,16 @@ function App() {
     </section>
 
     <section className="daily-plan panel" id="daily-plan">
-      <div className="daily-plan-top"><div><p className="eyebrow">SEU ROTEIRO PERSONALIZADO</p><h2>Plano inteligente do dia</h2><p className="daily-plan-subtitle">Uma sequência prática de pequenos blocos, organizada conforme seu período e disponibilidade.</p></div><span className="daily-plan-date">{new Date(dayStamp + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+      <div className="daily-plan-top"><div><p className="eyebrow">SEU ROTEIRO PERSONALIZADO</p><h2>Plano inteligente do dia</h2><p className="daily-plan-subtitle">Um roteiro que respeita seu tempo, destaca a próxima prioridade e evita sobrecarregar seu dia.</p></div><span className="daily-plan-date">{new Date(dayStamp + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div>
       <div className="daily-plan-focus"><span className="daily-plan-focus-icon"><Sparkles size={18}/></span><div><small>FOCO PRINCIPAL</small><strong>{dailyPlanFocus}</strong><p>{dailyPlanAdvice}</p></div></div>
+      <div className="daily-plan-summary"><div><small>PRÓXIMA PRIORIDADE</small><strong>{dailyPlanNextTask ? dailyPlanNextTask.title : "Tudo em dia"}</strong><span>{dailyPlanNextTask ? "Comece por esta atividade e avance no seu ritmo." : "Você concluiu as atividades previstas."}</span></div><div><small>TEMPO PLANEJADO</small><strong>{dailyPlanEstimatedMinutes} min</strong><span>de {onboardingAnswers.dailyTime || "10 minutos"} disponíveis</span></div></div>
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
         {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Adicione um hábito para receber um roteiro que combine com sua rotina.</p><button type="button" className="secondary" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Adicionar primeiro hábito</button></div>
-        : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><label className="daily-plan-time-editor">HORÁRIO<input type="time" value={habit.slotTime} onChange={e=>setHabitReminders(current=>({...current,[habit.id]:{...current[habit.id],reminder_time:e.target.value,saved:false}}))}/></label><span className="daily-plan-task-title">{habit.title}</span><small className="daily-plan-reminder-hint">Aviso 5 min antes</small></div><button type="button" className="daily-plan-save-time" onClick={()=>saveHabitReminder(habit.id,habitReminders[habit.id]?.reminder_time || habit.slotTime)} disabled={Boolean(reminderSaving[habit.id]) || (habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime)}>{reminderSaving[habit.id]?'Salvando...':habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime?'Salvo':'Salvar hora'}</button><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
+        : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><small className="daily-plan-task-role">{habit.planRole}</small><label className="daily-plan-time-editor">HORÁRIO<input type="time" value={habit.slotTime} onChange={e=>setHabitReminders(current=>({...current,[habit.id]:{...current[habit.id],reminder_time:e.target.value,saved:false}}))}/></label><span className="daily-plan-task-title">{habit.title}</span><small className="daily-plan-reminder-hint">Aviso 5 min antes</small></div><button type="button" className="daily-plan-save-time" onClick={()=>saveHabitReminder(habit.id,habitReminders[habit.id]?.reminder_time || habit.slotTime)} disabled={Boolean(reminderSaving[habit.id]) || (habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime)}>{reminderSaving[habit.id]?'Salvando...':habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime?'Salvo':'Salvar hora'}</button><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
         : <div className="daily-plan-complete-state"><Check size={18}/><span>Você concluiu todos os hábitos cadastrados para hoje. Excelente progresso.</span></div>}
       </div>
+      {dailyPlanDeferred > 0 && <div className="daily-plan-deferred"><strong>{dailyPlanDeferred} {dailyPlanDeferred === 1 ? "hábito ficou" : "hábitos ficaram"} para depois.</strong><span>O plano priorizou o que cabe no seu tempo de hoje. Os demais continuam na sua lista, sem serem perdidos.</span></div>}
       <div className="daily-plan-footer"><span><CalendarDays size={14}/> Disponibilidade: {onboardingAnswers.dailyTime || '10 minutos'} · {onboardingAnswers.period || 'Manhã'}</span><button type="button" className="daily-plan-link" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Ver todos os hábitos <span>→</span></button></div>
       <p className="daily-plan-note">Edite o horário de cada hábito e salve. Com as notificações ativadas neste dispositivo, você receberá um aviso 5 minutos antes, mesmo com o MetaDay fechado.</p>
       <div className="daily-plan-notification-row"><span>{pushEnabled?'Notificações ativadas neste dispositivo.':'Ative as notificações para receber seus lembretes.'}</span>{mode==='cloud'&&<button type="button" className="daily-plan-link" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button>}</div>
