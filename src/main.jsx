@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound } from 'lucide-react';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight } from 'lucide-react';
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -55,6 +55,8 @@ function App() {
   const [historyRows, setHistoryRows] = useState([]);
   const [dayStamp, setDayStamp] = useState(today());
   const [selectedCalendarHabit, setSelectedCalendarHabit] = useState('');
+  const [calendarViewDate, setCalendarViewDate] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+  const [calendarHistoryRows, setCalendarHistoryRows] = useState([]);
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [plan, setPlan] = useState('free');
@@ -77,16 +79,18 @@ function App() {
   const bestDayLabel = bestDay ? new Date(bestDay + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long' }) : 'Ainda sem registros';
   const streak = (() => { let total = 0; for (let i = weekDays.length - 1; i >= 0; i--) { if (dailyCounts[i].count > 0) total++; else break; } return total; })();
   const calendarHabit = data.habits.find(habit => habit.id === selectedCalendarHabit) || data.habits[0];
-  const calendarNow = new Date();
-  const calendarYear = calendarNow.getFullYear();
-  const calendarMonth = calendarNow.getMonth();
-  const calendarMonthLabel = calendarNow.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const calendarYear = calendarViewDate.getFullYear();
+  const calendarMonth = calendarViewDate.getMonth();
+  const calendarMonthLabel = calendarViewDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+  const canGoNextMonth = calendarYear < new Date().getFullYear() || (calendarYear === new Date().getFullYear() && calendarMonth < new Date().getMonth());
+  const goToPreviousMonth = () => setCalendarViewDate(current => new Date(current.getFullYear(), current.getMonth() - 1, 1));
+  const goToNextMonth = () => setCalendarViewDate(current => new Date(current.getFullYear(), current.getMonth() + 1, 1));
   const calendarOffset = new Date(calendarYear, calendarMonth, 1).getDay();
   const calendarDayCount = new Date(calendarYear, calendarMonth + 1, 0).getDate();
   const calendarCells = [...Array(calendarOffset).fill(null), ...Array.from({ length: calendarDayCount }, (_, i) => dateKey(new Date(calendarYear, calendarMonth, i + 1)))];
-  const calendarMarkedDays = calendarHabit ? new Set(historyRows.filter(row => row.habit_id === calendarHabit.id && row.completed_on.startsWith(`${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`)).map(row => row.completed_on)).size : 0;
+  const calendarMarkedDays = calendarHabit ? new Set(calendarHistoryRows.filter(row => row.habit_id === calendarHabit.id && row.completed_on.startsWith(`${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`)).map(row => row.completed_on)).size : 0;
   const calendarCompletionRate = calendarDayCount ? Math.round(calendarMarkedDays / calendarDayCount * 100) : 0;
-  const calendarCompletionTotal = calendarHabit ? historyRows.filter(row => row.habit_id === calendarHabit.id && row.completed_on.startsWith(`${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`)).length : 0;
+  const calendarCompletionTotal = calendarHabit ? calendarHistoryRows.filter(row => row.habit_id === calendarHabit.id && row.completed_on.startsWith(`${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`)).length : 0;
   const greeting = useMemo(() => {
     const hour = new Date().getHours();
     return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
@@ -112,6 +116,7 @@ function App() {
     if (mode !== 'demo') return;
     const rows = data.habitCompletions || [];
     setHistoryRows(rows);
+    setCalendarHistoryRows(rows);
     setData(d => ({
       ...d,
       habits: d.habits.map(habit => ({
@@ -179,6 +184,26 @@ function App() {
     })();
     return () => { active = false; };
   }, [user, dayStamp]);
+
+  useEffect(() => {
+    if (mode === 'demo') {
+      setCalendarHistoryRows(data.habitCompletions || []);
+      return;
+    }
+    if (mode !== 'cloud' || !user) return;
+    let active = true;
+    const year = calendarViewDate.getFullYear();
+    const month = calendarViewDate.getMonth();
+    const start = dateKey(new Date(year, month, 1));
+    const end = dateKey(new Date(year, month + 1, 0));
+    supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', start).lte('completed_on', end)
+      .then(({ data: rows, error }) => {
+        if (!active) return;
+        if (error) { setNotice('Não foi possível carregar o calendário deste mês: ' + error.message); return; }
+        setCalendarHistoryRows(rows || []);
+      });
+    return () => { active = false; };
+  }, [mode, user, calendarViewDate, data.habitCompletions]);
 
   async function authenticate(e) {
     e.preventDefault(); setAuthError(''); setAuthSuccess(''); setBusy(true);
@@ -463,7 +488,7 @@ function App() {
     <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button></div><p className="footnote">Acompanhe seu registro diário. A quantidade ideal varia de pessoa para pessoa.</p></div>
     <div className="panel history-panel"><div className="panel-heading"><div><p className="eyebrow">SEUS ÚLTIMOS 7 DIAS</p><h2>Histórico de hábitos</h2></div><Activity className="heading-icon"/></div><p className="history-caption">Conclusões registradas por dia. O histórico começa a contar a partir desta atualização.</p><div className="history-chart">{lastSevenDays().map(day => { const count = historyRows.filter(row => row.completed_on === day).length; const max = Math.max(1, ...lastSevenDays().map(d => historyRows.filter(row => row.completed_on === d).length)); return <div className="history-day" key={day}><strong>{count}</strong><div className="history-track"><i style={{height: (count ? Math.max(10, count / max * 100) : 3) + '%'}}/></div><span>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>; })}</div><p className="history-total"><strong>{weeklyTotal}</strong> conclusões registradas nos últimos 7 dias</p></div>
     <div className="panel insights-panel"><div className="panel-heading"><div><p className="eyebrow">SEU DESEMPENHO</p><h2>Resumo da semana</h2></div><Sparkles className="heading-icon"/></div><div className="insights-grid"><div className="insight-item"><span>Conclusão de hoje</span><strong>{progress}%</strong><small>{completed} de {data.habits.length} hábitos</small></div><div className="insight-item"><span>Melhor dia</span><strong className="insight-day">{bestDayLabel}</strong><small>{bestDayCount} {bestDayCount === 1 ? 'conclusão' : 'conclusões'}</small></div><div className="insight-item"><span>Total na semana</span><strong>{weeklyTotal}</strong><small>conclusões registradas</small></div><div className="insight-item"><span>Sequência atual</span><strong>{streak} {streak === 1 ? 'dia' : 'dias'}</strong><small>dias seguidos com registros</small></div></div><p className="history-caption">A sequência considera dias consecutivos com pelo menos um hábito concluído, incluindo hoje.</p></div>
-    <div className="panel calendar-panel"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA AO LONGO DO MÊS</p><h2>Calendário de hábitos</h2></div><CalendarDays className="heading-icon"/></div><div className="calendar-controls">{data.habits.length ? <select aria-label="Escolher hábito" value={calendarHabit?.id || ''} onChange={e=>setSelectedCalendarHabit(e.target.value)}>{data.habits.map(habit=><option key={habit.id} value={habit.id}>{habit.title}</option>)}</select> : <p className="empty">Adicione um hábito para começar seu calendário.</p>}<strong>{calendarMonthLabel}</strong></div>{calendarHabit && <><div className="calendar-month-summary"><div><strong>{calendarMarkedDays}</strong><span>dias concluídos</span></div><div><strong>{calendarCompletionRate}%</strong><span>consistência no mês</span></div><div><strong>{calendarCompletionTotal}</strong><span>conclusões registradas</span></div></div><div className="calendar-weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(day=><span key={day}>{day}</span>)}</div><div className="calendar-grid">{calendarCells.map((day, index)=>{const marked=day && historyRows.some(row=>row.habit_id===calendarHabit.id && row.completed_on===day);const isToday=day===today();return <div key={day || `blank-${index}`} title={day ? (marked ? 'Hábito concluído neste dia' : 'Nenhuma conclusão registrada') : undefined} aria-label={day ? `${Number(day.slice(-2))} de ${calendarMonthLabel}: ${marked ? 'concluído' : 'sem conclusão'}` : undefined} className={'calendar-cell '+(!day?'blank ':'')+(marked?' marked ':'')+(isToday?' today':'')}>{day ? <><span>{Number(day.slice(-2))}</span>{marked&&<i/>}</> : null}</div>;})}</div><p className="calendar-legend"><i/> Hábito concluído <span>•</span> O calendário mostra os registros deste mês.</p></>}</div>
+    <div className="panel calendar-panel"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA AO LONGO DO MÊS</p><h2>Calendário de hábitos</h2></div><CalendarDays className="heading-icon"/></div><div className="calendar-controls">{data.habits.length ? <select aria-label="Escolher hábito" value={calendarHabit?.id || ''} onChange={e=>setSelectedCalendarHabit(e.target.value)}>{data.habits.map(habit=><option key={habit.id} value={habit.id}>{habit.title}</option>)}</select> : <p className="empty">Adicione um hábito para começar seu calendário.</p>}<div className="calendar-month-nav"><button type="button" className="calendar-nav-button" onClick={goToPreviousMonth} aria-label="Mês anterior"><ChevronLeft size={16}/></button><strong>{calendarMonthLabel}</strong><button type="button" className="calendar-nav-button" onClick={goToNextMonth} disabled={!canGoNextMonth} aria-label="Próximo mês"><ChevronRight size={16}/></button></div></div>{calendarHabit && <><div className="calendar-month-summary"><div><strong>{calendarMarkedDays}</strong><span>dias concluídos</span></div><div><strong>{calendarCompletionRate}%</strong><span>consistência no mês</span></div><div><strong>{calendarCompletionTotal}</strong><span>conclusões registradas</span></div></div><div className="calendar-weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(day=><span key={day}>{day}</span>)}</div><div className="calendar-grid">{calendarCells.map((day, index)=>{const marked=day && calendarHistoryRows.some(row=>row.habit_id===calendarHabit.id && row.completed_on===day);const isToday=day===today();return <div key={day || `blank-${index}`} title={day ? (marked ? 'Hábito concluído neste dia' : 'Nenhuma conclusão registrada') : undefined} aria-label={day ? `${Number(day.slice(-2))} de ${calendarMonthLabel}: ${marked ? 'concluído' : 'sem conclusão'}` : undefined} className={'calendar-cell '+(!day?'blank ':'')+(marked?' marked ':'')+(isToday?' today':'')}>{day ? <><span>{Number(day.slice(-2))}</span>{marked&&<i/>}</> : null}</div>;})}</div><p className="calendar-legend"><i/> Hábito concluído <span>•</span> Use as setas para consultar meses anteriores. O mês atual é o limite da navegação.</p></>}</div>
     <div className="panel focus-panel"><div className="focus-orb"><CalendarDays size={28}/></div><p className="eyebrow">UM DIA DE CADA VEZ</p><h2>Progresso é continuar.</h2><p className="muted">Marque seus hábitos, acompanhe suas metas e construa uma rotina que faça sentido para você.</p></div></section>
     <footer>MetaDay <span>•</span> Seu dia sob controle.</footer>
     {mode==='demo'&&<div className="demo-note">Seus dados ficam salvos neste navegador no modo demonstração.</div>}
