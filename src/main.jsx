@@ -157,8 +157,13 @@ function App() {
     const isPremium = plan === 'premium';
     const currentCount = kind === 'habits' ? data.habits.length : data.goals.length;
     const itemLabel = kind === 'habits' ? 'hábitos' : 'metas';
-    if (!isPremium && currentCount >= 5) {
-      setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 19,90/mês, você terá ${itemLabel} ilimitados e mais recursos para acompanhar seu progresso. A assinatura estará disponível em breve.`);
+    const itemLimit = mode === 'demo' ? 2 : 5;
+    if (!isPremium && currentCount >= itemLimit) {
+      if (mode === 'demo') {
+        setNotice(`A demonstração permite testar até 2 ${itemLabel}. Crie sua conta gratuita para organizar até 5 ${itemLabel}, salvar seus dados com segurança e acompanhar seu progresso em outros dispositivos.`);
+      } else {
+        setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 19,90/mês, você terá ${itemLabel} ilimitados e mais recursos para acompanhar seu progresso. A assinatura estará disponível em breve.`);
+      }
       return;
     }
     if (mode === 'cloud' && user) {
@@ -299,7 +304,7 @@ function App() {
         <h2 id="notice-title">{notice.toLowerCase().includes('limite do plano gratuito') ? 'Você chegou ao seu limite gratuito' : 'Atenção'}</h2>
         <p className="modal-message">{notice}</p>
         {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Sparkles size={16}/> MetaDay Premium</span><strong>R$ 19,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
-        <button className="primary modal-action" onClick={()=>setNotice('')}>Entendi</button>
+        <button className="primary modal-action" onClick={()=>{const fromDemo=mode==='demo'&&notice.toLowerCase().includes('demonstração');setNotice('');if(fromDemo){setAuthMode('signup');setMode('auth')}}}>{mode==='demo'&&notice.toLowerCase().includes('demonstração')?'Criar conta gratuita':'Entendi'}</button>
       </section>
     </div>}
     {profileOpen && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false)}}>
