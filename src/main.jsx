@@ -149,6 +149,39 @@ function App() {
   }, []);
 
   useEffect(() => {
+    if (mode !== 'cloud' || !user || !supabase) {
+      setPushEnabled(false);
+      return;
+    }
+    let active = true;
+    (async () => {
+      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || Notification.permission !== 'granted') {
+        if (active) setPushEnabled(false);
+        return;
+      }
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) {
+        if (active) setPushEnabled(false);
+        return;
+      }
+      const { data: saved, error } = await supabase.from('push_subscriptions')
+        .select('endpoint')
+        .eq('user_id', user.id)
+        .eq('endpoint', subscription.endpoint)
+        .maybeSingle();
+      if (error) throw error;
+      if (active) setPushEnabled(Boolean(saved));
+    })().catch(error => {
+      if (active) {
+        setPushEnabled(false);
+        setNotice('Não foi possível verificar as notificações: ' + (error.message || 'erro desconhecido'));
+      }
+    });
+    return () => { active = false; };
+  }, [mode, user]);
+
+  useEffect(() => {
     if (mode === 'demo') localStorage.setItem('metaday-demo', JSON.stringify(data));
   }, [data, mode]);
 
@@ -427,7 +460,9 @@ function App() {
     try {
       const permission = await Notification.requestPermission();
       if (permission !== 'granted') {
-        setNotice('A permissão para notificações não foi concedida.');
+        setNotice(permission === 'denied'
+          ? 'As notificações estão bloqueadas nas permissões do navegador. Altere essa permissão no Edge e tente novamente.'
+          : 'A permissão para notificações não foi concedida.');
         return;
       }
       const registration = await navigator.serviceWorker.ready;
@@ -435,10 +470,25 @@ function App() {
         body: { action: 'get-public-key' }
       });
       if (keyError || !keyData?.publicKey) throw new Error(keyError?.message || 'Não foi possível obter a chave pública de notificações.');
-      const subscription = await registration.pushManager.getSubscription() || await registration.pushManager.subscribe({
-        userVisibleOnly: true,
-        applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
-      });
+      let subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        const { data: saved, error: lookupError } = await supabase.from('push_subscriptions')
+          .select('endpoint')
+          .eq('user_id', user.id)
+          .eq('endpoint', subscription.endpoint)
+          .maybeSingle();
+        if (lookupError) throw lookupError;
+        if (!saved) {
+          await subscription.unsubscribe();
+          subscription = null;
+        }
+      }
+      if (!subscription) {
+        subscription = await registration.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(keyData.publicKey)
+        });
+      }
       const json = subscription.toJSON();
       const { error } = await supabase.from('push_subscriptions').upsert({
         user_id: user.id,
@@ -448,9 +498,32 @@ function App() {
       }, { onConflict: 'endpoint' });
       if (error) throw error;
       setPushEnabled(true);
-      setNotice('Notificações ativadas neste dispositivo!');
+      setNotice('Notificações ativadas neste dispositivo. O lembrete programado será enviado pelo serviço de notificações.');
     } catch (error) {
       setNotice(error.message || 'Não foi possível ativar as notificações.');
+    } finally {
+      setPushBusy(false);
+    }
+  }
+
+  async function disablePush() {
+    if (!supabase || !user) return;
+    setPushBusy(true);
+    try {
+      const registration = await navigator.serviceWorker.ready;
+      const subscription = await registration.pushManager.getSubscription();
+      if (subscription) {
+        const { error } = await supabase.from('push_subscriptions')
+          .delete()
+          .eq('user_id', user.id)
+          .eq('endpoint', subscription.endpoint);
+        if (error) throw error;
+        await subscription.unsubscribe();
+      }
+      setPushEnabled(false);
+      setNotice('Notificações desativadas neste dispositivo.');
+    } catch (error) {
+      setNotice(error.message || 'Não foi possível desativar as notificações.');
     } finally {
       setPushBusy(false);
     }
@@ -511,7 +584,7 @@ function App() {
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={sendPasswordReset} disabled={busy}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='demo'&&supabase&&<button className="text-button demo-exit" onClick={exitDemo}>Entrar em outra conta</button>}{mode==='cloud'&&<><button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='demo'&&supabase&&<button className="text-button demo-exit" onClick={exitDemo}>Entrar em outra conta</button>}{mode==='cloud'&&<><button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
     <section className="welcome"><div><p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}! <span>Vamos fazer acontecer.</span></h1><p className="muted">Pequenos passos constroem grandes mudanças.</p></div><div className="streak"><Flame size={19}/><strong>{completed}</strong><small>hábitos feitos</small></div></section>
     {notice && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setNotice('')}}>
       <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
