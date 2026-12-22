@@ -66,6 +66,8 @@ function App() {
   const [authSuccess, setAuthSuccess] = useState('');
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState(readDemo);
+  const [waterGoalInput, setWaterGoalInput] = useState(String(readDemo().target || 2000));
+  const [waterBusy, setWaterBusy] = useState(false);
   const [habitText, setHabitText] = useState('');
   const [goalText, setGoalText] = useState('');
   const [editingItem, setEditingItem] = useState(null);
@@ -214,8 +216,16 @@ function App() {
           completed: rows.some(row => row.habit_id === habit.id && row.completed_on === date)
         })),
         goals: g.data || [],
-        water: w.data?.amount_ml || 0
+        water: w.data?.amount_ml || 0,
+        target: 2000
       }));
+      const { data: waterPreference, error: waterPreferenceError } = await supabase.from('water_preferences').select('daily_goal_ml').eq('user_id', user.id).maybeSingle();
+      if (active && waterPreferenceError) setNotice('Não foi possível carregar sua meta de água: ' + waterPreferenceError.message);
+      if (active) {
+        const goal = waterPreference?.daily_goal_ml || 2000;
+        setData(d => ({ ...d, target: goal }));
+        setWaterGoalInput(String(goal));
+      }
       setHistoryRows(rows);
       if (!profile.error && profile.data?.plan === 'premium' && profile.data?.subscription_status === 'active') setPlan('premium');
       else setPlan('free');
@@ -377,12 +387,33 @@ function App() {
   }
 
   async function addWater(amount) {
-    const next = data.water + amount;
+    const next = Math.max(0, Math.min(10000, data.water + amount));
+    if (next === data.water) {
+      setNotice(data.water >= 10000 ? 'O limite diário de registro é 10.000 ml.' : 'O registro de água já está em zero.');
+      return;
+    }
     if (mode === 'cloud' && user) {
       const { error } = await supabase.from('water_logs').upsert({ user_id: user.id, log_date: today(), amount_ml: next }, { onConflict: 'user_id,log_date' });
       if (error) { setNotice(error.message); return; }
     }
     setData(d => ({ ...d, water: next }));
+  }
+
+  async function saveWaterGoal(e) {
+    e.preventDefault();
+    const goal = Number(waterGoalInput);
+    if (!Number.isInteger(goal) || goal < 500 || goal > 10000) {
+      setNotice('Escolha uma meta entre 500 e 10.000 ml por dia.');
+      return;
+    }
+    setWaterBusy(true);
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from('water_preferences').upsert({ user_id: user.id, daily_goal_ml: goal, updated_at: new Date().toISOString() }, { onConflict: 'user_id' });
+      if (error) { setNotice('Não foi possível salvar sua meta: ' + error.message); setWaterBusy(false); return; }
+    }
+    setData(d => ({ ...d, target: goal }));
+    setNotice('Meta diária de água atualizada.');
+    setWaterBusy(false);
   }
 
 
@@ -538,7 +569,7 @@ function App() {
     <section className="stats-grid" id="overview"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Sparkles/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article><article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article></section>
     <section className="content-grid"><div className="panel" id="habits"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length} · {plan==='premium'?'Ilimitados':(Math.max(0,5-data.habits.length))+' vagas'}</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
     <div className="panel" id="goals"><div className="panel-heading"><div><p className="eyebrow">SEUS PRÓXIMOS PASSOS</p><h2>Minhas metas</h2></div><Target className="heading-icon"/></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('goals',goalText);setGoalText('')}}><input value={goalText} onChange={e=>setGoalText(e.target.value)} placeholder="Adicionar uma meta..."/><button className="primary" aria-label="Adicionar meta"><Plus size={18}/></button></form><ItemList kind="goals" items={data.goals}/></div>
-    <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button></div><p className="footnote">Acompanhe seu registro diário. A quantidade ideal varia de pessoa para pessoa.</p></div>
+    <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-progress-track" role="progressbar" aria-label="Progresso da meta diária de água" aria-valuemin={0} aria-valuemax={data.target || 2000} aria-valuenow={Math.min(data.water, data.target || 2000)}><i style={{width: Math.min(100, Math.round(data.water / (data.target || 2000) * 100)) + '%'}}/></div><div className="water-progress-label"><strong>{Math.min(100, Math.round(data.water / (data.target || 2000) * 100))}%</strong><span>da meta de {(data.target || 2000).toLocaleString('pt-BR')} ml</span></div><form className="water-goal-form" onSubmit={saveWaterGoal}><label htmlFor="water-goal">Sua meta diária (ml)</label><div><input id="water-goal" type="number" min="500" max="10000" step="100" value={waterGoalInput} onChange={e=>setWaterGoalInput(e.target.value)}/><button className="water-goal-save" type="submit" disabled={waterBusy}>{waterBusy?'Salvando...':'Salvar meta'}</button></div></form><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button><button onClick={()=>addWater(-250)} disabled={data.water===0}>− 250 ml</button><button onClick={()=>addWater(-500)} disabled={data.water===0}>− 500 ml</button></div><p className="footnote">Use os botões para registrar ou corrigir quantidades. A meta é apenas uma referência personalizável; necessidades de hidratação variam.</p></div>
     <div className="panel history-panel"><div className="panel-heading"><div><p className="eyebrow">SEUS ÚLTIMOS 7 DIAS</p><h2>Histórico de hábitos</h2></div><Activity className="heading-icon"/></div><p className="history-caption">Quantidade de hábitos concluídos em cada dia, considerando os últimos 7 dias.</p><div className="history-chart">{dailyCounts.map(({ day, count }) => { const max = Math.max(1, ...dailyCounts.map(item => item.count)); return <div className="history-day" key={day}><strong>{count}</strong><div className="history-track"><i style={{height: (count ? Math.max(10, count / max * 100) : 3) + '%'}}/></div><span>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>; })}</div><p className="history-total"><strong>{weeklyTotal}</strong> conclusões registradas nos últimos 7 dias</p></div>
     <div className="panel insights-panel"><div className="panel-heading"><div><p className="eyebrow">SEU DESEMPENHO</p><h2>Resumo da semana</h2></div><Sparkles className="heading-icon"/></div><div className="insights-grid"><div className="insight-item"><span>Conclusão de hoje</span><strong>{progress}%</strong><small>{completed} de {data.habits.length} hábitos</small></div><div className="insight-item"><span>Melhor dia</span><strong className="insight-day">{bestDayLabel}</strong><small>{bestDayCount} {bestDayCount === 1 ? 'conclusão' : 'conclusões'}</small></div><div className="insight-item"><span>Total na semana</span><strong>{weeklyTotal}</strong><small>conclusões registradas</small></div><div className="insight-item"><span>Sequência atual</span><strong>{streakIsOver365Days ? '365+' : streak} {streak === 1 ? 'dia' : 'dias'}</strong><small>dias consecutivos com ao menos 1 conclusão</small></div></div><p className="history-caption">A sequência começa hoje; se ainda não houve conclusão hoje, considera a partir de ontem. O cálculo consulta até 365 dias de histórico.</p></div>
     <div className="panel calendar-panel"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA AO LONGO DO MÊS</p><h2>Calendário de hábitos</h2></div><CalendarDays className="heading-icon"/></div><div className="calendar-controls">{data.habits.length ? <select aria-label="Escolher hábito" value={calendarHabit?.id || ''} onChange={e=>setSelectedCalendarHabit(e.target.value)}>{data.habits.map(habit=><option key={habit.id} value={habit.id}>{habit.title}</option>)}</select> : <p className="empty">Adicione um hábito para começar seu calendário.</p>}<div className="calendar-month-nav"><button type="button" className="calendar-nav-button" onClick={goToPreviousMonth} aria-label="Mês anterior"><ChevronLeft size={16}/></button><strong>{calendarMonthLabel}</strong><button type="button" className="calendar-nav-button" onClick={goToNextMonth} disabled={!canGoNextMonth} aria-label="Próximo mês"><ChevronRight size={16}/></button></div></div>{calendarHabit && <><div className="calendar-month-summary"><div><strong>{calendarMarkedDays}</strong><span>dias concluídos</span></div><div><strong>{calendarCompletionRate}%</strong><span>consistência no mês</span></div><div><strong>{calendarCompletionTotal}</strong><span>conclusões registradas</span></div></div><div className="calendar-weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(day=><span key={day}>{day}</span>)}</div><div className="calendar-grid">{calendarCells.map((day, index)=>{const marked=day && calendarHistoryRows.some(row=>row.habit_id===calendarHabit.id && row.completed_on===day);const isToday=day===today();return day ? <button type="button" key={day} title={marked ? 'Hábito concluído neste dia' : 'Ver registros deste dia'} aria-label={`${Number(day.slice(-2))} de ${calendarMonthLabel}: ${marked ? 'concluído' : 'sem conclusão'}`} aria-pressed={selectedCalendarDay === day} onClick={() => setSelectedCalendarDay(day)} className={'calendar-cell calendar-day-button '+(marked?' marked ':'')+(isToday?' today':'')+(selectedCalendarDay===day?' selected':'')}><span>{Number(day.slice(-2))}</span>{marked&&<i/>}</button> : <div key={`blank-${index}`} className="calendar-cell blank"/>;})}</div><p className="calendar-legend"><i/> Hábito concluído <span>•</span> Selecione um dia para ver os registros. Use as setas para consultar meses anteriores.</p><section className="calendar-day-details" aria-live="polite"><div className="calendar-day-details-heading"><div><p className="eyebrow">DETALHES DO DIA</p><h3>{selectedDayLabel}</h3></div><strong>{selectedDayHabits.filter(habit=>habit.completedOnSelectedDay).length}/{selectedDayHabits.length}</strong></div>{selectedDayHabits.length ? <div className="calendar-day-habit-list">{selectedDayHabits.map(habit=><div className="calendar-day-habit" key={habit.id}><span className={habit.completedOnSelectedDay?'calendar-day-status done':'calendar-day-status'}>{habit.completedOnSelectedDay?'✓':'–'}</span><span>{habit.title}</span><small>{habit.completedOnSelectedDay?'Concluído':'Pendente'}</small></div>)}</div> : <p className="empty">Nenhum hábito cadastrado para mostrar.</p>}</section></>}</div>
