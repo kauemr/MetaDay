@@ -140,3 +140,23 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .plan-price small{font-size:10px;color:#91a398}
 .plan-pill{color:#91e8aa;border-color:#31583d;background:#14291b}
 @media(max-width:520px){.plan-banner{align-items:flex-start;padding:15px;gap:10px}.plan-banner strong{font-size:14px}.plan-price strong{font-size:16px}.plan-banner span{font-size:10px}}
+
+
+/* Animated centered notice modal */
+.modal-overlay{position:fixed;inset:0;z-index:1000;display:grid;place-items:center;padding:20px;background:rgba(2,7,4,.78);backdrop-filter:blur(8px);animation:modalFadeIn .22s ease-out}
+.notice-modal{position:relative;width:min(100%,440px);max-height:min(85vh,680px);overflow-y:auto;padding:30px;border:1px solid #365b40;border-radius:22px;background:radial-gradient(ellipse at 50% 0%,rgba(45,112,66,.25),transparent 55%),linear-gradient(145deg,#142119,#0c130e);box-shadow:0 28px 100px rgba(0,0,0,.65);text-align:center;animation:modalPopIn .32s cubic-bezier(.2,.8,.2,1)}
+.modal-close{position:absolute;top:13px;right:15px;width:34px;height:34px;border:1px solid #2b4031;border-radius:50%;background:#17251b;color:#a9bbae;font-size:23px;line-height:1}
+.modal-icon{width:58px;height:58px;display:grid;place-items:center;margin:4px auto 18px;border:1px solid #3b714a;border-radius:18px;background:linear-gradient(145deg,#21482e,#153321);color:#8bf0a9;box-shadow:0 8px 30px rgba(77,190,111,.14)}
+.notice-modal .eyebrow{font-size:9px;margin-bottom:9px}
+.notice-modal h2{font:800 clamp(21px,5vw,26px) Manrope;line-height:1.2;letter-spacing:-.5px;color:#f0f8f1;margin:0 0 13px}
+.modal-message{font-size:13px;line-height:1.7;color:#a9baad;margin:0 auto 18px;overflow-wrap:anywhere}
+.modal-premium{display:flex;flex-direction:column;gap:8px;text-align:left;margin:18px 0;padding:15px;border:1px solid #34583e;border-radius:14px;background:linear-gradient(120deg,rgba(34,77,46,.55),rgba(17,30,21,.7))}
+.modal-premium>span{display:flex;align-items:center;gap:7px;color:#8ce8a6;font-size:12px;font-weight:700}
+.modal-premium>strong{font:800 22px Manrope;color:#f0f8f1}
+.modal-premium>strong small{font:500 11px 'DM Sans';color:#9caf9f}
+.modal-premium>small{font-size:10px;line-height:1.5;color:#9caf9f}
+.modal-action{width:100%;min-height:46px;margin-top:4px;font-size:13px}
+@keyframes modalFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes modalPopIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:480px){.modal-overlay{padding:16px}.notice-modal{padding:26px 20px 20px;border-radius:19px}.modal-icon{width:52px;height:52px;margin-bottom:15px}.modal-message{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.modal-overlay,.notice-modal{animation:none}}
