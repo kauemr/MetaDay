@@ -75,6 +75,7 @@ function App() {
   const [editingItem, setEditingItem] = useState(null);
   const [notice, setNotice] = useState('');
   const [historyRows, setHistoryRows] = useState([]);
+  const [weeklyWaterRows, setWeeklyWaterRows] = useState([]);
   const [dayStamp, setDayStamp] = useState(today());
   const [connectionRefresh, setConnectionRefresh] = useState(0);
   const [selectedCalendarHabit, setSelectedCalendarHabit] = useState('');
@@ -156,6 +157,15 @@ function App() {
   const dailyCounts = weekDays.map(day => ({ day, count: historyRows.filter(row => row.completed_on === day).length }));
   const weeklyTotal = dailyCounts.reduce((total, item) => total + item.count, 0);
   const bestDayCount = Math.max(0, ...dailyCounts.map(item => item.count));
+  const previousWeekDays = Array.from({ length: 7 }, (_, i) => dateOffset(13 - i, dayStamp));
+  const previousWeekTotal = historyRows.filter(row => previousWeekDays.includes(row.completed_on)).length;
+  const weeklyChange = weeklyTotal - previousWeekTotal;
+  const habitWeeklyStats = data.habits.map(habit => ({ ...habit, count: historyRows.filter(row => row.habit_id === habit.id && weekDays.includes(row.completed_on)).length })).sort((a, b) => b.count - a.count);
+  const mostConsistentHabit = habitWeeklyStats[0] || null;
+  const weeklyConsistency = data.habits.length ? Math.min(100, Math.round(weeklyTotal / (data.habits.length * 7) * 100)) : 0;
+  const weeklyWaterTotal = weeklyWaterRows.reduce((sum, row) => sum + (Number(row.amount_ml) || 0), 0);
+  const waterDaysLogged = weeklyWaterRows.filter(row => Number(row.amount_ml) > 0).length;
+  const waterDailyAverage = waterDaysLogged ? Math.round(weeklyWaterTotal / waterDaysLogged) : 0;
   const bestDay = bestDayCount ? dailyCounts.find(item => item.count === bestDayCount)?.day : null;
   const bestDayLabel = bestDay ? new Date(bestDay + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long' }) : 'Ainda sem registros';
   const completedDates = new Set(historyRows.map(row => row.completed_on));
@@ -471,16 +481,18 @@ function App() {
     let active = true;
     (async () => {
       const date = dayStamp;
-      const [h, g, w, history, profile, reminders] = await Promise.all([
+      const weekStart = lastSevenDays(date)[0];
+      const [h, g, w, history, profile, reminders, waterWeek] = await Promise.all([
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
         supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
         loadHabitHistory(date),
         supabase.from('profiles').select('plan, subscription_status').eq('user_id', user.id).maybeSingle(),
-        supabase.from('habit_reminders').select('habit_id, reminder_time, timezone, enabled').eq('user_id', user.id)
+        supabase.from('habit_reminders').select('habit_id, reminder_time, timezone, enabled').eq('user_id', user.id),
+        supabase.from('water_logs').select('log_date, amount_ml').gte('log_date', weekStart).lte('log_date', date).order('log_date')
       ]);
       if (!active) return;
-      const error = h.error || g.error || w.error || history.error || reminders.error;
+      const error = h.error || g.error || w.error || history.error || reminders.error || waterWeek.error;
       if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
       const rows = history.data || [];
       setData(d => ({
@@ -502,6 +514,7 @@ function App() {
         setWaterReminder({ enabled: Boolean(waterPreference?.reminder_enabled), interval: String(waterPreference?.reminder_interval_minutes || 120), start: String(waterPreference?.reminder_start_time || '08:00').slice(0,5), end: String(waterPreference?.reminder_end_time || '21:00').slice(0,5), saved: Boolean(waterPreference) });
       }
       setHistoryRows(rows);
+      setWeeklyWaterRows(waterWeek.data || []);
       setHabitReminders(Object.fromEntries((reminders.data || []).map(item => [item.habit_id, {
         reminder_time: String(item.reminder_time).slice(0, 5),
         timezone: item.timezone,
@@ -1116,6 +1129,13 @@ function App() {
       {mode==='cloud'&&!pushEnabled&&<p className="footnote">Para receber os avisos, ative também as notificações do MetaDay no menu principal.</p>}
     </div><p className="footnote">Use os botões para registrar ou corrigir quantidades. A meta é apenas uma referência personalizável; necessidades de hidratação variam.</p></div>
     <div className="panel history-panel" id="habit-history"><div className="panel-heading"><div><p className="eyebrow">SEUS ÚLTIMOS 7 DIAS</p><h2>Histórico de hábitos</h2></div><Activity className="heading-icon"/></div><p className="history-caption">Quantidade de hábitos concluídos em cada dia, considerando os últimos 7 dias.</p><div className="history-chart">{dailyCounts.map(({ day, count }) => { const max = Math.max(1, ...dailyCounts.map(item => item.count)); return <div className="history-day" key={day}><strong>{count}</strong><div className="history-track"><i style={{height: (count ? Math.max(10, count / max * 100) : 3) + '%'}}/></div><span>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>; })}</div><p className="history-total"><strong>{weeklyTotal}</strong> conclusões registradas nos últimos 7 dias</p></div>
+    <section className="panel weekly-report-panel" id="weekly-report">
+      <div className="weekly-report-heading"><div><p className="eyebrow">ANÁLISE PERSONALIZADA</p><h2>Seu relatório semanal</h2><p>Uma leitura da sua evolução nos últimos sete dias.</p></div><span className="weekly-report-period">{new Date(weekDays[0]+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})} — {new Date(weekDays[6]+'T12:00:00').toLocaleDateString('pt-BR',{day:'2-digit',month:'short'})}</span></div>
+      <div className="weekly-report-main"><div className="weekly-report-score"><span>RITMO DA SEMANA</span><strong>{weeklyConsistency}<small>%</small></strong><div className="weekly-report-track"><i style={{width:weeklyConsistency+'%'}}/></div><p>Concluiu {weeklyTotal} de até {data.habits.length * 7} registros possíveis com seus hábitos atuais.</p></div>
+        <div className="weekly-report-stats"><div><span>Conclusões</span><strong>{weeklyTotal}</strong><small>{weeklyChange>0?'+':''}{weeklyChange} vs. semana anterior</small></div><div><span>Média por dia</span><strong>{(weeklyTotal/7).toFixed(1).replace('.',',')}</strong><small>conclusões diárias</small></div><div><span>Melhor dia</span><strong>{bestDayLabel}</strong><small>{bestDayCount} {bestDayCount===1?'conclusão':'conclusões'}</small></div></div></div>
+      <div className="weekly-report-lower"><div className="weekly-report-highlight"><span className="weekly-report-kicker">SEU DESTAQUE</span><strong>{mostConsistentHabit?mostConsistentHabit.title:'Comece registrando um hábito'}</strong><p>{mostConsistentHabit?mostConsistentHabit.count+' conclusões nesta semana. Continue construindo essa constância.':'Assim que você registrar suas atividades, o MetaDay vai identificar seu hábito mais consistente.'}</p></div><div className="weekly-report-highlight"><span className="weekly-report-kicker">HIDRATAÇÃO</span><strong>{waterDaysLogged?waterDailyAverage.toLocaleString('pt-BR')+' ml/dia':'Sem dados suficientes'}</strong><p>{waterDaysLogged?'Média nos '+waterDaysLogged+' dias com registro de água.':'Registre sua água ao longo da semana para acompanhar sua evolução.'}</p></div></div>
+      <p className="weekly-report-advice">{weeklyTotal===0?'Seu próximo passo: escolha um hábito pequeno e registre a primeira conclusão.':weeklyChange>0?'Você concluiu mais hábitos do que na semana anterior. Preserve o que está funcionando e mantenha um ritmo possível.':weeklyChange<0?'Sua semana teve menos conclusões que a anterior. Revise sua rotina e reduza o tamanho das tarefas se necessário.':'Seu ritmo ficou estável. Escolha um pequeno ajuste para tornar a próxima semana mais fácil de cumprir.'}</p>
+    </section>
     <div className="panel insights-panel"><div className="panel-heading"><div><p className="eyebrow">SEU DESEMPENHO</p><h2>Resumo da semana</h2></div><Sparkles className="heading-icon"/></div><div className="insights-grid"><div className="insight-item"><span>Conclusão de hoje</span><strong>{progress}%</strong><small>{completed} de {data.habits.length} hábitos</small></div><div className="insight-item"><span>Melhor dia</span><strong className="insight-day">{bestDayLabel}</strong><small>{bestDayCount} {bestDayCount === 1 ? 'conclusão' : 'conclusões'}</small></div><div className="insight-item"><span>Total na semana</span><strong>{weeklyTotal}</strong><small>conclusões registradas</small></div><div className="insight-item"><span>Sequência atual</span><strong>{streakIsOver365Days ? '365+' : streak} {streak === 1 ? 'dia' : 'dias'}</strong><small>dias consecutivos com ao menos 1 conclusão</small></div></div><p className="history-caption">A sequência começa hoje; se ainda não houve conclusão hoje, considera a partir de ontem. O cálculo consulta até 365 dias de histórico.</p></div>
     <div className="panel calendar-panel" id="habit-calendar">
       <div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA AO LONGO DO MÊS</p><h2>Calendário de hábitos</h2></div><CalendarDays className="heading-icon"/></div>
