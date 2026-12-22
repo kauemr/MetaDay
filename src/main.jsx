@@ -132,17 +132,39 @@ function App() {
   const progress = data.habits.length ? Math.round(completed / data.habits.length * 100) : 0;
   const dailyPlanAvailable = data.habits.filter(habit => !habit.completed);
   const dailyPlanLimit = onboardingAnswers.dailyTime === '5 minutos' ? 1 : onboardingAnswers.dailyTime === '10 minutos' ? 2 : onboardingAnswers.dailyTime === '15 minutos' ? 3 : 4;
-  const dailyPlanTasks = dailyPlanAvailable.slice(0, dailyPlanLimit);
+  const dailyPlanWindowStart = dateOffset(13, dayStamp);
+  const dailyPlanBehaviorStats = dailyPlanAvailable.map((habit, originalIndex) => {
+    const createdDate = habit.created_at ? habit.created_at.slice(0, 10) : dailyPlanWindowStart;
+    const trackedStart = createdDate > dailyPlanWindowStart ? createdDate : dailyPlanWindowStart;
+    const trackedDays = Math.max(1, Math.floor((new Date(dayStamp + 'T12:00:00') - new Date(trackedStart + 'T12:00:00')) / 86400000) + 1);
+    const completedDays = new Set(historyRows.filter(row => row.habit_id === habit.id && row.completed_on >= trackedStart && row.completed_on <= dayStamp).map(row => row.completed_on)).size;
+    return { ...habit, originalIndex, trackedDays, completedDays, completionRate: completedDays / trackedDays };
+  });
+  const dailyPlanRanked = [...dailyPlanBehaviorStats].sort((a, b) => {
+    const aHasPattern = a.trackedDays >= 5;
+    const bHasPattern = b.trackedDays >= 5;
+    if (aHasPattern !== bHasPattern) return aHasPattern ? -1 : 1;
+    if (aHasPattern && bHasPattern && a.completionRate !== b.completionRate) return a.completionRate - b.completionRate;
+    return a.originalIndex - b.originalIndex;
+  });
+  const dailyPlanTasks = dailyPlanRanked.slice(0, dailyPlanLimit);
   const dailyPlanDeferred = Math.max(0, dailyPlanAvailable.length - dailyPlanTasks.length);
   const dailyPlanStart = onboardingAnswers.period === 'Manhã' ? 8 : onboardingAnswers.period === 'Tarde' ? 14 : onboardingAnswers.period === 'Noite' ? 19 : 8;
   const dailyPlanSlots = dailyPlanTasks.map((habit, index) => {
     const defaultMinutes = dailyPlanStart * 60 + index * 15;
     const defaultTime = `${String(Math.floor(defaultMinutes / 60) % 24).padStart(2, '0')}:${String(defaultMinutes % 60).padStart(2, '0')}`;
     const savedTime = habitReminders[habit.id]?.reminder_time;
-    return { ...habit, slotTime: (savedTime || defaultTime).slice(0, 5), slotDuration: '5 min', planRole: index === 0 ? 'PRIORIDADE DO DIA' : 'PRÓXIMA ETAPA' };
+    const needsRestart = habit.trackedDays >= 7 && habit.completionRate < 0.5;
+    return { ...habit, slotTime: (savedTime || defaultTime).slice(0, 5), slotDuration: '5 min', planRole: needsRestart ? 'FOCO DE RETOMADA' : index === 0 ? 'PRIORIDADE DO DIA' : 'PRÓXIMA ETAPA' };
   });
   const dailyPlanEstimatedMinutes = dailyPlanSlots.length * 5;
   const dailyPlanNextTask = dailyPlanSlots[0] || null;
+  const dailyPlanLearningTarget = dailyPlanRanked.find(habit => habit.trackedDays >= 7);
+  const dailyPlanLearningNote = dailyPlanLearningTarget && dailyPlanLearningTarget.completionRate < 0.5
+    ? `O hábito “${dailyPlanLearningTarget.title}” ficou pendente com frequência nos últimos dias. Colocamos ele em destaque para facilitar uma retomada leve.`
+    : dailyPlanLearningTarget
+      ? 'O MetaDay está usando seu histórico recente para organizar as prioridades e manter uma rotina possível.'
+      : 'Continue registrando suas atividades. Com alguns dias de histórico, o plano começa a reconhecer seus padrões.';
   const dailyPlanDone = data.habits.filter(habit => habit.completed).length;
   const dailyPlanProgress = data.habits.length ? Math.round(dailyPlanDone / data.habits.length * 100) : 0;
   const dailyPlanAdvice = onboardingAnswers.challenge === 'Procrastinação'
@@ -1137,6 +1159,7 @@ function App() {
       <div className="daily-plan-top"><div><p className="eyebrow">SEU ROTEIRO PERSONALIZADO</p><h2>Plano inteligente do dia</h2><p className="daily-plan-subtitle">Um roteiro que respeita seu tempo, destaca a próxima prioridade e evita sobrecarregar seu dia.</p></div><span className="daily-plan-date">{new Date(dayStamp + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div>
       <div className="daily-plan-focus"><span className="daily-plan-focus-icon"><Sparkles size={18}/></span><div><small>FOCO PRINCIPAL</small><strong>{dailyPlanFocus}</strong><p>{dailyPlanAdvice}</p></div></div>
       <div className="daily-plan-summary"><div><small>PRÓXIMA PRIORIDADE</small><strong>{dailyPlanNextTask ? dailyPlanNextTask.title : "Tudo em dia"}</strong><span>{dailyPlanNextTask ? "Comece por esta atividade e avance no seu ritmo." : "Você concluiu as atividades previstas."}</span></div><div><small>TEMPO PLANEJADO</small><strong>{dailyPlanEstimatedMinutes} min</strong><span>de {onboardingAnswers.dailyTime || "10 minutos"} disponíveis</span></div></div>
+      <div className="daily-plan-learning"><span>APRENDIZADO DA ROTINA</span><p>{dailyPlanLearningNote}</p></div>
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
         {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Adicione um hábito para receber um roteiro que combine com sua rotina.</p><button type="button" className="secondary" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Adicionar primeiro hábito</button></div>
