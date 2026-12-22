@@ -88,6 +88,10 @@ function App() {
   const [accountMessage, setAccountMessage] = useState('');
   const [accountError, setAccountError] = useState('');
   const [logoutConfirm, setLogoutConfirm] = useState(false);
+  const [deleteAccountOpen, setDeleteAccountOpen] = useState(false);
+  const [deletePassword, setDeletePassword] = useState('');
+  const [deleteConfirmText, setDeleteConfirmText] = useState('');
+  const [deleteAccountBusy, setDeleteAccountBusy] = useState(false);
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -572,6 +576,47 @@ function App() {
     setSession(null); setPlan('free'); setProfileOpen(false);
     setMode(supabase ? 'auth' : 'demo'); setAuthMode('login'); setEmail(''); setPassword('');
   }
+  async function deleteAccount(e) {
+    e.preventDefault();
+    if (!user?.email || deleteConfirmText !== 'EXCLUIR') {
+      setAccountError('Digite EXCLUIR exatamente para confirmar.');
+      return;
+    }
+    if (!deletePassword) {
+      setAccountError('Digite sua senha atual para confirmar sua identidade.');
+      return;
+    }
+    setDeleteAccountBusy(true);
+    setAccountError('');
+    try {
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user.email,
+        password: deletePassword
+      });
+      if (reauthError) throw new Error('Senha incorreta. Confira sua senha atual e tente novamente.');
+
+      const { error: deleteError } = await supabase.rpc('delete_my_account');
+      if (deleteError) throw deleteError;
+
+      try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
+      setProfileOpen(false);
+      setDeleteAccountOpen(false);
+      setSession(null);
+      setPlan('free');
+      setMode('auth');
+      setAuthMode('login');
+      setEmail('');
+      setPassword('');
+      setAuthSuccess('Sua conta e os dados associados foram excluídos.');
+      setDeletePassword('');
+      setDeleteConfirmText('');
+    } catch (error) {
+      setAccountError(error.message || 'Não foi possível excluir a conta. Tente novamente.');
+    } finally {
+      setDeleteAccountBusy(false);
+    }
+  }
+
   function exitDemo() {
     setMode('auth'); setAuthMode('login'); setEmail(''); setPassword(''); setAuthError(''); setAuthSuccess('');
   }
@@ -616,6 +661,25 @@ function App() {
         <form className="account-form account-password-form" onSubmit={changeAccountPassword}><label>Alterar senha<input type="password" value={accountPassword} onChange={e=>setAccountPassword(e.target.value)} minLength="6" placeholder="Nova senha (mínimo 6 caracteres)"/></label><button className="secondary full" disabled={accountBusy || accountPassword.length<6}>{accountBusy?'Salvando...':'Atualizar senha'}</button></form>
         {accountError && <p className="error account-feedback">{accountError}</p>}{accountMessage && <p className="auth-success account-feedback">{accountMessage}</p>}
         <p className="account-footnote">Seus dados de conta são protegidos pelo serviço de autenticação do MetaDay.</p>
+        <div className="account-danger-zone">
+          <div><strong>Excluir minha conta</strong><p>Apaga permanentemente sua conta e os dados associados. Essa ação não pode ser desfeita.</p></div>
+          <button type="button" className="danger-outline full" onClick={() => { setAccountError(''); setDeletePassword(''); setDeleteConfirmText(''); setDeleteAccountOpen(true); }}>Excluir conta</button>
+        </div>
+      </section>
+    </div>}
+    {deleteAccountOpen && <div className="modal-overlay account-overlay delete-account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget && !deleteAccountBusy)setDeleteAccountOpen(false)}}>
+      <section className="notice-modal delete-account-modal" role="dialog" aria-modal="true" aria-labelledby="delete-account-title">
+        <button className="modal-close" onClick={()=>!deleteAccountBusy&&setDeleteAccountOpen(false)} aria-label="Fechar">×</button>
+        <div className="modal-icon delete-account-icon"><Trash2 size={24}/></div>
+        <p className="eyebrow">AÇÃO PERMANENTE</p>
+        <h2 id="delete-account-title">Excluir sua conta?</h2>
+        <p className="modal-message">Sua conta, hábitos, metas, histórico, registros de água e preferências serão apagados. Não será possível recuperar esses dados.</p>
+        <form className="delete-account-form" onSubmit={deleteAccount}>
+          <label>Senha atual<input type="password" autoComplete="current-password" value={deletePassword} onChange={e=>setDeletePassword(e.target.value)} required disabled={deleteAccountBusy} placeholder="Digite sua senha atual"/></label>
+          <label>Digite EXCLUIR para confirmar<input type="text" value={deleteConfirmText} onChange={e=>setDeleteConfirmText(e.target.value)} required disabled={deleteAccountBusy} placeholder="EXCLUIR" autoComplete="off"/></label>
+          {accountError && <p className="error account-feedback">{accountError}</p>}
+          <div className="logout-actions"><button type="button" className="secondary" onClick={()=>setDeleteAccountOpen(false)} disabled={deleteAccountBusy}>Cancelar</button><button type="submit" className="danger-button" disabled={deleteAccountBusy || deleteConfirmText!=='EXCLUIR' || !deletePassword}>{deleteAccountBusy?'Excluindo...':'Excluir permanentemente'}</button></div>
+        </form>
       </section>
     </div>}
     <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 19,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
