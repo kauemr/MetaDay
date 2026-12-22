@@ -160,3 +160,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @keyframes modalPopIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
 @media(max-width:480px){.modal-overlay{padding:16px}.notice-modal{padding:26px 20px 20px;border-radius:19px}.modal-icon{width:52px;height:52px;margin-bottom:15px}.modal-message{font-size:12px}}
 @media(prefers-reduced-motion:reduce){.modal-overlay,.notice-modal{animation:none}}
+
+
+/* Premium member badge in the dashboard navigation */
+.plan-pill{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.plan-pill.premium-member{color:#b7f5c9;background:linear-gradient(135deg,#173c27,#214d32);border:1px solid #4b9864;font-weight:800;letter-spacing:.55px;box-shadow:0 0 18px rgba(91,211,130,.12)}
+.plan-pill.premium-member svg{color:#9af0b4;filter:drop-shadow(0 0 5px rgba(122,238,160,.35))}
