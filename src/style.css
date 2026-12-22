@@ -1240,3 +1240,17 @@ body{color:var(--md-text);background-color:#0b0b0d}
 .daily-plan-link span{font-size:15px;margin-left:4px}
 .daily-plan-note{font-size:10px;color:#777166;line-height:1.5;margin:12px 0 0}
 @media(max-width:600px){.daily-plan-top{display:block}.daily-plan-date{display:inline-block;margin-top:13px}.daily-plan{padding:20px 16px}.daily-plan-task{gap:9px;padding:11px 9px}.daily-plan-task-title{font-size:12px}.daily-plan-complete{padding:8px;font-size:9px}.daily-plan-footer{align-items:flex-start;flex-direction:column}}
+
+
+/* Daily agenda time blocks */
+.daily-plan-task{gap:12px}
+.daily-plan-task-info{display:grid;gap:4px;flex:1;min-width:0}
+.daily-plan-task-time{font-size:10px;letter-spacing:.45px;color:#d8bb7d;font-variant-numeric:tabular-nums}
+.daily-plan-task-title{display:block;line-height:1.45}
+.daily-plan-task-duration{font-size:10px;color:#918a7d;white-space:nowrap;padding:5px 7px;border-radius:7px;background:rgba(255,255,255,.035)}
+@media(max-width:600px){
+ .daily-plan-task{gap:8px}
+ .daily-plan-task-duration{display:none}
+ .daily-plan-task-info{gap:3px}
+ .daily-plan-task-time{font-size:9px}
+}
