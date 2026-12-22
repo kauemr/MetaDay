@@ -459,3 +459,49 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .app-shell{padding-top:0!important}
   .topbar{position:relative;top:auto;z-index:1;background:transparent;isolation:auto}
 }
+
+
+/* Ensure the monthly calendar always renders as a visible seven-column grid */
+.calendar-panel .calendar-weekdays,
+.calendar-panel .calendar-grid{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  width:100%;
+  min-width:0;
+  gap:8px;
+}
+.calendar-panel .calendar-weekdays span{
+  display:block!important;
+  visibility:visible!important;
+  text-align:center;
+}
+.calendar-panel .calendar-grid .calendar-cell{
+  display:flex!important;
+  visibility:visible!important;
+  min-width:0;
+  min-height:48px;
+  align-items:center;
+  justify-content:center;
+  color:#dce9df;
+  font-size:13px;
+  opacity:1;
+}
+.calendar-panel .calendar-grid .calendar-cell.blank{
+  display:block!important;
+  background:transparent;
+  border-color:transparent;
+}
+.calendar-panel .calendar-grid .calendar-day-button span{
+  display:block!important;
+  visibility:visible!important;
+  color:inherit;
+  line-height:1;
+}
+@media(max-width:700px){
+  .calendar-panel .calendar-weekdays,
+  .calendar-panel .calendar-grid{gap:5px}
+  .calendar-panel .calendar-grid .calendar-cell{min-height:42px;font-size:12px}
+}
+@media(max-width:440px){
+  .calendar-panel .calendar-grid .calendar-cell{min-height:38px;font-size:12px}
+}
