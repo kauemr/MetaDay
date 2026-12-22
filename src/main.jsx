@@ -82,6 +82,8 @@ function App() {
   const [selectedCalendarDay, setSelectedCalendarDay] = useState(today());
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
+  const [habitReminders, setHabitReminders] = useState({});
+  const [reminderSaving, setReminderSaving] = useState({});
   const [plan, setPlan] = useState('free');
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
@@ -127,12 +129,12 @@ function App() {
   const progress = data.habits.length ? Math.round(completed / data.habits.length * 100) : 0;
   const dailyPlanLimit = onboardingAnswers.dailyTime === '5 minutos' ? 1 : onboardingAnswers.dailyTime === '10 minutos' ? 2 : onboardingAnswers.dailyTime === '15 minutos' ? 3 : 4;
   const dailyPlanTasks = data.habits.filter(habit => !habit.completed).slice(0, dailyPlanLimit);
-  const dailyPlanStart = onboardingAnswers.period === 'Manhã' ? 8 : onboardingAnswers.period === 'Tarde' ? 14 : onboardingAnswers.period === 'Noite' ? 19 : null;
+  const dailyPlanStart = onboardingAnswers.period === 'Manhã' ? 8 : onboardingAnswers.period === 'Tarde' ? 14 : onboardingAnswers.period === 'Noite' ? 19 : 8;
   const dailyPlanSlots = dailyPlanTasks.map((habit, index) => {
-    const startMinute = dailyPlanStart === null ? null : dailyPlanStart * 60 + index * 5;
-    const endMinute = startMinute === null ? null : startMinute + 5;
-    const formatTime = minutes => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
-    return { ...habit, slotLabel: startMinute === null ? 'No seu melhor momento' : `${formatTime(startMinute)}–${formatTime(endMinute)}`, slotDuration: '5 min' };
+    const defaultMinutes = dailyPlanStart * 60 + index * 30;
+    const defaultTime = `${String(Math.floor(defaultMinutes / 60) % 24).padStart(2, '0')}:${String(defaultMinutes % 60).padStart(2, '0')}`;
+    const savedTime = habitReminders[habit.id]?.reminder_time;
+    return { ...habit, slotTime: (savedTime || defaultTime).slice(0, 5), slotDuration: '5 min' };
   });
   const dailyPlanDone = data.habits.filter(habit => habit.completed).length;
   const dailyPlanProgress = data.habits.length ? Math.round(dailyPlanDone / data.habits.length * 100) : 0;
@@ -464,15 +466,16 @@ function App() {
     let active = true;
     (async () => {
       const date = dayStamp;
-      const [h, g, w, history, profile] = await Promise.all([
+      const [h, g, w, history, profile, reminders] = await Promise.all([
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
         supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
         loadHabitHistory(date),
-        supabase.from('profiles').select('plan, subscription_status').eq('user_id', user.id).maybeSingle()
+        supabase.from('profiles').select('plan, subscription_status').eq('user_id', user.id).maybeSingle(),
+        supabase.from('habit_reminders').select('habit_id, reminder_time, timezone, enabled').eq('user_id', user.id)
       ]);
       if (!active) return;
-      const error = h.error || g.error || w.error || history.error;
+      const error = h.error || g.error || w.error || history.error || reminders.error;
       if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
       const rows = history.data || [];
       setData(d => ({
@@ -493,6 +496,12 @@ function App() {
         setWaterGoalInput(String(goal));
       }
       setHistoryRows(rows);
+      setHabitReminders(Object.fromEntries((reminders.data || []).map(item => [item.habit_id, {
+        reminder_time: String(item.reminder_time).slice(0, 5),
+        timezone: item.timezone,
+        enabled: item.enabled,
+        saved: true
+      }])));
       if (!profile.error && profile.data?.plan === 'premium' && profile.data?.subscription_status === 'active') setPlan('premium');
       else setPlan('free');
     })();
@@ -692,6 +701,38 @@ function App() {
     setWaterBusy(false);
   }
 
+
+  async function saveHabitReminder(habitId, time) {
+    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) {
+      setNotice('Escolha um horário válido para o lembrete.');
+      return;
+    }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+    if (mode === 'demo' || !user || !supabase) {
+      const next = { ...habitReminders, [habitId]: { ...habitReminders[habitId], reminder_time: time, timezone, enabled: true, saved: true } };
+      setHabitReminders(next);
+      try { localStorage.setItem('metaday-demo-reminders', JSON.stringify(next)); } catch {}
+      setNotice('Horário salvo neste navegador. Entre na sua conta e ative as notificações para receber avisos push.');
+      return;
+    }
+    setReminderSaving(current => ({ ...current, [habitId]: true }));
+    try {
+      const { data: existing, error: lookupError } = await supabase.from('habit_reminders')
+        .select('id').eq('user_id', user.id).eq('habit_id', habitId).maybeSingle();
+      if (lookupError) throw lookupError;
+      const values = { reminder_time: time, timezone, enabled: true, updated_at: new Date().toISOString() };
+      const result = existing
+        ? await supabase.from('habit_reminders').update(values).eq('user_id', user.id).eq('habit_id', habitId)
+        : await supabase.from('habit_reminders').insert({ ...values, user_id: user.id, habit_id: habitId });
+      if (result.error) throw result.error;
+      setHabitReminders(current => ({ ...current, [habitId]: { ...current[habitId], reminder_time: time, timezone, enabled: true, saved: true } }));
+      setNotice('Horário salvo. O MetaDay avisará 5 minutos antes.');
+    } catch (error) {
+      setNotice('Não foi possível salvar o horário: ' + (error.message || 'tente novamente.'));
+    } finally {
+      setReminderSaving(current => ({ ...current, [habitId]: false }));
+    }
+  }
 
   async function enablePush() {
     if (!supabase || !user) return;
@@ -991,11 +1032,12 @@ function App() {
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
         {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Adicione um hábito para receber um roteiro que combine com sua rotina.</p><button type="button" className="secondary" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Adicionar primeiro hábito</button></div>
-        : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><strong className="daily-plan-task-time">{habit.slotLabel}</strong><span className="daily-plan-task-title">{habit.title}</span></div><span className="daily-plan-task-duration">{habit.slotDuration}</span><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
+        : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><label className="daily-plan-time-editor">HORÁRIO<input type="time" value={habit.slotTime} onChange={e=>setHabitReminders(current=>({...current,[habit.id]:{...current[habit.id],reminder_time:e.target.value,saved:false}}))}/></label><span className="daily-plan-task-title">{habit.title}</span><small className="daily-plan-reminder-hint">Aviso 5 min antes</small></div><button type="button" className="daily-plan-save-time" onClick={()=>saveHabitReminder(habit.id,habitReminders[habit.id]?.reminder_time || habit.slotTime)} disabled={Boolean(reminderSaving[habit.id]) || (habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime)}>{reminderSaving[habit.id]?'Salvando...':habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime?'Salvo':'Salvar hora'}</button><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
         : <div className="daily-plan-complete-state"><Check size={18}/><span>Você concluiu todos os hábitos cadastrados para hoje. Excelente progresso.</span></div>}
       </div>
       <div className="daily-plan-footer"><span><CalendarDays size={14}/> Disponibilidade: {onboardingAnswers.dailyTime || '10 minutos'} · {onboardingAnswers.period || 'Manhã'}</span><button type="button" className="daily-plan-link" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Ver todos os hábitos <span>→</span></button></div>
-      <p className="daily-plan-note">Horários sugeridos para organizar seu foco; eles não criam alarmes nem enviam notificações. Você pode concluir cada hábito por aqui ou na lista de hábitos.</p>
+      <p className="daily-plan-note">Edite o horário de cada hábito e salve. Com as notificações ativadas neste dispositivo, você receberá um aviso 5 minutos antes, mesmo com o MetaDay fechado.</p>
+      <div className="daily-plan-notification-row"><span>{pushEnabled?'Notificações ativadas neste dispositivo.':'Ative as notificações para receber seus lembretes.'}</span>{mode==='cloud'&&<button type="button" className="daily-plan-link" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button>}</div>
     </section>
     <section className={`premium-showcase ${plan==='premium'?'premium-showcase-active':''}`}>
       <div className="premium-showcase-main">
