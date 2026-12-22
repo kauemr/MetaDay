@@ -99,6 +99,8 @@ function App() {
   const [deleteAccountBusy, setDeleteAccountBusy] = useState(false);
   const [supportOpen, setSupportOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [onboardingOpen, setOnboardingOpen] = useState(false);
+  const [onboardingStep, setOnboardingStep] = useState(0);
   const [supportTickets, setSupportTickets] = useState([]);
   const [supportSubject, setSupportSubject] = useState('');
   const [supportMessage, setSupportMessage] = useState('');
@@ -282,6 +284,24 @@ function App() {
   useEffect(() => {
     if (mode === 'demo') localStorage.setItem('metaday-demo', JSON.stringify(data));
   }, [data, mode]);
+
+  useEffect(() => {
+    if (mode !== 'cloud' && mode !== 'demo') return;
+    const key = mode === 'cloud' && user ? `metaday-onboarding-${user.id}` : 'metaday-onboarding-demo';
+    try {
+      if (!localStorage.getItem(key)) {
+        setOnboardingStep(0);
+        setOnboardingOpen(true);
+      }
+    } catch { setOnboardingOpen(false); }
+  }, [mode, user]);
+
+  function finishOnboarding() {
+    const key = mode === 'cloud' && user ? `metaday-onboarding-${user.id}` : 'metaday-onboarding-demo';
+    try { localStorage.setItem(key, 'completed'); } catch {}
+    setOnboardingOpen(false);
+    setOnboardingStep(0);
+  }
 
   useEffect(() => {
     if (mode !== 'demo') return;
@@ -838,6 +858,27 @@ function App() {
             {ticket.admin_response && <div className="support-response"><strong>Resposta do suporte</strong><p>{ticket.admin_response}</p></div>}
             {isAdmin && <div className="support-admin-actions"><label>Resposta<textarea rows={2} value={supportReplies[ticket.id] ?? ticket.admin_response ?? ''} onChange={e=>setSupportReplies(current=>({...current,[ticket.id]:e.target.value}))} placeholder="Escreva uma resposta para o usuário..."/></label><div><button type="button" className="secondary" onClick={()=>updateSupportTicket(ticket,'em_atendimento')} disabled={supportBusy}>Em atendimento</button><button type="button" className="primary" onClick={()=>updateSupportTicket(ticket,'resolvido')} disabled={supportBusy}>Marcar resolvido</button></div></div>}
           </article>)}
+        </div>
+      </section>
+    </div>}
+    {onboardingOpen && <div className="modal-overlay onboarding-overlay">
+      <section className="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+        <div className="onboarding-progress"><i style={{width: ((onboardingStep + 1) / 4 * 100) + '%'}}/></div>
+        <div className="onboarding-icon">{onboardingStep===0?<Sparkles size={25}/>:onboardingStep===1?<Check size={25}/>:onboardingStep===2?<Target size={25}/>:<Droplets size={25}/>}</div>
+        <p className="eyebrow">COMECE POR AQUI · {onboardingStep + 1}/4</p>
+        <h2 id="onboarding-title">{['Bem-vindo ao MetaDay!','Crie hábitos que cabem no seu dia.','Transforme planos em metas.','Acompanhe seu progresso.'][onboardingStep]}</h2>
+        <p className="onboarding-description">{[
+          'Um espaço simples para organizar sua rotina, acompanhar pequenas conquistas e avançar no seu próprio ritmo.',
+          'Adicione atividades que deseja praticar. Quando concluir uma atividade no dia, marque o círculo ao lado dela.',
+          'Use a área de metas para registrar objetivos importantes e marque cada um quando estiver concluído.',
+          'Registre sua água e consulte os gráficos, o histórico e o calendário para visualizar sua evolução.'
+        ][onboardingStep]}</p>
+        <div className="onboarding-actions">
+          <button type="button" className="text-button onboarding-skip" onClick={finishOnboarding}>Pular tutorial</button>
+          <div>
+            {onboardingStep>0&&<button type="button" className="secondary" onClick={()=>setOnboardingStep(step=>step-1)}>Voltar</button>}
+            <button type="button" className="primary" onClick={()=>onboardingStep===3?finishOnboarding():setOnboardingStep(step=>step+1)}>{onboardingStep===3?'Começar a usar':'Próximo'}</button>
+          </div>
         </div>
       </section>
     </div>}
