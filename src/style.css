@@ -127,3 +127,16 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* Planos MetaDay */
+.plan-banner{display:flex;align-items:center;justify-content:space-between;gap:18px;margin:0 0 16px;padding:18px 20px;border:1px solid #31583d;border-radius:15px;background:linear-gradient(110deg,#14291b,#101912 70%);min-width:0}
+.plan-banner>div:first-child{display:flex;flex-direction:column;gap:5px;min-width:0}
+.plan-banner .eyebrow{margin:0;font-size:9px}
+.plan-banner strong{font:700 16px Manrope;color:#eaf5ed}
+.plan-banner span{font-size:11px;color:#94a99a;line-height:1.5}
+.plan-price{flex:0 0 auto;text-align:right;display:flex;flex-direction:column;gap:4px}
+.plan-price strong{font:800 19px Manrope;color:#83e5a1}
+.plan-price small{font-size:10px;color:#91a398}
+.plan-pill{color:#91e8aa;border-color:#31583d;background:#14291b}
+@media(max-width:520px){.plan-banner{align-items:flex-start;padding:15px;gap:10px}.plan-banner strong{font-size:14px}.plan-price strong{font-size:16px}.plan-banner span{font-size:10px}}
