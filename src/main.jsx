@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send, Menu, X } from 'lucide-react';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send, Menu, X, Sunrise, BookOpen, Heart, Clock3 } from 'lucide-react';
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -71,6 +71,7 @@ function App() {
   const [waterBusy, setWaterBusy] = useState(false);
   const [waterReminder, setWaterReminder] = useState({ enabled: false, interval: '120', start: '08:00', end: '21:00', saved: false });
   const [habitText, setHabitText] = useState('');
+  const [routineApplying, setRoutineApplying] = useState('');
   const [goalText, setGoalText] = useState('');
   const [editingItem, setEditingItem] = useState(null);
   const [notice, setNotice] = useState('');
@@ -620,6 +621,33 @@ function App() {
     }
   }
 
+  async function applyRoutine(routine) {
+    if (routineApplying) return;
+    const existing = new Set(data.habits.map(habit => habit.title.trim().toLocaleLowerCase('pt-BR')));
+    const missing = routine.habits.filter(title => !existing.has(title.trim().toLocaleLowerCase('pt-BR')));
+    if (!missing.length) { setNotice('Você já tem todos os hábitos desta rotina na sua lista.'); return; }
+    const limit = mode === 'demo' ? 2 : 5;
+    const available = plan === 'premium' ? missing.length : Math.max(0, limit - data.habits.length);
+    const toAdd = missing.slice(0, available);
+    if (!toAdd.length) {
+      setNotice(mode === 'demo' ? 'A demonstração permite até 2 hábitos. Crie sua conta gratuita para adicionar mais.' : 'Seu plano gratuito permite até 5 hábitos. No Premium, você poderá adicionar rotinas completas sem esse limite.');
+      return;
+    }
+    setRoutineApplying(routine.id);
+    try {
+      let rows;
+      if (mode === 'cloud' && user) {
+        const { data: inserted, error } = await supabase.from('habits').insert(toAdd.map(title => ({ title, user_id: user.id }))).select();
+        if (error) throw error;
+        rows = inserted || [];
+      } else rows = toAdd.map(title => ({ id: crypto.randomUUID(), title, completed: false }));
+      setData(current => ({ ...current, habits: [...current.habits, ...rows] }));
+      const skipped = missing.length - rows.length;
+      setNotice(skipped ? `Adicionamos ${rows.length} hábitos. ${skipped} ficaram de fora por causa do limite do plano gratuito.` : `Rotina "${routine.title}" adicionada à sua lista com sucesso.`);
+    } catch (error) { setNotice('Não foi possível adicionar a rotina: ' + (error.message || 'tente novamente.')); }
+    finally { setRoutineApplying(''); }
+  }
+
   async function saveItemEdit(e) {
     e.preventDefault();
     if (!editingItem) return;
@@ -1080,6 +1108,25 @@ function App() {
       </section>
     </div>}
     <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 19,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
+
+    <section className="routine-library panel" id="routine-library">
+      <div className="routine-library-heading"><div><p className="eyebrow">COMECE COM UM BOM PLANO</p><h2>Biblioteca de rotinas</h2><p>Estruturas simples para sair do zero. Escolha uma rotina e adicione os hábitos à sua lista.</p></div><span className="routine-library-count">04 ROTINAS</span></div>
+      <div className="routine-library-grid">
+        {[
+          {id:'morning',category:'COMEÇO DO DIA',title:'Manhã com intenção',description:'Uma sequência leve para começar o dia com clareza e disposição.',duration:'15–20 min',habits:['Beber um copo de água ao acordar','Organizar as 3 prioridades do dia','Fazer 5 minutos de alongamento'],icon:<Sunrise size={19}/>},
+          {id:'study',category:'ESTUDOS',title:'Foco nos estudos',description:'Pequenos passos para estudar com mais organização e menos distrações.',duration:'30–40 min',habits:['Organizar o material de estudo','Estudar com foco por 25 minutos','Revisar o que aprendi hoje'],icon:<BookOpen size={19}/>},
+          {id:'productivity',category:'PRODUTIVIDADE',title:'Dia produtivo',description:'Transforme suas prioridades em ações objetivas e possíveis.',duration:'20–30 min',habits:['Definir a tarefa mais importante','Trabalhar 25 minutos sem distrações','Revisar as tarefas no fim do dia'],icon:<Target size={19}/>},
+          {id:'wellbeing',category:'BEM-ESTAR',title:'Equilíbrio diário',description:'Cuide do básico e crie espaço para uma rotina mais equilibrada.',duration:'15–25 min',habits:['Fazer uma pausa consciente','Caminhar ou se movimentar por 10 minutos','Desacelerar antes de dormir'],icon:<Heart size={19}/>}
+        ].map(routine=><article className="routine-card" key={routine.id}>
+          <div className="routine-card-top"><span className="routine-card-icon">{routine.icon}</span><span className="routine-card-category">{routine.category}</span></div>
+          <h3>{routine.title}</h3><p className="routine-card-description">{routine.description}</p>
+          <div className="routine-card-meta"><span><Clock3 size={13}/>{routine.duration}</span><span>{routine.habits.length} hábitos</span></div>
+          <ul>{routine.habits.map(habit=><li key={habit}>{habit}</li>)}</ul>
+          <button type="button" className="routine-card-action" onClick={()=>applyRoutine(routine)} disabled={Boolean(routineApplying)}>{routineApplying===routine.id?'Adicionando...':<><Plus size={14}/> Adicionar rotina</>}</button>
+        </article>)}
+      </div>
+      <p className="routine-library-footnote">Os hábitos adicionados podem ser editados ou removidos a qualquer momento. Rotinas não substituem sua lista atual.</p>
+    </section>
 
     <section className="daily-plan panel" id="daily-plan">
       <div className="daily-plan-top"><div><p className="eyebrow">SEU ROTEIRO PERSONALIZADO</p><h2>Plano inteligente do dia</h2><p className="daily-plan-subtitle">Uma sequência prática de pequenos blocos, organizada conforme seu período e disponibilidade.</p></div><span className="daily-plan-date">{new Date(dayStamp + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div>
