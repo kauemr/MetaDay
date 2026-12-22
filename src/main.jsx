@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp } from 'lucide-react';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send } from 'lucide-react';
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -97,6 +97,14 @@ function App() {
   const [deletePassword, setDeletePassword] = useState('');
   const [deleteConfirmText, setDeleteConfirmText] = useState('');
   const [deleteAccountBusy, setDeleteAccountBusy] = useState(false);
+  const [supportOpen, setSupportOpen] = useState(false);
+  const [supportTickets, setSupportTickets] = useState([]);
+  const [supportSubject, setSupportSubject] = useState('');
+  const [supportMessage, setSupportMessage] = useState('');
+  const [supportBusy, setSupportBusy] = useState(false);
+  const [supportError, setSupportError] = useState('');
+  const [supportSuccess, setSupportSuccess] = useState('');
+  const [supportReplies, setSupportReplies] = useState({});
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -184,6 +192,48 @@ function App() {
     })();
     return () => { active = false; };
   }, [mode, user]);
+
+  async function loadSupportTickets() {
+    if (!supabase || mode !== 'cloud' || !user) return;
+    setSupportBusy(true);
+    setSupportError('');
+    const { data: rows, error } = await supabase.from('support_tickets').select('*').order('created_at', { ascending: false });
+    if (error) setSupportError('Não foi possível carregar os chamados. Tente novamente.');
+    else setSupportTickets(rows || []);
+    setSupportBusy(false);
+  }
+
+  async function submitSupportTicket(e) {
+    e.preventDefault();
+    if (!user || !supabase) return;
+    setSupportBusy(true); setSupportError(''); setSupportSuccess('');
+    const { error } = await supabase.from('support_tickets').insert({
+      user_id: user.id,
+      subject: supportSubject.trim(),
+      message: supportMessage.trim()
+    });
+    if (error) setSupportError(error.message || 'Não foi possível enviar sua solicitação.');
+    else {
+      setSupportSubject(''); setSupportMessage('');
+      setSupportSuccess('Solicitação enviada! Nossa equipe poderá responder por aqui.');
+      await loadSupportTickets();
+    }
+    setSupportBusy(false);
+  }
+
+  async function updateSupportTicket(ticket, nextStatus) {
+    if (!isAdmin || !supabase) return;
+    setSupportBusy(true); setSupportError(''); setSupportSuccess('');
+    const response = (supportReplies[ticket.id] ?? ticket.admin_response ?? '').trim();
+    const { error } = await supabase.from('support_tickets').update({
+      status: nextStatus,
+      admin_response: response || null,
+      updated_at: new Date().toISOString()
+    }).eq('id', ticket.id);
+    if (error) setSupportError('Não foi possível atualizar o chamado.');
+    else { setSupportSuccess('Chamado atualizado.'); await loadSupportTickets(); }
+    setSupportBusy(false);
+  }
 
   async function refreshAdminStats() {
     if (!isAdmin || !supabase) return;
@@ -672,7 +722,7 @@ function App() {
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={sendPasswordReset} disabled={busy}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='demo'&&supabase&&<button className="text-button demo-exit" onClick={exitDemo}>Entrar em outra conta</button>}{mode==='cloud'&&<>{isAdmin&&<button className="text-button admin-trigger" onClick={()=>setAdminPanelOpen(open=>!open)}><ShieldCheck size={15}/> Administração</button>}<button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='demo'&&supabase&&<button className="text-button demo-exit" onClick={exitDemo}>Entrar em outra conta</button>}{mode==='cloud'&&<>{isAdmin&&<button className="text-button admin-trigger" onClick={()=>setAdminPanelOpen(open=>!open)}><ShieldCheck size={15}/> Administração</button>}<button className="text-button support-trigger" onClick={()=>{setSupportOpen(true);setSupportSuccess('');loadSupportTickets()}}><LifeBuoy size={15}/> Suporte</button><button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
     {isAdmin && adminPanelOpen && <section className="admin-panel" aria-label="Painel administrativo">
       <div className="admin-panel-heading">
         <div><p className="eyebrow">ÁREA RESTRITA</p><h2><ShieldCheck size={20}/> Painel administrativo</h2><p>Indicadores gerais da plataforma. Nenhum dado pessoal dos usuários é exibido.</p></div>
@@ -768,6 +818,27 @@ function App() {
     <div className="panel insights-panel"><div className="panel-heading"><div><p className="eyebrow">SEU DESEMPENHO</p><h2>Resumo da semana</h2></div><Sparkles className="heading-icon"/></div><div className="insights-grid"><div className="insight-item"><span>Conclusão de hoje</span><strong>{progress}%</strong><small>{completed} de {data.habits.length} hábitos</small></div><div className="insight-item"><span>Melhor dia</span><strong className="insight-day">{bestDayLabel}</strong><small>{bestDayCount} {bestDayCount === 1 ? 'conclusão' : 'conclusões'}</small></div><div className="insight-item"><span>Total na semana</span><strong>{weeklyTotal}</strong><small>conclusões registradas</small></div><div className="insight-item"><span>Sequência atual</span><strong>{streakIsOver365Days ? '365+' : streak} {streak === 1 ? 'dia' : 'dias'}</strong><small>dias consecutivos com ao menos 1 conclusão</small></div></div><p className="history-caption">A sequência começa hoje; se ainda não houve conclusão hoje, considera a partir de ontem. O cálculo consulta até 365 dias de histórico.</p></div>
     <div className="panel calendar-panel"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA AO LONGO DO MÊS</p><h2>Calendário de hábitos</h2></div><CalendarDays className="heading-icon"/></div><div className="calendar-controls">{data.habits.length ? <select aria-label="Escolher hábito" value={calendarHabit?.id || ''} onChange={e=>setSelectedCalendarHabit(e.target.value)}>{data.habits.map(habit=><option key={habit.id} value={habit.id}>{habit.title}</option>)}</select> : <p className="empty">Adicione um hábito para começar seu calendário.</p>}<div className="calendar-month-nav"><button type="button" className="calendar-nav-button" onClick={goToPreviousMonth} aria-label="Mês anterior"><ChevronLeft size={16}/></button><strong>{calendarMonthLabel}</strong><button type="button" className="calendar-nav-button" onClick={goToNextMonth} disabled={!canGoNextMonth} aria-label="Próximo mês"><ChevronRight size={16}/></button></div></div>{calendarHabit && <><div className="calendar-month-summary"><div><strong>{calendarMarkedDays}</strong><span>dias concluídos</span></div><div><strong>{calendarCompletionRate}%</strong><span>consistência no mês</span></div><div><strong>{calendarCompletionTotal}</strong><span>conclusões registradas</span></div></div><div className="calendar-weekdays">{['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(day=><span key={day}>{day}</span>)}</div><div className="calendar-grid">{calendarCells.map((day, index)=>{const marked=day && calendarHistoryRows.some(row=>row.habit_id===calendarHabit.id && row.completed_on===day);const isToday=day===today();return day ? <button type="button" key={day} title={marked ? 'Hábito concluído neste dia' : 'Ver registros deste dia'} aria-label={`${Number(day.slice(-2))} de ${calendarMonthLabel}: ${marked ? 'concluído' : 'sem conclusão'}`} aria-pressed={selectedCalendarDay === day} onClick={() => setSelectedCalendarDay(day)} className={'calendar-cell calendar-day-button '+(marked?' marked ':'')+(isToday?' today':'')+(selectedCalendarDay===day?' selected':'')}><span>{Number(day.slice(-2))}</span>{marked&&<i/>}</button> : <div key={`blank-${index}`} className="calendar-cell blank"/>;})}</div><p className="calendar-legend"><i/> Hábito concluído <span>•</span> Selecione um dia para ver os registros. Use as setas para consultar meses anteriores.</p><section className="calendar-day-details" aria-live="polite"><div className="calendar-day-details-heading"><div><p className="eyebrow">DETALHES DO DIA</p><h3>{selectedDayLabel}</h3></div><strong>{selectedDayHabits.filter(habit=>habit.completedOnSelectedDay).length}/{selectedDayHabits.length}</strong></div>{selectedDayHabits.length ? <div className="calendar-day-habit-list">{selectedDayHabits.map(habit=><div className="calendar-day-habit" key={habit.id}><span className={habit.completedOnSelectedDay?'calendar-day-status done':'calendar-day-status'}>{habit.completedOnSelectedDay?'✓':'–'}</span><span>{habit.title}</span><small>{habit.completedOnSelectedDay?'Concluído':'Pendente'}</small></div>)}</div> : <p className="empty">Nenhum hábito cadastrado para mostrar.</p>}</section></>}</div>
     <div className="panel focus-panel"><div className="focus-orb"><CalendarDays size={28}/></div><p className="eyebrow">UM DIA DE CADA VEZ</p><h2>Progresso é continuar.</h2><p className="muted">Marque seus hábitos, acompanhe suas metas e construa uma rotina que faça sentido para você.</p></div></section>
+    {supportOpen && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSupportOpen(false)}}>
+      <section className="account-modal support-modal" role="dialog" aria-modal="true" aria-labelledby="support-title">
+        <button className="modal-close" onClick={()=>setSupportOpen(false)} aria-label="Fechar">×</button>
+        <div className="account-modal-heading"><span className="account-avatar"><LifeBuoy size={23}/></span><div><p className="eyebrow">CENTRAL DE AJUDA</p><h2 id="support-title">Suporte MetaDay</h2></div></div>
+        <p className="support-intro">Envie sua dúvida ou relate um problema. Você poderá acompanhar suas solicitações nesta tela.</p>
+        <form className="support-form" onSubmit={submitSupportTicket}>
+          <label>Assunto<input value={supportSubject} onChange={e=>setSupportSubject(e.target.value)} minLength={3} maxLength={120} required placeholder="Ex.: Não consigo salvar um hábito"/></label>
+          <label>Como podemos ajudar?<textarea value={supportMessage} onChange={e=>setSupportMessage(e.target.value)} minLength={10} maxLength={3000} required rows={4} placeholder="Descreva sua dúvida ou o que aconteceu..."/></label>
+          <button className="primary full" type="submit" disabled={supportBusy || supportSubject.trim().length<3 || supportMessage.trim().length<10}><Send size={15}/>{supportBusy?'Enviando...':'Enviar solicitação'}</button>
+        </form>
+        {supportError && <p className="error account-feedback">{supportError}</p>}{supportSuccess && <p className="auth-success account-feedback">{supportSuccess}</p>}
+        <div className="support-history"><div className="support-history-heading"><h3>{isAdmin?'Chamados recebidos':'Minhas solicitações'}</h3><button type="button" className="admin-refresh" onClick={loadSupportTickets} disabled={supportBusy}>Atualizar</button></div>
+          {supportTickets.length===0 ? <p className="empty">{supportBusy?'Carregando...':'Nenhuma solicitação por enquanto.'}</p> : supportTickets.map(ticket=><article className="support-ticket" key={ticket.id}>
+            <div className="support-ticket-top"><strong>{ticket.subject}</strong><span className={'support-status status-'+ticket.status}>{ticket.status==='em_atendimento'?'Em atendimento':ticket.status==='resolvido'?'Resolvido':'Aberto'}</span></div>
+            <p>{ticket.message}</p><small>{new Date(ticket.created_at).toLocaleString('pt-BR')}</small>
+            {ticket.admin_response && <div className="support-response"><strong>Resposta do suporte</strong><p>{ticket.admin_response}</p></div>}
+            {isAdmin && <div className="support-admin-actions"><label>Resposta<textarea rows={2} value={supportReplies[ticket.id] ?? ticket.admin_response ?? ''} onChange={e=>setSupportReplies(current=>({...current,[ticket.id]:e.target.value}))} placeholder="Escreva uma resposta para o usuário..."/></label><div><button type="button" className="secondary" onClick={()=>updateSupportTicket(ticket,'em_atendimento')} disabled={supportBusy}>Em atendimento</button><button type="button" className="primary" onClick={()=>updateSupportTicket(ticket,'resolvido')} disabled={supportBusy}>Marcar resolvido</button></div></div>}
+          </article>)}
+        </div>
+      </section>
+    </div>}
     <footer>MetaDay <span>•</span> Seu dia sob controle.</footer>
     {mode==='demo'&&<div className="demo-note">Seus dados ficam salvos neste navegador no modo demonstração.</div>}
   </main>;
