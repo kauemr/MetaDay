@@ -1132,24 +1132,28 @@ function App() {
           <button type="button" className={legalTab==='terms'?'active':''} onClick={()=>setLegalTab('terms')}>Termos de uso</button>
         </div>
         {legalTab==='privacy' ? <div className="legal-copy">
-          <p className="legal-updated">Informações gerais · versão inicial</p>
+          <p className="legal-updated">Informações gerais · versão revisada</p>
           <h3>1. Quais dados o MetaDay utiliza</h3>
-          <p>Para oferecer os recursos do aplicativo, podemos armazenar dados de cadastro (como e-mail e nome de exibição), hábitos, metas, registros de conclusão, preferências e registros de hidratação, respostas à configuração inicial e solicitações enviadas ao suporte.</p>
-          <p>Se você ativar notificações, o navegador e o serviço de notificações poderão fornecer dados técnicos da assinatura do dispositivo, usados para enviar os lembretes solicitados.</p>
-          <h3>2. Para que usamos esses dados</h3>
+          <p>Para oferecer os recursos do aplicativo, o MetaDay pode tratar dados de cadastro (como e-mail e nome de exibição), hábitos, metas, registros de conclusão, preferências, registros de hidratação, respostas à configuração inicial e solicitações enviadas ao suporte.</p>
+          <p>Se você ativar notificações, o navegador e o serviço de notificações poderão fornecer dados técnicos da assinatura deste dispositivo, usados para enviar os lembretes solicitados por você.</p>
+          <h3>2. Cookies e armazenamento no navegador</h3>
+          <p>O MetaDay não utiliza, no momento, cookies próprios para publicidade ou criação de perfis de navegação. O aplicativo utiliza o armazenamento local do navegador (localStorage) para manter alguns dados da demonstração e preferências, como respostas da configuração inicial. Esses dados ficam neste navegador e podem ser apagados nas configurações do próprio navegador.</p>
+          <p>Para manter sua sessão, a integração de autenticação do Supabase utiliza armazenamento no navegador. O aplicativo também pode usar recursos técnicos do navegador, como cache do service worker, para permitir o funcionamento do PWA. A limpeza desses dados pode encerrar sua sessão ou exigir que partes do aplicativo sejam carregadas novamente.</p>
+          <p>O armazenamento local e os recursos técnicos essenciais são usados para fornecer funções solicitadas por você, e não para rastrear sua navegação em outros sites. Se tecnologias opcionais de análise, publicidade ou marketing forem adicionadas no futuro, esta política deverá ser atualizada e os controles de privacidade adequados serão disponibilizados antes do uso.</p>
+          <h3>3. Para que usamos esses dados</h3>
           <p>Usamos essas informações para manter sua conta, sincronizar seus registros, exibir seu progresso, personalizar a experiência, prestar suporte e proteger o funcionamento do MetaDay.</p>
-          <h3>3. Armazenamento e acesso</h3>
+          <h3>4. Armazenamento e acesso</h3>
           <p>Os dados da conta são armazenados nos serviços de infraestrutura utilizados pelo MetaDay, incluindo Supabase. As regras de acesso do banco limitam a consulta de dados pessoais à própria conta e às funções administrativas autorizadas.</p>
-          <h3>4. Compartilhamento</h3>
+          <h3>5. Compartilhamento</h3>
           <p>Não comercializamos seus dados pessoais. Dados podem ser processados pelos fornecedores técnicos necessários para operar o aplicativo ou divulgados quando houver obrigação legal válida.</p>
-          <h3>5. Seus controles</h3>
-          <p>Você pode atualizar informações de perfil, alterar sua senha, desativar notificações neste dispositivo e solicitar a exclusão da conta na área Minha conta. A exclusão remove a conta e os dados associados conforme os recursos implementados, ressalvadas cópias técnicas temporárias e obrigações legais aplicáveis.</p>
-          <h3>6. Segurança e contato</h3>
-          <p>Adotamos controles técnicos como autenticação e regras de acesso ao banco, mas nenhum serviço conectado à internet pode prometer segurança absoluta. Para dúvidas ou solicitações, use a Central de Suporte dentro do aplicativo.</p>
+          <h3>6. Seus controles</h3>
+          <p>Você pode atualizar informações de perfil, alterar sua senha, desativar notificações neste dispositivo e solicitar a exclusão da conta na área Minha conta. Você também pode apagar os dados locais pelas configurações do navegador. Isso pode remover preferências salvas ou encerrar sua sessão, mas não apaga automaticamente os dados já sincronizados na sua conta.</p>
+          <h3>7. Segurança e contato</h3>
+          <p>Adotamos controles técnicos como autenticação e regras de acesso ao banco, mas nenhum serviço conectado à internet pode prometer segurança absoluta. Para dúvidas ou solicitações relacionadas à privacidade, use a Central de Suporte dentro do aplicativo.</p>
         </div> : <div className="legal-copy">
           <p className="legal-updated">Informações gerais · versão inicial</p>
           <h3>1. Uso responsável</h3>
-          <p>Ao utilizar o MetaDay, você concorda em usar o aplicativo de forma lícita, respeitosa e sem tentar acessar contas, dados ou áreas administrativas de outras pessoas.</p>
+          <p>Ao utilizar o aplicativo, você concorda em usar os recursos de forma lícita e respeitosa, sem tentar acessar contas, dados ou áreas administrativas de outras pessoas.</p>
           <h3>2. Sua conta</h3>
           <p>Você é responsável por manter a confidencialidade de suas credenciais e por comunicar ao suporte qualquer uso não autorizado que perceba. Forneça informações corretas e mantenha seus dados de acesso atualizados.</p>
           <h3>3. Recursos e disponibilidade</h3>
