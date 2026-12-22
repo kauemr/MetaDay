@@ -513,17 +513,18 @@ function App() {
     (async () => {
       const date = dayStamp;
       const weekStart = lastSevenDays(date)[0];
-      const [h, g, w, history, profile, reminders, waterWeek] = await Promise.all([
+      const [h, g, w, history, profile, reminders, waterWeek, deferred] = await Promise.all([
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
         supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
         loadHabitHistory(date),
         supabase.from('profiles').select('plan, subscription_status').eq('user_id', user.id).maybeSingle(),
         supabase.from('habit_reminders').select('habit_id, reminder_time, timezone, enabled').eq('user_id', user.id),
-        supabase.from('water_logs').select('log_date, amount_ml').gte('log_date', weekStart).lte('log_date', date).order('log_date')
+        supabase.from('water_logs').select('log_date, amount_ml').gte('log_date', weekStart).lte('log_date', date).order('log_date'),
+        supabase.from('daily_plan_deferrals').select('habit_id').eq('user_id', user.id).eq('deferred_on', date)
       ]);
       if (!active) return;
-      const error = h.error || g.error || w.error || history.error || reminders.error || waterWeek.error;
+      const error = h.error || g.error || w.error || history.error || reminders.error || waterWeek.error || deferred.error;
       if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
       const rows = history.data || [];
       setData(d => ({
@@ -546,6 +547,7 @@ function App() {
       }
       setHistoryRows(rows);
       setWeeklyWaterRows(waterWeek.data || []);
+      setDeferredPlanHabits((deferred.data || []).map(item => item.habit_id));
       setHabitReminders(Object.fromEntries((reminders.data || []).map(item => [item.habit_id, {
         reminder_time: String(item.reminder_time).slice(0, 5),
         timezone: item.timezone,
@@ -693,12 +695,25 @@ function App() {
     setNotice('Alteração salva com sucesso.');
   }
 
-  function deferPlanHabit(id) {
+  async function deferPlanHabit(id) {
+    if (deferredPlanHabits.includes(id)) return;
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from('daily_plan_deferrals').upsert(
+        { user_id: user.id, habit_id: id, deferred_on: dayStamp },
+        { onConflict: 'user_id,habit_id,deferred_on' }
+      );
+      if (error) { setNotice('Não foi possível salvar o adiamento: ' + error.message); return; }
+    }
     setDeferredPlanHabits(current => current.includes(id) ? current : [...current, id]);
-    setNotice('Atividade adiada. O restante do plano foi reorganizado.');
+    setNotice('Atividade adiada e salva. O restante do plano foi reorganizado.');
   }
 
-  function restorePlanHabit(id) {
+  async function restorePlanHabit(id) {
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from('daily_plan_deferrals').delete()
+        .eq('user_id', user.id).eq('habit_id', id).eq('deferred_on', dayStamp);
+      if (error) { setNotice('Não foi possível retomar a atividade: ' + error.message); return; }
+    }
     setDeferredPlanHabits(current => current.filter(habitId => habitId !== id));
     setNotice('Atividade reinserida no plano.');
   }
