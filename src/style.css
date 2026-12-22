@@ -401,12 +401,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 
 
 /* Keep the dashboard header clear of iPhone notch and browser safe areas */
-@supports (padding-top: env(safe-area-inset-top)) {
-  @media (max-width:700px) {
-    .app-shell { padding-top: env(safe-area-inset-top); }
-    .topbar { scroll-margin-top: env(safe-area-inset-top); }
-  }
-}
+
 
 
 /* Prevent horizontal overflow from dashboard header actions on small screens */
@@ -459,17 +454,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 
 
-/* Keep header in normal document flow so it never covers the dashboard greeting */
+/* Mobile Safari: keep the page inside the browser's automatically managed safe area */
 @media(max-width:700px){
-  .app-shell{padding-top:env(safe-area-inset-top, 0px)!important}
-  .topbar{
-    position:relative;
-    top:auto;
-    z-index:1;
-    padding-top:10px;
-    padding-bottom:10px;
-    background:transparent;
-    isolation:auto;
-  }
-  .welcome{position:relative;scroll-margin-top:12px}
+  .app-shell{padding-top:0!important}
+  .topbar{position:relative;top:auto;z-index:1;background:transparent;isolation:auto}
 }
