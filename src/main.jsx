@@ -496,7 +496,7 @@ function App() {
       const normalizedEmail = email.trim().toLowerCase();
       const result = authMode === 'login'
         ? await supabase.auth.signInWithPassword({ email: normalizedEmail, password })
-        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
+        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL, data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
       if (result.error) throw result.error;
       if (authMode === 'signup') {
         // Com a proteção contra enumeração de usuários ativada, o Supabase
