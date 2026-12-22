@@ -41,7 +41,21 @@ self.addEventListener('push', event => {
 
 self.addEventListener('notificationclick', event => {
   event.notification.close();
-  const targetUrl = new URL(event.notification.data?.url || './', self.location.origin).href;
+  const appUrl = new URL(self.registration.scope);
+  let targetUrl = appUrl.href;
+
+  try {
+    const requestedUrl = new URL(event.notification.data?.url || appUrl.href, appUrl);
+    // Notificações só podem abrir páginas dentro do próprio aplicativo.
+    if (
+      requestedUrl.origin === appUrl.origin &&
+      requestedUrl.pathname.startsWith(appUrl.pathname)
+    ) {
+      targetUrl = requestedUrl.href;
+    }
+  } catch {
+    // Se a URL recebida for inválida, abre a página inicial do app.
+  }
 
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
