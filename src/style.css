@@ -393,3 +393,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .terms-accept summary{cursor:pointer;color:#8fe7b2;font-weight:650}
 .signup-terms-copy{max-height:190px;overflow:auto;margin-top:9px;padding-right:5px}
 .signup-terms-copy p{margin:0 0 9px;line-height:1.55}
+
+
+/* Prevent mobile browsers from zooming when focusing authentication fields */
+.auth-card input{font-size:16px}
+@media(max-width:700px){.auth-card input{font-size:16px}}
