@@ -367,3 +367,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .onboarding-option.selected{border-color:#00d47a;background:#173323;color:#baf4ca}
 .onboarding-option.selected span{border-color:#00d47a;background:#174c2d}
 @media(max-width:480px){.onboarding-questionnaire{padding:22px 17px}.onboarding-option{min-height:42px;padding:10px;font-size:11px}.onboarding-questionnaire .onboarding-description{min-height:auto}}
+
+
+/* Central de privacidade e termos */
+.legal-entry{display:grid;gap:12px;padding:16px;margin:18px 0;border:1px solid var(--border,#26312d);border-radius:14px;background:rgba(255,255,255,.025)}
+.legal-entry strong{display:block;color:var(--text,#f4f7f5);font-size:14px}
+.legal-entry p{margin:5px 0 0;color:var(--muted,#9aa6a0);font-size:12px;line-height:1.55}
+.legal-modal{max-width:620px}
+.legal-tabs{display:flex;gap:8px;margin:18px 0 14px}
+.legal-tabs button{flex:1;border:1px solid var(--border,#26312d);border-radius:10px;padding:11px;background:transparent;color:var(--muted,#9aa6a0);font-weight:650;cursor:pointer}
+.legal-tabs button.active{border-color:#00c978;background:rgba(0,201,120,.1);color:#00d987}
+.legal-copy{max-height:48vh;overflow:auto;padding:2px 4px 8px 0}
+.legal-copy h3{margin:18px 0 7px;color:var(--text,#f4f7f5);font-size:14px}
+.legal-copy p{margin:0 0 10px;color:var(--muted,#aab4ae);font-size:13px;line-height:1.65}
+.legal-copy .legal-updated{font-size:11px;color:#00c978}
+.legal-draft-note{margin:14px 0;padding:12px;border-radius:10px;background:rgba(255,190,70,.08);color:#d8bd86;font-size:11px;line-height:1.55}
