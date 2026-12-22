@@ -398,3 +398,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Prevent mobile browsers from zooming when focusing authentication fields */
 .auth-card input{font-size:16px}
 @media(max-width:700px){.auth-card input{font-size:16px}}
+
+
+/* Keep the dashboard header clear of iPhone notch and browser safe areas */
+@supports (padding-top: env(safe-area-inset-top)) {
+  @media (max-width:700px) {
+    .app-shell { padding-top: env(safe-area-inset-top); }
+    .topbar { scroll-margin-top: env(safe-area-inset-top); }
+  }
+}
