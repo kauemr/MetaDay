@@ -295,11 +295,15 @@ function App() {
     }
     let active = true;
     (async () => {
-      if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window) || Notification.permission !== 'granted') {
+      if (!window.isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window) || Notification.permission !== 'granted') {
         if (active) setPushEnabled(false);
         return;
       }
       const registration = await navigator.serviceWorker.ready;
+      if (!registration.pushManager) {
+        if (active) setPushEnabled(false);
+        return;
+      }
       const subscription = await registration.pushManager.getSubscription();
       if (!subscription) {
         if (active) setPushEnabled(false);
@@ -770,8 +774,8 @@ function App() {
 
   async function enablePush() {
     if (!supabase || !user) return;
-    if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-      setNotice('Este navegador não oferece suporte a notificações push.');
+    if (!window.isSecureContext || !('serviceWorker' in navigator) || !('Notification' in window)) {
+      setNotice('Para usar notificações, abra o MetaDay pelo endereço HTTPS em um navegador compatível.');
       return;
     }
     setPushBusy(true);
@@ -784,6 +788,10 @@ function App() {
         return;
       }
       const registration = await navigator.serviceWorker.ready;
+      if (!registration.pushManager) {
+        setNotice('O navegador não disponibilizou o serviço de notificações push. Atualize o navegador e tente novamente.');
+        return;
+      }
       const { data: keyData, error: keyError } = await supabase.functions.invoke('send-push', {
         body: { action: 'get-public-key' }
       });
