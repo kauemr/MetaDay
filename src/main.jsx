@@ -101,6 +101,7 @@ function App() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(0);
+  const [onboardingAnswers, setOnboardingAnswers] = useState({ mainGoal: '', interests: [], challenge: '', dailyTime: '10 minutos', period: 'Manhã', days: '5 dias' });
   const [supportTickets, setSupportTickets] = useState([]);
   const [supportSubject, setSupportSubject] = useState('');
   const [supportMessage, setSupportMessage] = useState('');
@@ -298,9 +299,18 @@ function App() {
 
   function finishOnboarding() {
     const key = mode === 'cloud' && user ? `metaday-onboarding-${user.id}` : 'metaday-onboarding-demo';
-    try { localStorage.setItem(key, 'completed'); } catch {}
+    try { localStorage.setItem(key, JSON.stringify({ completed: true, answers: onboardingAnswers })); } catch {}
     setOnboardingOpen(false);
     setOnboardingStep(0);
+  }
+
+  function toggleOnboardingInterest(value) {
+    setOnboardingAnswers(current => ({
+      ...current,
+      interests: current.interests.includes(value)
+        ? current.interests.filter(item => item !== value)
+        : [...current.interests, value]
+    }));
   }
 
   useEffect(() => {
@@ -862,22 +872,65 @@ function App() {
       </section>
     </div>}
     {onboardingOpen && <div className="modal-overlay onboarding-overlay">
-      <section className="onboarding-modal" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-        <div className="onboarding-progress"><i style={{width: ((onboardingStep + 1) / 4 * 100) + '%'}}/></div>
-        <div className="onboarding-icon">{onboardingStep===0?<Sparkles size={25}/>:onboardingStep===1?<Check size={25}/>:onboardingStep===2?<Target size={25}/>:<Droplets size={25}/>}</div>
-        <p className="eyebrow">COMECE POR AQUI · {onboardingStep + 1}/4</p>
-        <h2 id="onboarding-title">{['Bem-vindo ao MetaDay!','Crie hábitos que cabem no seu dia.','Transforme planos em metas.','Acompanhe seu progresso.'][onboardingStep]}</h2>
-        <p className="onboarding-description">{[
-          'Um espaço simples para organizar sua rotina, acompanhar pequenas conquistas e avançar no seu próprio ritmo.',
-          'Adicione atividades que deseja praticar. Quando concluir uma atividade no dia, marque o círculo ao lado dela.',
-          'Use a área de metas para registrar objetivos importantes e marque cada um quando estiver concluído.',
-          'Registre sua água e consulte os gráficos, o histórico e o calendário para visualizar sua evolução.'
-        ][onboardingStep]}</p>
+      <section className="onboarding-modal onboarding-questionnaire" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
+        <div className="onboarding-progress"><i style={{width: ((onboardingStep + 1) / 9 * 100) + '%'}}/></div>
+        <p className="eyebrow">CONFIGURAÇÃO INICIAL · {onboardingStep + 1}/9</p>
+        {onboardingStep===0 && <>
+          <div className="onboarding-icon"><Sparkles size={25}/></div>
+          <h2 id="onboarding-title">Bem-vindo ao MetaDay!</h2>
+          <p className="onboarding-description">Vamos conhecer seus objetivos para deixar sua experiência mais útil. São algumas perguntas rápidas e você pode pular quando quiser.</p>
+        </>}
+        {onboardingStep===1 && <>
+          <div className="onboarding-icon"><Target size={25}/></div>
+          <h2 id="onboarding-title">Qual é seu principal objetivo?</h2>
+          <p className="onboarding-description">Escolha o que você mais quer desenvolver neste momento.</p>
+          <div className="onboarding-options">{['Organizar minha rotina','Ter mais foco e concentração','Melhorar nos estudos','Criar hábitos saudáveis','Melhorar meu condicionamento e disposição','Dormir melhor','Desenvolvimento pessoal'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.mainGoal===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,mainGoal:option}))}>{option}<span>{onboardingAnswers.mainGoal===option?'✓':''}</span></button>)}</div>
+        </>}
+        {onboardingStep===2 && <>
+          <div className="onboarding-icon"><Check size={25}/></div>
+          <h2 id="onboarding-title">O que você quer melhorar?</h2>
+          <p className="onboarding-description">Pode escolher mais de uma opção.</p>
+          <div className="onboarding-options">{['Planejamento diário','Disciplina e constância','Leitura','Estudos','Atividade física','Hidratação','Sono e descanso','Organização pessoal'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.interests.includes(option)?'selected':'')} onClick={()=>toggleOnboardingInterest(option)}>{option}<span>{onboardingAnswers.interests.includes(option)?'✓':'+'}</span></button>)}</div>
+        </>}
+        {onboardingStep===3 && <>
+          <div className="onboarding-icon"><Activity size={25}/></div>
+          <h2 id="onboarding-title">O que mais dificulta sua rotina?</h2>
+          <p className="onboarding-description">Isso nos ajuda a sugerir um começo mais realista.</p>
+          <div className="onboarding-options">{['Procrastinação','Distrações','Falta de planejamento','Esqueço o que preciso fazer','Tenho dificuldade em manter a constância','Ainda estou descobrindo'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.challenge===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,challenge:option}))}>{option}<span>{onboardingAnswers.challenge===option?'✓':''}</span></button>)}</div>
+        </>}
+        {onboardingStep===4 && <>
+          <div className="onboarding-icon"><CalendarDays size={25}/></div>
+          <h2 id="onboarding-title">Quanto tempo por dia você tem?</h2>
+          <p className="onboarding-description">Começar com pouco tempo também é progresso.</p>
+          <div className="onboarding-options">{['5 minutos','10 minutos','15 minutos','20 minutos ou mais'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.dailyTime===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,dailyTime:option}))}>{option}<span>{onboardingAnswers.dailyTime===option?'✓':''}</span></button>)}</div>
+        </>}
+        {onboardingStep===5 && <>
+          <div className="onboarding-icon"><Activity size={25}/></div>
+          <h2 id="onboarding-title">Qual período funciona melhor?</h2>
+          <p className="onboarding-description">Escolha quando costuma ter mais disponibilidade.</p>
+          <div className="onboarding-options">{['Manhã','Tarde','Noite','Varia conforme o dia'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.period===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,period:option}))}>{option}<span>{onboardingAnswers.period===option?'✓':''}</span></button>)}</div>
+        </>}
+        {onboardingStep===6 && <>
+          <div className="onboarding-icon"><CalendarDays size={25}/></div>
+          <h2 id="onboarding-title'>Quantos dias por semana?</h2>
+          <p className="onboarding-description">Defina uma frequência que combine com sua rotina.</p>
+          <div className="onboarding-options">{['3 dias','5 dias','Todos os 7 dias'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.days===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,days:option}))}>{option}<span>{onboardingAnswers.days===option?'✓':''}</span></button>)}</div>
+        </>}
+        {onboardingStep===7 && <>
+          <div className="onboarding-icon"><Check size={25}/></div>
+          <h2 id="onboarding-title">Agora, crie seus hábitos.</h2>
+          <p className="onboarding-description">Adicione atividades que deseja praticar. Quando concluir uma atividade no dia, marque o círculo ao lado dela. Comece com passos pequenos e possíveis.</p>
+        </>}
+        {onboardingStep===8 && <>
+          <div className="onboarding-icon"><Droplets size={25}/></div>
+          <h2 id="onboarding-title">Acompanhe seu progresso.</h2>
+          <p className="onboarding-description">Registre sua água, defina metas pessoais e consulte os gráficos, o histórico e o calendário para visualizar sua evolução.</p>
+        </>}
         <div className="onboarding-actions">
-          <button type="button" className="text-button onboarding-skip" onClick={finishOnboarding}>Pular tutorial</button>
+          <button type="button" className="text-button onboarding-skip" onClick={finishOnboarding}>Pular</button>
           <div>
             {onboardingStep>0&&<button type="button" className="secondary" onClick={()=>setOnboardingStep(step=>step-1)}>Voltar</button>}
-            <button type="button" className="primary" onClick={()=>onboardingStep===3?finishOnboarding():setOnboardingStep(step=>step+1)}>{onboardingStep===3?'Começar a usar':'Próximo'}</button>
+            <button type="button" className="primary" onClick={()=>onboardingStep===8?finishOnboarding():setOnboardingStep(step=>step+1)}>{onboardingStep===8?'Começar a usar':'Continuar'}</button>
           </div>
         </div>
       </section>
