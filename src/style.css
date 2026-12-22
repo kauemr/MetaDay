@@ -1385,3 +1385,16 @@ body{color:var(--md-text);background-color:#0b0b0d}
 .daily-plan-deferred-item span{color:#c8c0b3;font-size:11px;overflow-wrap:anywhere}
 .daily-plan-deferred-item button{border:0;background:none;color:#d7bd85;font-size:10px;font-weight:650;cursor:pointer;padding:4px 2px}
 @media(max-width:600px){.daily-plan-defer,.daily-plan-complete{padding:7px 8px;font-size:9px}.daily-plan-task{flex-wrap:wrap}.daily-plan-task-info{flex-basis:calc(100% - 35px)}}
+
+
+/* Gentle recovery suggestions for the next day */
+.daily-plan-recovery{margin:0 0 16px;padding:13px 15px;border:1px solid rgba(216,187,125,.16);border-radius:11px;background:linear-gradient(110deg,rgba(216,187,125,.045),rgba(255,255,255,.012))}
+.daily-plan-recovery-heading{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.daily-plan-recovery-heading>span{color:#c3a66d;font-size:8px;font-weight:750;letter-spacing:1.35px}
+.daily-plan-recovery-heading>small{color:#8f8779;font-size:8px;letter-spacing:1px}
+.daily-plan-recovery>p{margin:6px 0 9px;color:#a9a193;font-size:10px;line-height:1.55}
+.daily-plan-recovery-item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid rgba(255,255,255,.055)}
+.daily-plan-recovery-item>span{min-width:0;color:#e0d9cc;font-size:11px;overflow-wrap:anywhere}
+.daily-plan-recovery-item button{flex:0 0 auto;border:1px solid rgba(216,187,125,.2);border-radius:7px;background:rgba(216,187,125,.06);color:#d9c18f;padding:7px 9px;font-size:9px;font-weight:650;cursor:pointer;transition:all .2s}
+.daily-plan-recovery-item button:hover{border-color:rgba(216,187,125,.42);background:rgba(216,187,125,.12)}
+@media(max-width:600px){.daily-plan-recovery{padding:12px}.daily-plan-recovery-item{align-items:flex-start}.daily-plan-recovery-item button{white-space:nowrap}}
