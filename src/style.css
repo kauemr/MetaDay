@@ -1254,3 +1254,25 @@ body{color:var(--md-text);background-color:#0b0b0d}
  .daily-plan-task-info{gap:3px}
  .daily-plan-task-time{font-size:9px}
 }
+
+
+/* Editable daily reminders */
+.daily-plan-time-editor{display:flex;align-items:center;gap:9px;color:#a99b7d;font-size:9px;font-weight:700;letter-spacing:1.1px}
+.daily-plan-time-editor input{width:104px;height:34px;padding:0 9px;border:1px solid rgba(216,187,125,.24);border-radius:8px;background:#171615;color:#f0e6d2;color-scheme:dark;font:600 12px/1 inherit;letter-spacing:.3px;outline:none;transition:border-color .2s,box-shadow .2s}
+.daily-plan-time-editor input:focus{border-color:rgba(216,187,125,.65);box-shadow:0 0 0 3px rgba(216,187,125,.09)}
+.daily-plan-reminder-hint{font-size:9px;color:#938a79;letter-spacing:.1px}
+.daily-plan-save-time{flex:0 0 auto;padding:8px 10px;border:1px solid rgba(216,187,125,.18);border-radius:8px;background:rgba(216,187,125,.055);color:#d7bd85;font-size:10px;font-weight:650;cursor:pointer;transition:all .2s}
+.daily-plan-save-time:hover:not(:disabled){background:rgba(216,187,125,.13);border-color:rgba(216,187,125,.38)}
+.daily-plan-save-time:disabled{opacity:.55;cursor:default}
+.daily-plan-notification-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:10px;padding:11px 13px;border:1px solid rgba(216,187,125,.12);border-radius:10px;background:rgba(216,187,125,.035)}
+.daily-plan-notification-row span{font-size:10px;color:#aaa397}
+.daily-plan-notification-row button{white-space:nowrap}
+@media(max-width:600px){
+ .daily-plan-task{flex-wrap:wrap}
+ .daily-plan-task-info{flex:1 1 100%;grid-template-columns:auto 1fr;align-items:center;column-gap:10px;row-gap:5px}
+ .daily-plan-time-editor{grid-column:1/-1}
+ .daily-plan-task-title{grid-column:1/-1}
+ .daily-plan-reminder-hint{grid-column:1/-1}
+ .daily-plan-save-time{margin-left:auto}
+ .daily-plan-notification-row{align-items:flex-start;flex-direction:column}
+}
