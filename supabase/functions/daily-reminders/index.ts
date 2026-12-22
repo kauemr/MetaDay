@@ -110,6 +110,14 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    const { data: premiumProfiles, error: premiumProfilesError } = await admin
+      .from("profiles")
+      .select("user_id")
+      .eq("plan", "premium")
+      .eq("subscription_status", "active");
+    if (premiumProfilesError) throw premiumProfilesError;
+    const premiumUserIds = new Set((premiumProfiles || []).map((profile) => profile.user_id));
+
     const { data: waterPreferences, error: waterPreferencesError } = await admin
       .from("water_preferences")
       .select("user_id, reminder_interval_minutes, reminder_start_time, reminder_end_time, reminder_timezone, last_water_reminder_at")
@@ -118,6 +126,7 @@ Deno.serve(async (req: Request) => {
 
     let waterSent = 0;
     for (const preference of waterPreferences || []) {
+      if (!premiumUserIds.has(preference.user_id)) continue;
       const timezone = preference.reminder_timezone || "America/Sao_Paulo";
       let parts: Record<string, string>;
       try {
