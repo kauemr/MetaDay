@@ -341,3 +341,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @keyframes drawerSlideIn{from{transform:translateX(-18px);opacity:.7}to{transform:translateX(0);opacity:1}}
 @media(max-width:700px){.topbar{flex-wrap:nowrap;min-height:66px;height:auto;padding:10px 0;gap:10px}.menu-toggle{width:39px;height:39px;flex-basis:39px}.brand{margin-right:auto}.top-actions{min-width:0;gap:5px}.top-actions .mode-pill{max-width:92px}.top-actions .text-button{width:auto}.quick-nav{display:none!important}}
 @media(max-width:440px){.topbar{gap:7px}.menu-toggle{width:36px;height:36px;flex-basis:36px}.brand{font-size:17px}.top-actions .mode-pill{max-width:76px;padding:6px 7px}.top-actions .text-button{font-size:9px;padding:6px}.top-actions .icon-button{min-width:34px;min-height:34px}}
+
+
+/* Tutorial de boas-vindas */
+.onboarding-overlay { z-index: 120; }
+.onboarding-modal { width: min(100% - 32px, 470px); padding: 30px; border: 1px solid rgba(255,255,255,.1); border-radius: 22px; background: #101311; color: #f4f7f5; box-shadow: 0 24px 90px rgba(0,0,0,.55); }
+.onboarding-progress { height: 5px; margin: -2px 0 28px; overflow: hidden; border-radius: 10px; background: #28312c; }
+.onboarding-progress i { display: block; height: 100%; border-radius: inherit; background: #00d47a; transition: width .25s ease; }
+.onboarding-icon { display: grid; place-items: center; width: 54px; height: 54px; margin-bottom: 22px; border: 1px solid rgba(0,212,122,.25); border-radius: 16px; background: rgba(0,212,122,.1); color: #00d47a; }
+.onboarding-modal h2 { margin: 8px 0 12px; font-size: clamp(23px, 5vw, 29px); line-height: 1.18; }
+.onboarding-description { min-height: 76px; margin: 0; color: #aab5ae; line-height: 1.65; }
+.onboarding-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }
+.onboarding-actions > div { display: flex; gap: 9px; }
+.onboarding-actions button { min-height: 42px; }
+.onboarding-skip { padding: 8px 0; }
+@media (max-width: 480px) { .onboarding-modal { padding: 24px 20px; } .onboarding-actions { align-items: stretch; flex-direction: column-reverse; } .onboarding-actions > div { justify-content: flex-end; } .onboarding-skip { align-self: flex-start; } }
