@@ -86,6 +86,7 @@ function App() {
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [habitReminders, setHabitReminders] = useState({});
+  const [deferredPlanHabits, setDeferredPlanHabits] = useState([]);
   const [reminderSaving, setReminderSaving] = useState({});
   const [plan, setPlan] = useState('free');
   const [isAdmin, setIsAdmin] = useState(false);
@@ -127,10 +128,12 @@ function App() {
     return () => window.removeEventListener('online', handleOnline);
   }, []);
 
+  useEffect(() => { setDeferredPlanHabits([]); }, [dayStamp]);
+
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
   const progress = data.habits.length ? Math.round(completed / data.habits.length * 100) : 0;
-  const dailyPlanAvailable = data.habits.filter(habit => !habit.completed);
+  const dailyPlanAvailable = data.habits.filter(habit => !habit.completed && !deferredPlanHabits.includes(habit.id));
   const dailyPlanLimit = onboardingAnswers.dailyTime === '5 minutos' ? 1 : onboardingAnswers.dailyTime === '10 minutos' ? 2 : onboardingAnswers.dailyTime === '15 minutos' ? 3 : 4;
   const dailyPlanWindowStart = dateOffset(13, dayStamp);
   const dailyPlanBehaviorStats = dailyPlanAvailable.map((habit, originalIndex) => {
@@ -148,7 +151,8 @@ function App() {
     return a.originalIndex - b.originalIndex;
   });
   const dailyPlanTasks = dailyPlanRanked.slice(0, dailyPlanLimit);
-  const dailyPlanDeferred = Math.max(0, dailyPlanAvailable.length - dailyPlanTasks.length);
+  const dailyPlanDeferredHabits = data.habits.filter(habit => !habit.completed && deferredPlanHabits.includes(habit.id));
+  const dailyPlanDeferred = Math.max(0, data.habits.filter(habit => !habit.completed).length - dailyPlanTasks.length);
   const dailyPlanStart = onboardingAnswers.period === 'Manhã' ? 8 : onboardingAnswers.period === 'Tarde' ? 14 : onboardingAnswers.period === 'Noite' ? 19 : 8;
   const dailyPlanSlots = dailyPlanTasks.map((habit, index) => {
     const defaultMinutes = dailyPlanStart * 60 + index * 15;
@@ -689,6 +693,16 @@ function App() {
     setNotice('Alteração salva com sucesso.');
   }
 
+  function deferPlanHabit(id) {
+    setDeferredPlanHabits(current => current.includes(id) ? current : [...current, id]);
+    setNotice('Atividade adiada. O restante do plano foi reorganizado.');
+  }
+
+  function restorePlanHabit(id) {
+    setDeferredPlanHabits(current => current.filter(habitId => habitId !== id));
+    setNotice('Atividade reinserida no plano.');
+  }
+
   async function toggleItem(kind, item) {
     const completedValue = !item.completed;
     if (kind === 'habits') {
@@ -1163,10 +1177,10 @@ function App() {
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
         {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Adicione um hábito para receber um roteiro que combine com sua rotina.</p><button type="button" className="secondary" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Adicionar primeiro hábito</button></div>
-        : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><small className="daily-plan-task-role">{habit.planRole}</small><label className="daily-plan-time-editor">HORÁRIO<input type="time" value={habit.slotTime} onChange={e=>setHabitReminders(current=>({...current,[habit.id]:{...current[habit.id],reminder_time:e.target.value,saved:false}}))}/></label><span className="daily-plan-task-title">{habit.title}</span><small className="daily-plan-reminder-hint">Aviso 5 min antes</small></div><button type="button" className="daily-plan-save-time" onClick={()=>saveHabitReminder(habit.id,habitReminders[habit.id]?.reminder_time || habit.slotTime)} disabled={Boolean(reminderSaving[habit.id]) || (habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime)}>{reminderSaving[habit.id]?'Salvando...':habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime?'Salvo':'Salvar hora'}</button><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
-        : <div className="daily-plan-complete-state"><Check size={18}/><span>Você concluiu todos os hábitos cadastrados para hoje. Excelente progresso.</span></div>}
+        : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><small className="daily-plan-task-role">{habit.planRole}</small><label className="daily-plan-time-editor">HORÁRIO<input type="time" value={habit.slotTime} onChange={e=>setHabitReminders(current=>({...current,[habit.id]:{...current[habit.id],reminder_time:e.target.value,saved:false}}))}/></label><span className="daily-plan-task-title">{habit.title}</span><small className="daily-plan-reminder-hint">Aviso 5 min antes</small></div><button type="button" className="daily-plan-save-time" onClick={()=>saveHabitReminder(habit.id,habitReminders[habit.id]?.reminder_time || habit.slotTime)} disabled={Boolean(reminderSaving[habit.id]) || (habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime)}>{reminderSaving[habit.id]?'Salvando...':habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime?'Salvo':'Salvar hora'}</button><button type="button" className="daily-plan-defer" onClick={()=>deferPlanHabit(habit.id)} aria-label={'Adiar '+habit.title}>Adiar</button><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
+        : dailyPlanDeferredHabits.length ? <div className="daily-plan-complete-state"><Clock3 size={18}/><span>Seu plano está em pausa. Você pode retomar uma atividade abaixo quando quiser.</span></div> : <div className="daily-plan-complete-state"><Check size={18}/><span>Você concluiu todos os hábitos cadastrados para hoje. Excelente progresso.</span></div>}
       </div>
-      {dailyPlanDeferred > 0 && <div className="daily-plan-deferred"><strong>{dailyPlanDeferred} {dailyPlanDeferred === 1 ? "hábito ficou" : "hábitos ficaram"} para depois.</strong><span>O plano priorizou o que cabe no seu tempo de hoje. Os demais continuam na sua lista, sem serem perdidos.</span></div>}
+      {dailyPlanDeferred > 0 && <div className="daily-plan-deferred"><strong>{dailyPlanDeferred} {dailyPlanDeferred === 1 ? "atividade ficou" : "atividades ficaram"} fora da sequência atual.</strong><span>Ao concluir ou adiar uma tarefa, o MetaDay reorganiza as próximas prioridades. Nada é apagado.</span>{dailyPlanDeferredHabits.map(habit => <div className="daily-plan-deferred-item" key={habit.id}><span>{habit.title}</span><button type="button" onClick={()=>restorePlanHabit(habit.id)}>Retomar</button></div>)}</div>}
       <div className="daily-plan-footer"><span><CalendarDays size={14}/> Disponibilidade: {onboardingAnswers.dailyTime || '10 minutos'} · {onboardingAnswers.period || 'Manhã'}</span><button type="button" className="daily-plan-link" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Ver todos os hábitos <span>→</span></button></div>
       <p className="daily-plan-note">Edite o horário de cada hábito e salve. Com as notificações ativadas neste dispositivo, você receberá um aviso 5 minutos antes, mesmo com o MetaDay fechado.</p>
       <div className="daily-plan-notification-row"><span>{pushEnabled?'Notificações ativadas neste dispositivo.':'Ative as notificações para receber seus lembretes.'}</span>{mode==='cloud'&&<button type="button" className="daily-plan-link" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button>}</div>
