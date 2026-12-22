@@ -339,7 +339,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .drawer-footer>span{padding:0 12px;color:#829889;font-size:10px;overflow-wrap:anywhere}
 .drawer-footer button{min-height:42px}
 @keyframes drawerSlideIn{from{transform:translateX(-18px);opacity:.7}to{transform:translateX(0);opacity:1}}
-@media(max-width:700px){.topbar{flex-wrap:wrap;min-width:0;min-height:66px;height:auto;padding:10px 0;gap:10px}.menu-toggle{width:39px;height:39px;flex:0 0 39px}.brand{margin-right:auto}.top-actions{flex:1 1 100%;width:100%;min-width:0;max-width:100%;margin-left:0;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px}.top-actions .mode-pill{max-width:100%;min-width:0}.top-actions .text-button{width:auto;max-width:100%;white-space:normal;text-align:center}.top-actions .icon-button{flex:0 0 36px}.quick-nav{display:none!important}}
+@media(max-width:700px){.topbar{flex-wrap:wrap;min-width:0;min-height:66px;height:auto;padding:10px 0;gap:10px}.brand{order:1;flex:0 1 auto;margin-right:auto}.menu-toggle{order:2;width:39px;height:39px;flex:0 0 39px}.top-actions{order:3;flex:1 1 100%;width:100%;min-width:0;max-width:100%;margin-left:0;display:flex;flex-wrap:wrap;justify-content:flex-start;gap:7px}.top-actions .mode-pill{max-width:100%;min-width:0}.top-actions .text-button{width:auto;max-width:100%;white-space:normal;text-align:center}.top-actions .icon-button{flex:0 0 36px}.quick-nav{display:none!important}}
 @media(max-width:440px){.topbar{gap:7px}.menu-toggle{width:36px;height:36px;flex-basis:36px}.brand{font-size:17px}.top-actions .mode-pill{max-width:76px;padding:6px 7px}.top-actions .text-button{font-size:9px;padding:6px}.top-actions .icon-button{min-width:34px;min-height:34px}}
 
 
