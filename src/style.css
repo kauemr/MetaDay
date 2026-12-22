@@ -193,3 +193,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Clear confirmation for account recovery messages */
 .auth-success{margin:14px 0;padding:11px 12px;border:1px solid #315d3d;border-radius:10px;background:#14291b;color:#9be7af;font-size:12px;line-height:1.55}
 .auth-card .text-button:disabled{opacity:.55;cursor:wait}
+
+
+/* Account profile and settings modal */
+.account-trigger{gap:7px}
+.account-overlay{z-index:1001}
+.account-modal{position:relative;width:min(100%,490px);max-height:min(88vh,760px);overflow-y:auto;padding:28px;border:1px solid #365b40;border-radius:22px;background:radial-gradient(ellipse at 0% 0%,rgba(45,112,66,.2),transparent 48%),linear-gradient(145deg,#142119,#0c130e);box-shadow:0 28px 100px rgba(0,0,0,.65);animation:modalPopIn .32s cubic-bezier(.2,.8,.2,1)}
+.account-modal-heading{display:flex;align-items:center;gap:13px;margin:0 35px 20px 0}
+.account-avatar{width:48px;height:48px;display:grid;place-items:center;border:1px solid #477a53;border-radius:15px;background:#1b3c27;color:#9af0b4}
+.account-modal-heading .eyebrow{margin:0 0 4px;font-size:9px}
+.account-modal-heading h2{margin:0;color:#eff8f1;font:800 23px Manrope}
+.account-summary{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:10px;margin-bottom:19px}
+.account-summary>div{min-width:0;display:flex;flex-direction:column;gap:7px;padding:13px;border:1px solid #2b4232;border-radius:12px;background:#101a13}
+.account-summary span{color:#829889;font-size:9px;font-weight:800;letter-spacing:.8px}
+.account-summary strong{color:#eaf5ed;font:700 13px Manrope;overflow-wrap:anywhere}
+.account-summary strong.account-premium{color:#9af0b4}
+.account-summary strong.account-email{font:500 11px 'DM Sans'}
+.account-form{display:flex;flex-direction:column;gap:12px;padding:16px 0;border-top:1px solid #26392c}
+.account-form label{display:flex;flex-direction:column;gap:7px;color:#c5d5c9;font-size:11px;font-weight:600}
+.account-form input{width:100%;min-height:44px;padding:11px 12px;border:1px solid #2b4031;border-radius:10px;background:#09110c;color:#eaf5ed;font:400 13px 'DM Sans';outline:none}
+.account-form input:focus{border-color:#65bd7e;box-shadow:0 0 0 3px rgba(101,189,126,.1)}
+.account-form .full{width:100%;min-height:43px}
+.account-form .secondary{border:1px solid #3a5c43;border-radius:10px;background:#1a3020;color:#b6edc4;font-weight:700;cursor:pointer}
+.account-form .secondary:hover{background:#21402a}
+.account-form button:disabled{opacity:.55;cursor:wait}
+.account-password-form{padding-bottom:4px}
+.account-feedback{margin:10px 0 0}
+.account-footnote{margin:15px 0 0;color:#758a7b;font-size:10px;line-height:1.5}
+@media(max-width:520px){.account-modal{padding:25px 19px 20px;border-radius:19px}.account-summary{grid-template-columns:1fr}.account-modal-heading h2{font-size:21px}.account-trigger{font-size:10px!important;padding:7px 8px!important}}
