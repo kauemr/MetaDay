@@ -420,3 +420,40 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .drawer-links{padding-top:13px}
 .drawer-links button:disabled{opacity:.55;cursor:wait}
 #habit-history,#habit-calendar{scroll-margin-top:18px}
+
+
+/* Support center: prevent horizontal overflow and improve mobile layout */
+.support-modal{
+  width:min(100%,490px);
+  min-width:0;
+  max-width:calc(100vw - 32px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  box-sizing:border-box;
+}
+.support-modal *{min-width:0;max-width:100%;box-sizing:border-box}
+.support-form,.support-form label,.support-history,.support-ticket,
+.support-response,.support-admin-actions,.support-admin-actions label{width:100%;min-width:0}
+.support-form input,.support-form textarea,.support-admin-actions textarea{
+  display:block;
+  width:100%;
+  min-width:0;
+  max-width:100%;
+}
+.support-ticket-top{flex-wrap:wrap;align-items:flex-start}
+.support-ticket-top strong{flex:1 1 150px;min-width:0;overflow-wrap:anywhere;word-break:break-word}
+.support-status{flex:0 1 auto;max-width:100%;white-space:normal;overflow-wrap:anywhere}
+.support-ticket>p,.support-response p{overflow-wrap:anywhere;word-break:break-word}
+.support-admin-actions>div{width:100%;min-width:0}
+.support-admin-actions button{flex:1 1 130px;min-width:0;white-space:normal}
+.support-history-heading{flex-wrap:wrap;align-items:center}
+@media(max-width:700px){
+  .modal-overlay.account-overlay{padding:12px;overflow-y:auto;overflow-x:hidden;place-items:center}
+  .support-modal{width:100%;max-width:100%;max-height:calc(100dvh - 24px);padding:22px 16px;border-radius:18px}
+  .support-modal .account-modal-heading{margin-right:30px;gap:10px}
+  .support-modal .account-modal-heading h2{font-size:20px}
+  .support-intro{font-size:12px}
+  .support-history{margin-top:20px;padding-top:16px}
+  .support-ticket{padding:12px}
+  .support-admin-actions button{flex:1 1 100%}
+}
