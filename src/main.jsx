@@ -21,8 +21,22 @@ function urlBase64ToUint8Array(base64String) {
 }
 
 function readDemo() {
-  try { return { ...starter, ...JSON.parse(localStorage.getItem('metaday-demo') || '{}') }; }
-  catch { return starter; }
+  try {
+    const saved = JSON.parse(localStorage.getItem('metaday-demo') || '{}');
+    const habits = saved.habits || starter.habits;
+    const habitCompletions = Array.isArray(saved.habitCompletions)
+      ? saved.habitCompletions
+      : habits.filter(habit => habit.completed).map(habit => ({ habit_id: habit.id, completed_on: today() }));
+    return {
+      ...starter,
+      ...saved,
+      habitCompletions,
+      habits: habits.map(habit => ({
+        ...habit,
+        completed: habitCompletions.some(row => row.habit_id === habit.id && row.completed_on === today())
+      }))
+    };
+  } catch { return { ...starter, habitCompletions: [] }; }
 }
 
 function App() {
@@ -39,6 +53,7 @@ function App() {
   const [goalText, setGoalText] = useState('');
   const [notice, setNotice] = useState('');
   const [historyRows, setHistoryRows] = useState([]);
+  const [dayStamp, setDayStamp] = useState(today());
   const [selectedCalendarHabit, setSelectedCalendarHabit] = useState('');
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
@@ -91,10 +106,50 @@ function App() {
   }, [data, mode]);
 
   useEffect(() => {
+    if (mode !== 'demo') return;
+    const rows = data.habitCompletions || [];
+    setHistoryRows(rows);
+    setData(d => ({
+      ...d,
+      habits: d.habits.map(habit => ({
+        ...habit,
+        completed: rows.some(row => row.habit_id === habit.id && row.completed_on === dayStamp)
+      }))
+    }));
+  }, [mode]);
+
+  useEffect(() => {
+    const refreshDay = () => {
+      const nextDay = today();
+      if (nextDay !== dayStamp) setDayStamp(nextDay);
+    };
+    window.addEventListener('focus', refreshDay);
+    document.addEventListener('visibilitychange', refreshDay);
+    return () => {
+      window.removeEventListener('focus', refreshDay);
+      document.removeEventListener('visibilitychange', refreshDay);
+    };
+  }, [dayStamp]);
+
+  useEffect(() => {
+    if (mode === 'demo') {
+      const rows = data.habitCompletions || [];
+      setHistoryRows(rows);
+      setData(d => ({
+        ...d,
+        habits: d.habits.map(habit => ({
+          ...habit,
+          completed: rows.some(row => row.habit_id === habit.id && row.completed_on === dayStamp)
+        }))
+      }));
+    }
+  }, [dayStamp]);
+
+  useEffect(() => {
     if (!supabase || !user) return;
     let active = true;
     (async () => {
-      const date = today();
+      const date = dayStamp;
       const [h, g, w, history, profile] = await Promise.all([
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
@@ -105,13 +160,22 @@ function App() {
       if (!active) return;
       const error = h.error || g.error || w.error || history.error;
       if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
-      setData(d => ({ ...d, habits: h.data || [], goals: g.data || [], water: w.data?.amount_ml || 0 }));
-      setHistoryRows(history.data || []);
+      const rows = history.data || [];
+      setData(d => ({
+        ...d,
+        habits: (h.data || []).map(habit => ({
+          ...habit,
+          completed: rows.some(row => row.habit_id === habit.id && row.completed_on === date)
+        })),
+        goals: g.data || [],
+        water: w.data?.amount_ml || 0
+      }));
+      setHistoryRows(rows);
       if (!profile.error && profile.data?.plan === 'premium' && profile.data?.subscription_status === 'active') setPlan('premium');
       else setPlan('free');
     })();
     return () => { active = false; };
-  }, [user]);
+  }, [user, dayStamp]);
 
   async function authenticate(e) {
     e.preventDefault(); setAuthError(''); setAuthSuccess(''); setBusy(true);
@@ -178,29 +242,55 @@ function App() {
 
   async function toggleItem(kind, item) {
     const completedValue = !item.completed;
-    if (mode === 'cloud' && user) {
-      const { error } = await supabase.from(kind).update({ completed: completedValue }).eq('id', item.id);
-      if (error) { setNotice(error.message); return; }
-      if (kind === 'habits') {
+    if (kind === 'habits') {
+      if (mode === 'cloud' && user) {
         const historyResult = completedValue
-          ? await supabase.from('habit_completions').upsert({ user_id: user.id, habit_id: item.id, completed_on: today() }, { onConflict: 'habit_id,completed_on' })
-          : await supabase.from('habit_completions').delete().eq('habit_id', item.id).eq('completed_on', today()).eq('user_id', user.id);
+          ? await supabase.from('habit_completions').upsert({ user_id: user.id, habit_id: item.id, completed_on: dayStamp }, { onConflict: 'habit_id,completed_on' })
+          : await supabase.from('habit_completions').delete().eq('habit_id', item.id).eq('completed_on', dayStamp).eq('user_id', user.id);
         if (historyResult.error) {
-          await supabase.from(kind).update({ completed: item.completed }).eq('id', item.id);
           setNotice('Não foi possível salvar o histórico: ' + historyResult.error.message);
           return;
         }
-        const { data: rows, error: historyError } = await supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', monthStart()).lte('completed_on', today());
-        if (!historyError) setHistoryRows(rows || []);
+        const { data: rows, error: historyError } = await supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', monthStart()).lte('completed_on', dayStamp);
+        if (historyError) {
+          setNotice('A conclusão foi salva, mas não foi possível atualizar o histórico na tela.');
+          return;
+        }
+        setHistoryRows(rows || []);
+      } else {
+        const nextRows = (data.habitCompletions || []).filter(row => !(row.habit_id === item.id && row.completed_on === dayStamp));
+        if (completedValue) nextRows.push({ habit_id: item.id, completed_on: dayStamp });
+        setHistoryRows(nextRows);
+        setData(d => ({ ...d, habitCompletions: nextRows }));
       }
+      setData(d => ({
+        ...d,
+        habits: d.habits.map(habit => habit.id === item.id ? { ...habit, completed: completedValue } : habit)
+      }));
+      return;
+    }
+
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from(kind).update({ completed: completedValue }).eq('id', item.id);
+      if (error) { setNotice(error.message); return; }
     }
     setData(d => ({ ...d, [kind]: d[kind].map(x => x.id === item.id ? { ...x, completed: completedValue } : x) }));
   }
 
   async function removeItem(kind, id) {
     if (mode === 'cloud' && user) {
+      if (kind === 'habits') {
+        const { error: historyError } = await supabase.from('habit_completions').delete().eq('habit_id', id).eq('user_id', user.id);
+        if (historyError) { setNotice('Não foi possível remover o histórico deste hábito: ' + historyError.message); return; }
+      }
       const { error } = await supabase.from(kind).delete().eq('id', id);
       if (error) { setNotice(error.message); return; }
+    }
+    if (kind === 'habits') {
+      const nextRows = (data.habitCompletions || []).filter(row => row.habit_id !== id);
+      setHistoryRows(rows => rows.filter(row => row.habit_id !== id));
+      setData(d => ({ ...d, habitCompletions: nextRows, habits: d.habits.filter(x => x.id !== id) }));
+      return;
     }
     setData(d => ({ ...d, [kind]: d[kind].filter(x => x.id !== id) }));
   }
