@@ -382,3 +382,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .legal-copy p{margin:0 0 10px;color:var(--muted,#aab4ae);font-size:13px;line-height:1.65}
 .legal-copy .legal-updated{font-size:11px;color:#00c978}
 .legal-draft-note{margin:14px 0;padding:12px;border-radius:10px;background:rgba(255,190,70,.08);color:#d8bd86;font-size:11px;line-height:1.55}
+
+
+/* Aceite obrigatório dos termos no cadastro */
+.terms-accept{margin:4px 0 2px;padding:12px;border:1px solid #2b3b30;border-radius:11px;background:#111914}
+.terms-checkbox{display:flex;align-items:flex-start;gap:9px;color:#c6d2ca;font-size:12px;line-height:1.5;cursor:pointer}
+.terms-checkbox input{width:16px;height:16px;flex:0 0 16px;margin:1px 0 0;accent-color:#00d47a}
+.terms-checkbox a{color:#00d987;text-decoration:underline;text-underline-offset:3px}
+.terms-accept details{margin:10px 0 0 25px;color:#aab5ae;font-size:11px}
+.terms-accept summary{cursor:pointer;color:#8fe7b2;font-weight:650}
+.signup-terms-copy{max-height:190px;overflow:auto;margin-top:9px;padding-right:5px}
+.signup-terms-copy p{margin:0 0 9px;line-height:1.55}
