@@ -221,3 +221,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .account-feedback{margin:10px 0 0}
 .account-footnote{margin:15px 0 0;color:#758a7b;font-size:10px;line-height:1.5}
 @media(max-width:520px){.account-modal{padding:25px 19px 20px;border-radius:19px}.account-summary{grid-template-columns:1fr}.account-modal-heading h2{font-size:21px}.account-trigger{font-size:10px!important;padding:7px 8px!important}}
+
+
+/* Safe fallback when Supabase environment variables are missing */
+.config-error-card .muted{line-height:1.65}
+.config-error-card .primary{margin-top:8px}
