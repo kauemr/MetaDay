@@ -127,6 +127,13 @@ function App() {
   const progress = data.habits.length ? Math.round(completed / data.habits.length * 100) : 0;
   const dailyPlanLimit = onboardingAnswers.dailyTime === '5 minutos' ? 1 : onboardingAnswers.dailyTime === '10 minutos' ? 2 : onboardingAnswers.dailyTime === '15 minutos' ? 3 : 4;
   const dailyPlanTasks = data.habits.filter(habit => !habit.completed).slice(0, dailyPlanLimit);
+  const dailyPlanStart = onboardingAnswers.period === 'Manhã' ? 8 : onboardingAnswers.period === 'Tarde' ? 14 : onboardingAnswers.period === 'Noite' ? 19 : null;
+  const dailyPlanSlots = dailyPlanTasks.map((habit, index) => {
+    const startMinute = dailyPlanStart === null ? null : dailyPlanStart * 60 + index * 5;
+    const endMinute = startMinute === null ? null : startMinute + 5;
+    const formatTime = minutes => `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+    return { ...habit, slotLabel: startMinute === null ? 'No seu melhor momento' : `${formatTime(startMinute)}–${formatTime(endMinute)}`, slotDuration: '5 min' };
+  });
   const dailyPlanDone = data.habits.filter(habit => habit.completed).length;
   const dailyPlanProgress = data.habits.length ? Math.round(dailyPlanDone / data.habits.length * 100) : 0;
   const dailyPlanAdvice = onboardingAnswers.challenge === 'Procrastinação'
@@ -979,16 +986,16 @@ function App() {
     <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 19,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
 
     <section className="daily-plan panel" id="daily-plan">
-      <div className="daily-plan-top"><div><p className="eyebrow">SEU ROTEIRO PERSONALIZADO</p><h2>Plano inteligente do dia</h2><p className="daily-plan-subtitle">Organizado a partir do seu objetivo, do tempo disponível e dos hábitos cadastrados.</p></div><span className="daily-plan-date">{new Date(dayStamp + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div>
+      <div className="daily-plan-top"><div><p className="eyebrow">SEU ROTEIRO PERSONALIZADO</p><h2>Plano inteligente do dia</h2><p className="daily-plan-subtitle">Uma sequência prática de pequenos blocos, organizada conforme seu período e disponibilidade.</p></div><span className="daily-plan-date">{new Date(dayStamp + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</span></div>
       <div className="daily-plan-focus"><span className="daily-plan-focus-icon"><Sparkles size={18}/></span><div><small>FOCO PRINCIPAL</small><strong>{dailyPlanFocus}</strong><p>{dailyPlanAdvice}</p></div></div>
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
         {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Adicione um hábito para receber um roteiro que combine com sua rotina.</p><button type="button" className="secondary" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Adicionar primeiro hábito</button></div>
-        : dailyPlanTasks.length ? dailyPlanTasks.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><span className="daily-plan-task-title">{habit.title}</span><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Marcar como feito</button></div>)
+        : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><strong className="daily-plan-task-time">{habit.slotLabel}</strong><span className="daily-plan-task-title">{habit.title}</span></div><span className="daily-plan-task-duration">{habit.slotDuration}</span><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
         : <div className="daily-plan-complete-state"><Check size={18}/><span>Você concluiu todos os hábitos cadastrados para hoje. Excelente progresso.</span></div>}
       </div>
       <div className="daily-plan-footer"><span><CalendarDays size={14}/> Disponibilidade: {onboardingAnswers.dailyTime || '10 minutos'} · {onboardingAnswers.period || 'Manhã'}</span><button type="button" className="daily-plan-link" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Ver todos os hábitos <span>→</span></button></div>
-      <p className="daily-plan-note">Sugestões organizadas automaticamente com suas respostas e registros. Ajuste seus hábitos sempre que sua rotina mudar.</p>
+      <p className="daily-plan-note">Horários sugeridos para organizar seu foco; eles não criam alarmes nem enviam notificações. Você pode concluir cada hábito por aqui ou na lista de hábitos.</p>
     </section>
     <section className={`premium-showcase ${plan==='premium'?'premium-showcase-active':''}`}>
       <div className="premium-showcase-main">
