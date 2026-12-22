@@ -890,3 +890,63 @@ footer span{color:var(--md-gold)}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important}
 }
+
+
+/* Refined interaction layer: quiet motion, tactile controls */
+:root{--md-ease:cubic-bezier(.2,.75,.25,1)}
+button,a,input,.item,.calendar-cell,.calendar-day-habit{
+  -webkit-tap-highlight-color:transparent;
+}
+button{
+  transition:background-color .18s var(--md-ease),border-color .18s var(--md-ease),
+    color .18s var(--md-ease),box-shadow .18s var(--md-ease),
+    transform .18s var(--md-ease),opacity .18s var(--md-ease);
+}
+button:active:not(:disabled){transform:translateY(1px) scale(.975)}
+button:focus-visible,a:focus-visible{
+  outline:2px solid rgba(232,205,151,.85);
+  outline-offset:3px;
+}
+button:disabled{cursor:not-allowed;opacity:.42}
+.primary:focus-visible,.water-actions button:focus-visible{
+  box-shadow:0 0 0 4px rgba(215,184,117,.15);
+}
+.add-form input,.auth-card input,.water-goal-form input,.item-edit-form input{
+  transition:border-color .2s var(--md-ease),background .2s var(--md-ease),box-shadow .2s var(--md-ease);
+}
+.add-form input:focus,.auth-card input:focus,.water-goal-form input:focus,.item-edit-form input:focus{
+  background:#141311;
+}
+.item{
+  transition:background .2s var(--md-ease),border-color .2s var(--md-ease),transform .2s var(--md-ease);
+  animation:md-enter .28s var(--md-ease) both;
+}
+.item:hover{background:rgba(255,255,255,.045);border-color:rgba(215,184,117,.15)}
+.check{transition:background .2s var(--md-ease),border-color .2s var(--md-ease),transform .2s var(--md-ease)}
+.check:hover{transform:scale(1.08);border-color:var(--md-gold)}
+.check.checked svg{animation:md-check-in .22s var(--md-ease) both}
+.icon-button{border-radius:8px;transition:color .18s,background .18s,transform .18s}
+.icon-button:hover{background:rgba(215,184,117,.09);transform:translateY(-1px)}
+.water-actions button:hover:not(:disabled){transform:translateY(-2px);border-color:rgba(215,184,117,.38)}
+.water-progress-track i,.progress i,.history-track i{transition:width .55s var(--md-ease),height .55s var(--md-ease)}
+.calendar-cell,.calendar-day-habit{
+  transition:background .18s var(--md-ease),border-color .18s var(--md-ease),
+    color .18s var(--md-ease),transform .18s var(--md-ease),box-shadow .18s var(--md-ease);
+}
+.calendar-cell:not(.blank):hover{transform:translateY(-2px);border-color:rgba(215,184,117,.42)}
+.calendar-nav-button:hover{background:rgba(215,184,117,.12);color:var(--md-gold-bright)}
+.quick-nav a{transition:color .18s,background .18s,transform .18s}
+.quick-nav a:hover{transform:translateY(-1px)}
+.menu-toggle:hover{color:var(--md-gold-bright);background:rgba(215,184,117,.09)}
+.navigation-drawer{animation:md-drawer-in .24s var(--md-ease) both}
+.menu-backdrop{animation:md-fade-in .2s ease both}
+@keyframes md-enter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+@keyframes md-check-in{from{opacity:0;transform:scale(.65)}to{opacity:1;transform:scale(1)}}
+@keyframes md-drawer-in{from{opacity:.6;transform:translateX(10px)}to{opacity:1;transform:translateX(0)}}
+@keyframes md-fade-in{from{opacity:0}to{opacity:1}}
+@media(hover:none){
+  .stat-card:hover,.panel:hover,.item:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}
+}
