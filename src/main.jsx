@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -68,6 +68,7 @@ function App() {
   const [data, setData] = useState(readDemo);
   const [habitText, setHabitText] = useState('');
   const [goalText, setGoalText] = useState('');
+  const [editingItem, setEditingItem] = useState(null);
   const [notice, setNotice] = useState('');
   const [historyRows, setHistoryRows] = useState([]);
   const [dayStamp, setDayStamp] = useState(today());
@@ -305,6 +306,21 @@ function App() {
     }
   }
 
+  async function saveItemEdit(e) {
+    e.preventDefault();
+    if (!editingItem) return;
+    const title = editingItem.title.trim();
+    if (!title) { setNotice('Digite um nome para salvar.'); return; }
+    const { kind, id } = editingItem;
+    if (mode === 'cloud' && user) {
+      const { error } = await supabase.from(kind).update({ title }).eq('id', id).eq('user_id', user.id);
+      if (error) { setNotice('Não foi possível atualizar: ' + error.message); return; }
+    }
+    setData(d => ({ ...d, [kind]: d[kind].map(item => item.id === id ? { ...item, title } : item) }));
+    setEditingItem(null);
+    setNotice('Alteração salva com sucesso.');
+  }
+
   async function toggleItem(kind, item) {
     const completedValue = !item.completed;
     if (kind === 'habits') {
@@ -455,7 +471,7 @@ function App() {
   function exitDemo() {
     setMode('auth'); setAuthMode('login'); setEmail(''); setPassword(''); setAuthError(''); setAuthSuccess('');
   }
-  const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
+  const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => editingItem?.kind === kind && editingItem?.id === item.id ? <form className="item-edit-form" key={item.id} onSubmit={saveItemEdit}><input autoFocus maxLength="80" value={editingItem.title} onChange={e => setEditingItem(current => ({ ...current, title: e.target.value }))} aria-label="Novo nome do item"/><div className="item-edit-actions"><button className="item-edit-save" type="submit">Salvar</button><button className="item-edit-cancel" type="button" onClick={() => setEditingItem(null)}>Cancelar</button></div></form> : <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button item-edit-button" onClick={() => setEditingItem({ kind, id: item.id, title: item.title })} aria-label="Editar"><Pencil size={15}/></button><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
 
   if (authMode === 'recovery' && supabase && user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">SEGURANÇA DA CONTA</p><h1>Crie uma nova senha.</h1><p className="muted">Escolha uma senha nova para voltar a acessar sua conta MetaDay.</p><form onSubmit={updatePassword}><label>Nova senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Salvando...':'Atualizar senha'}</button></form>{authError && <p className="error">{authError}</p>}</div></main>;
 
