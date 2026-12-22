@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays } from 'lucide-react';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound } from 'lucide-react';
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -43,6 +43,12 @@ function App() {
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [plan, setPlan] = useState('free');
+  const [profileOpen, setProfileOpen] = useState(false);
+  const [profileName, setProfileName] = useState('');
+  const [accountPassword, setAccountPassword] = useState('');
+  const [accountBusy, setAccountBusy] = useState(false);
+  const [accountMessage, setAccountMessage] = useState('');
+  const [accountError, setAccountError] = useState('');
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -242,6 +248,39 @@ function App() {
     }
   }
 
+  function openProfile() {
+    setProfileName(user?.user_metadata?.full_name || user?.email?.split('@')[0] || '');
+    setAccountMessage('');
+    setAccountError('');
+    setAccountPassword('');
+    setProfileOpen(true);
+  }
+
+  async function saveProfile(e) {
+    e.preventDefault();
+    setAccountBusy(true); setAccountMessage(''); setAccountError('');
+    try {
+      const { data: result, error } = await supabase.auth.updateUser({ data: { full_name: profileName.trim() } });
+      if (error) throw error;
+      setSession(current => current ? { ...current, user: result.user } : current);
+      setAccountMessage('Nome atualizado com sucesso.');
+    } catch (error) { setAccountError(error.message || 'Não foi possível atualizar seu nome.'); }
+    finally { setAccountBusy(false); }
+  }
+
+  async function changeAccountPassword(e) {
+    e.preventDefault();
+    if (accountPassword.length < 6) { setAccountError('A senha precisa ter pelo menos 6 caracteres.'); return; }
+    setAccountBusy(true); setAccountMessage(''); setAccountError('');
+    try {
+      const { error } = await supabase.auth.updateUser({ password: accountPassword });
+      if (error) throw error;
+      setAccountPassword('');
+      setAccountMessage('Senha alterada com sucesso.');
+    } catch (error) { setAccountError(error.message || 'Não foi possível alterar a senha.'); }
+    finally { setAccountBusy(false); }
+  }
+
   async function logout() { if (supabase) await supabase.auth.signOut(); setSession(null); setMode(supabase ? 'auth' : 'demo'); }
   const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
 
@@ -250,7 +289,7 @@ function App() {
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={sendPasswordReset} disabled={busy}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='cloud'&&<><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='cloud'&&<><button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
     <section className="welcome"><div><p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}! <span>Vamos fazer acontecer.</span></h1><p className="muted">Pequenos passos constroem grandes mudanças.</p></div><div className="streak"><Flame size={19}/><strong>{completed}</strong><small>hábitos feitos</small></div></section>
     {notice && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setNotice('')}}>
       <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
@@ -261,6 +300,17 @@ function App() {
         <p className="modal-message">{notice}</p>
         {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Sparkles size={16}/> MetaDay Premium</span><strong>R$ 19,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
         <button className="primary modal-action" onClick={()=>setNotice('')}>Entendi</button>
+      </section>
+    </div>}
+    {profileOpen && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false)}}>
+      <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <button className="modal-close" onClick={()=>setProfileOpen(false)} aria-label="Fechar">×</button>
+        <div className="account-modal-heading"><span className="account-avatar"><UserRound size={23}/></span><div><p className="eyebrow">CONFIGURAÇÕES</p><h2 id="account-title">Minha conta</h2></div></div>
+        <div className="account-summary"><div><span>PLANO ATUAL</span><strong className={plan==='premium'?'account-premium':''}>{plan==='premium'?'✦ Premium':'Free'}</strong></div><div><span>E-MAIL CADASTRADO</span><strong className="account-email">{user?.email || 'Não disponível'}</strong></div></div>
+        <form className="account-form" onSubmit={saveProfile}><label>Nome de exibição<input type="text" value={profileName} onChange={e=>setProfileName(e.target.value)} maxLength="60" placeholder="Como devemos chamar você?"/></label><button className="primary full" disabled={accountBusy || !profileName.trim()}>{accountBusy?'Salvando...':'Salvar nome'}</button></form>
+        <form className="account-form account-password-form" onSubmit={changeAccountPassword}><label>Alterar senha<input type="password" value={accountPassword} onChange={e=>setAccountPassword(e.target.value)} minLength="6" placeholder="Nova senha (mínimo 6 caracteres)"/></label><button className="secondary full" disabled={accountBusy || accountPassword.length<6}>{accountBusy?'Salvando...':'Atualizar senha'}</button></form>
+        {accountError && <p className="error account-feedback">{accountError}</p>}{accountMessage && <p className="auth-success account-feedback">{accountMessage}</p>}
+        <p className="account-footnote">Seus dados de conta são protegidos pelo serviço de autenticação do MetaDay.</p>
       </section>
     </div>}
     <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 19,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
