@@ -11,7 +11,23 @@ const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).p
 const today = () => dateKey(new Date());
 const dateOffset = (days, reference = today()) => { const d = new Date(reference + 'T12:00:00'); d.setDate(d.getDate() - days); return dateKey(d); };
 const lastSevenDays = (reference = today()) => Array.from({ length: 7 }, (_, i) => dateOffset(6 - i, reference));
-const statsHistoryStart = (reference = today()) => dateOffset(364, reference);
+const statsHistoryStart = (reference = today()) => dateOffset(366, reference);
+async function loadHabitHistory(reference) {
+  const start = statsHistoryStart(reference);
+  const rows = [];
+  for (let offset = 0; ; offset += 1000) {
+    const result = await supabase.from('habit_completions')
+      .select('habit_id, completed_on')
+      .gte('completed_on', start)
+      .lte('completed_on', reference)
+      .order('completed_on', { ascending: false })
+      .range(offset, offset + 999);
+    if (result.error) return result;
+    rows.push(...(result.data || []));
+    if (!result.data || result.data.length < 1000) break;
+  }
+  return { data: rows, error: null };
+}
 const starter = { habits: [{ id: 'h1', title: 'Beber água ao acordar', completed: false }, { id: 'h2', title: 'Planejar meu dia', completed: false }], goals: [{ id: 'g1', title: 'Concluir uma tarefa importante', completed: false }], water: 0, target: 2000 };
 
 function urlBase64ToUint8Array(base64String) {
@@ -80,17 +96,18 @@ function App() {
   const bestDay = bestDayCount ? dailyCounts.find(item => item.count === bestDayCount)?.day : null;
   const bestDayLabel = bestDay ? new Date(bestDay + 'T12:00:00').toLocaleDateString('pt-BR', { weekday: 'long' }) : 'Ainda sem registros';
   const completedDates = new Set(historyRows.map(row => row.completed_on));
-  const streak = (() => {
+  const streakResult = (() => {
     let cursor = completedDates.has(dayStamp) ? dayStamp : dateOffset(1, dayStamp);
-    if (!completedDates.has(cursor)) return 0;
+    if (!completedDates.has(cursor)) return { days: 0, over365: false };
     let total = 0;
     while (total < 365 && completedDates.has(cursor)) {
       total++;
-      cursor = dateOffset(total === 0 ? 0 : 1, cursor);
+      cursor = dateOffset(1, cursor);
     }
-    return total;
+    return { days: total, over365: total === 365 && completedDates.has(cursor) };
   })();
-  const streakIsOver365Days = streak === 365 && completedDates.has(dateOffset(365, dayStamp));
+  const streak = streakResult.days;
+  const streakIsOver365Days = streakResult.over365;
   const calendarHabit = data.habits.find(habit => habit.id === selectedCalendarHabit) || data.habits[0];
   const calendarYear = calendarViewDate.getFullYear();
   const calendarMonth = calendarViewDate.getMonth();
@@ -102,7 +119,7 @@ function App() {
   const calendarDayCount = new Date(calendarYear, calendarMonth + 1, 0).getDate();
   const calendarCells = [...Array(calendarOffset).fill(null), ...Array.from({ length: calendarDayCount }, (_, i) => dateKey(new Date(calendarYear, calendarMonth, i + 1)))];
   const calendarMarkedDays = calendarHabit ? new Set(calendarHistoryRows.filter(row => row.habit_id === calendarHabit.id && row.completed_on.startsWith(`${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}-`)).map(row => row.completed_on)).size : 0;
-  const now = new Date();
+  const now = new Date(dayStamp + 'T12:00:00');
   const currentMonthKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
   const viewedMonthKey = `${calendarYear}-${String(calendarMonth + 1).padStart(2, '0')}`;
   const calendarElapsedDays = viewedMonthKey === currentMonthKey ? now.getDate() : (viewedMonthKey < currentMonthKey ? calendarDayCount : 0);
@@ -182,7 +199,7 @@ function App() {
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
         supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
-        supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', statsHistoryStart(date)).lte('completed_on', date),
+        loadHabitHistory(date),
         supabase.from('profiles').select('plan, subscription_status').eq('user_id', user.id).maybeSingle()
       ]);
       if (!active) return;
@@ -299,7 +316,7 @@ function App() {
           setNotice('Não foi possível salvar o histórico: ' + historyResult.error.message);
           return;
         }
-        const { data: rows, error: historyError } = await supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', statsHistoryStart(dayStamp)).lte('completed_on', dayStamp);
+        const { data: rows, error: historyError } = await loadHabitHistory(dayStamp);
         if (historyError) {
           setNotice('A conclusão foi salva, mas não foi possível atualizar o histórico na tela.');
           return;
