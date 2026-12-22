@@ -102,6 +102,8 @@ function App() {
   const [onboardingOpen, setOnboardingOpen] = useState(false);
   const [onboardingStep, setOnboardingStep] = useState(0);
   const [onboardingAnswers, setOnboardingAnswers] = useState({ mainGoal: '', interests: [], challenge: '', dailyTime: '10 minutos', period: 'Manhã', days: '5 dias' });
+  const [onboardingSaving, setOnboardingSaving] = useState(false);
+  const [onboardingError, setOnboardingError] = useState('');
   const [supportTickets, setSupportTickets] = useState([]);
   const [supportSubject, setSupportSubject] = useState('');
   const [supportMessage, setSupportMessage] = useState('');
@@ -288,20 +290,89 @@ function App() {
 
   useEffect(() => {
     if (mode !== 'cloud' && mode !== 'demo') return;
+    let active = true;
     const key = mode === 'cloud' && user ? `metaday-onboarding-v2-${user.id}` : 'metaday-onboarding-v2-demo';
-    try {
-      if (!localStorage.getItem(key)) {
-        setOnboardingStep(0);
-        setOnboardingOpen(true);
+    (async () => {
+      try {
+        if (mode === 'cloud' && user && supabase) {
+          const { data: saved, error } = await supabase
+            .from('onboarding_responses')
+            .select('answers')
+            .eq('user_id', user.id)
+            .maybeSingle();
+          if (error) throw error;
+          if (!active) return;
+          if (saved) {
+            setOnboardingAnswers(current => ({ ...current, ...(saved.answers || {}) }));
+            try { localStorage.setItem(key, JSON.stringify({ completed: true, answers: saved.answers || {} })); } catch {}
+            setOnboardingOpen(false);
+            return;
+          }
+          // Migra respostas antigas que já estavam salvas apenas neste navegador.
+          let localSaved = null;
+          try { localSaved = JSON.parse(localStorage.getItem(key) || 'null'); } catch {}
+          if (localSaved?.completed && localSaved.answers) {
+            const { error: saveError } = await supabase.from('onboarding_responses').upsert({
+              user_id: user.id,
+              answers: localSaved.answers,
+              completed_at: new Date().toISOString(),
+              updated_at: new Date().toISOString()
+            }, { onConflict: 'user_id' });
+            if (saveError) throw saveError;
+            if (!active) return;
+            setOnboardingAnswers(current => ({ ...current, ...localSaved.answers }));
+            setOnboardingOpen(false);
+            return;
+          }
+        } else {
+          const localSaved = localStorage.getItem(key);
+          if (localSaved) {
+            const parsed = JSON.parse(localSaved);
+            if (parsed?.answers) setOnboardingAnswers(current => ({ ...current, ...parsed.answers }));
+          } else {
+            setOnboardingStep(0);
+            setOnboardingOpen(true);
+          }
+          return;
+        }
+        if (active) {
+          setOnboardingStep(0);
+          setOnboardingOpen(true);
+        }
+      } catch (error) {
+        if (active) {
+          setOnboardingError('Não foi possível sincronizar suas respostas. Tente novamente.');
+          setOnboardingStep(0);
+          setOnboardingOpen(true);
+        }
       }
-    } catch { setOnboardingOpen(false); }
+    })();
+    return () => { active = false; };
   }, [mode, user]);
 
-  function finishOnboarding() {
+  async function finishOnboarding() {
+    if (onboardingSaving) return;
     const key = mode === 'cloud' && user ? `metaday-onboarding-v2-${user.id}` : 'metaday-onboarding-v2-demo';
-    try { localStorage.setItem(key, JSON.stringify({ completed: true, answers: onboardingAnswers })); } catch {}
-    setOnboardingOpen(false);
-    setOnboardingStep(0);
+    setOnboardingSaving(true);
+    setOnboardingError('');
+    try {
+      if (mode === 'cloud' && user && supabase) {
+        const { error } = await supabase.from('onboarding_responses').upsert({
+          user_id: user.id,
+          answers: onboardingAnswers,
+          completed_at: new Date().toISOString(),
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'user_id' });
+        if (error) throw error;
+      }
+      try { localStorage.setItem(key, JSON.stringify({ completed: true, answers: onboardingAnswers })); } catch {}
+      setOnboardingOpen(false);
+      setOnboardingStep(0);
+    } catch (error) {
+      setOnboardingError('Não foi possível salvar suas respostas. Verifique sua conexão e tente novamente.');
+    } finally {
+      setOnboardingSaving(false);
+    }
   }
 
   function toggleOnboardingInterest(value) {
@@ -926,11 +997,12 @@ function App() {
           <h2 id="onboarding-title">Acompanhe seu progresso.</h2>
           <p className="onboarding-description">Registre sua água, defina metas pessoais e consulte os gráficos, o histórico e o calendário para visualizar sua evolução.</p>
         </>}
+        {onboardingError && <p className="form-error" role="alert">{onboardingError}</p>}
         <div className="onboarding-actions">
-          <button type="button" className="text-button onboarding-skip" onClick={finishOnboarding}>Pular</button>
+          <button type="button" className="text-button onboarding-skip" onClick={finishOnboarding} disabled={onboardingSaving}>{onboardingSaving?'Salvando...':'Pular'}</button>
           <div>
             {onboardingStep>0&&<button type="button" className="secondary" onClick={()=>setOnboardingStep(step=>step-1)}>Voltar</button>}
-            <button type="button" className="primary" onClick={()=>onboardingStep===8?finishOnboarding():setOnboardingStep(step=>step+1)}>{onboardingStep===8?'Começar a usar':'Continuar'}</button>
+            <button type="button" className="primary" disabled={onboardingSaving} onClick={()=>onboardingStep===8?finishOnboarding():setOnboardingStep(step=>step+1)}>{onboardingSaving?'Salvando...':onboardingStep===8?'Começar a usar':'Continuar'}</button>
           </div>
         </div>
       </section>
