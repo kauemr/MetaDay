@@ -270,3 +270,24 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .water-goal-save:disabled{opacity:.55;cursor:wait}
 .water-actions button:disabled{opacity:.35;cursor:not-allowed}
 @media(max-width:440px){.water-goal-form>div{flex-wrap:wrap}.water-goal-save{width:100%;min-height:40px}.water-actions button{flex:1 1 calc(50% - 8px)}}
+
+
+/* Account deletion: explicit warning and deliberate confirmation */
+.account-danger-zone{display:flex;flex-direction:column;gap:11px;margin-top:19px;padding:15px;border:1px solid #633b3b;border-radius:13px;background:rgba(68,25,25,.16)}
+.account-danger-zone>div{display:flex;flex-direction:column;gap:5px}
+.account-danger-zone strong{color:#f0caca;font:700 12px Manrope}
+.account-danger-zone p{margin:0;color:#b99a9a;font-size:10px;line-height:1.55}
+.danger-outline{min-height:42px;border:1px solid #8e4949;border-radius:10px;background:#301919;color:#ffb3b3;font-weight:800;cursor:pointer}
+.danger-outline:hover{background:#482020}
+.delete-account-overlay{z-index:1003}
+.delete-account-modal{border-color:#754343;background:radial-gradient(ellipse at 50% 0%,rgba(125,47,47,.22),transparent 55%),linear-gradient(145deg,#211515,#110d0d)}
+.delete-account-icon{border-color:#874848;background:#3a2020;color:#ffb0b0;box-shadow:0 8px 30px rgba(190,70,70,.12)}
+.delete-account-form{display:flex;flex-direction:column;gap:12px;margin-top:15px;text-align:left}
+.delete-account-form label{display:flex;flex-direction:column;gap:7px;color:#e0caca;font-size:11px;font-weight:700}
+.delete-account-form input{width:100%;min-height:44px;padding:11px 12px;border:1px solid #654040;border-radius:10px;background:#130d0d;color:#fff0f0;font:400 13px 'DM Sans';outline:none}
+.delete-account-form input:focus{border-color:#c66d6d;box-shadow:0 0 0 3px rgba(198,109,109,.12)}
+.danger-button{min-height:42px;padding:10px 13px;border:1px solid #9c4b4b;border-radius:10px;background:#8e3030;color:#fff;font-size:11px;font-weight:800;cursor:pointer}
+.danger-button:hover:not(:disabled){background:#a43a3a}
+.danger-button:disabled{opacity:.45;cursor:not-allowed}
+.delete-account-form .logout-actions{margin-top:5px}
+@media(max-width:480px){.account-danger-zone{padding:12px}.delete-account-form .logout-actions{gap:8px}.delete-account-form .logout-actions button{flex:1}}
