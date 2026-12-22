@@ -495,7 +495,7 @@ function App() {
         const goal = waterPreference?.daily_goal_ml || 2000;
         setData(d => ({ ...d, target: goal }));
         setWaterGoalInput(String(goal));
-        setWaterReminder({ enabled: Boolean(waterPreference?.reminder_enabled), interval: String(waterPreference?.reminder_interval_minutes || 120), start: String(waterPreference?.reminder_start_time || '08:00').slice(0,5), end: String(waterPreference?.reminder_end_time || '21:00').slice(0,5), saved: true });
+        setWaterReminder({ enabled: Boolean(waterPreference?.reminder_enabled), interval: String(waterPreference?.reminder_interval_minutes || 120), start: String(waterPreference?.reminder_start_time || '08:00').slice(0,5), end: String(waterPreference?.reminder_end_time || '21:00').slice(0,5), saved: Boolean(waterPreference) });
       }
       setHistoryRows(rows);
       setHabitReminders(Object.fromEntries((reminders.data || []).map(item => [item.habit_id, {
