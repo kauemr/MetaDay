@@ -1206,3 +1206,37 @@ body{color:var(--md-text);background-color:#0b0b0d}
  .auth-card{animation:auth-arrive .55s cubic-bezier(.2,.75,.25,1) both}
  @keyframes auth-arrive{from{opacity:0;transform:translateY(12px) scale(.99)}to{opacity:1;transform:translateY(0) scale(1)}}
 }
+
+/* Personalized daily plan */
+.daily-plan{position:relative;overflow:hidden;margin:22px 0 26px;padding:clamp(22px,3vw,34px);border:1px solid rgba(216,187,125,.2);background:linear-gradient(145deg,rgba(34,30,24,.96),rgba(18,18,19,.98) 58%);box-shadow:0 18px 55px rgba(0,0,0,.2)}
+.daily-plan:after{content:"";position:absolute;width:260px;height:260px;right:-130px;top:-155px;border:1px solid rgba(216,187,125,.1);border-radius:50%;box-shadow:0 0 0 24px rgba(216,187,125,.018),0 0 0 52px rgba(216,187,125,.012);pointer-events:none}
+.daily-plan-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px;position:relative;z-index:1}
+.daily-plan-top h2{font-size:clamp(22px,3vw,29px);letter-spacing:-.8px;margin:5px 0 7px}
+.daily-plan-subtitle{font-size:13px;color:#aaa397;max-width:540px;line-height:1.6;margin:0}
+.daily-plan-date{font-size:11px;color:#cbb582;border:1px solid rgba(216,187,125,.16);background:rgba(216,187,125,.055);padding:8px 11px;border-radius:9px;white-space:nowrap;text-transform:capitalize}
+.daily-plan-focus{display:flex;gap:14px;align-items:flex-start;margin:24px 0 20px;padding:17px;border:1px solid rgba(216,187,125,.13);border-radius:14px;background:rgba(216,187,125,.045);position:relative;z-index:1}
+.daily-plan-focus-icon{display:grid;place-items:center;flex:0 0 36px;height:36px;border-radius:11px;color:#e5cd98;background:rgba(216,187,125,.12)}
+.daily-plan-focus small{display:block;font-size:9px;letter-spacing:1.5px;color:#c5aa72;margin:1px 0 5px}
+.daily-plan-focus strong{font-size:15px;color:#f0e8d8}
+.daily-plan-focus p{font-size:12px;line-height:1.55;color:#aaa397;margin:5px 0 0}
+.daily-plan-progress{margin:0 0 15px;position:relative;z-index:1}
+.daily-plan-progress>div:first-child{display:flex;justify-content:space-between;align-items:center;font-size:11px;color:#aaa397;margin-bottom:9px}
+.daily-plan-progress strong{color:#e7d4a9;font-size:12px}
+.daily-plan-track{height:6px;border-radius:20px;background:#302b22;overflow:hidden}
+.daily-plan-track i{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#9f804d,#e7d19b);transition:width .4s cubic-bezier(.2,.75,.25,1)}
+.daily-plan-list{display:grid;gap:8px;position:relative;z-index:1}
+.daily-plan-task{display:flex;align-items:center;gap:13px;padding:12px 13px;border:1px solid rgba(255,255,255,.065);border-radius:11px;background:rgba(255,255,255,.025);min-width:0}
+.daily-plan-number{font-size:10px;letter-spacing:.5px;color:#c5a96f;font-weight:700}
+.daily-plan-task-title{flex:1;min-width:0;color:#e8e3d9;font-size:13px;overflow-wrap:anywhere}
+.daily-plan-complete{border:1px solid rgba(216,187,125,.2);border-radius:8px;background:rgba(216,187,125,.07);color:#e1ca98;padding:8px 11px;font-size:10px;font-weight:650;cursor:pointer;transition:background .2s,border-color .2s}
+.daily-plan-complete:hover{background:rgba(216,187,125,.14);border-color:rgba(216,187,125,.38)}
+.daily-plan-empty{padding:18px;border:1px dashed rgba(216,187,125,.22);border-radius:12px}
+.daily-plan-empty strong{font-size:13px;color:#eee6d8}
+.daily-plan-empty p{font-size:12px;color:#aaa397;margin:5px 0 12px}
+.daily-plan-complete-state{display:flex;gap:10px;align-items:center;padding:15px;border-radius:11px;background:rgba(130,160,120,.08);color:#c9d6bd;font-size:12px}
+.daily-plan-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:17px;padding-top:14px;border-top:1px solid rgba(255,255,255,.07)}
+.daily-plan-footer>span{display:flex;align-items:center;gap:7px;color:#9f988b;font-size:10px}
+.daily-plan-link{border:0;background:none;color:#d7bd85;font-size:10px;cursor:pointer;padding:5px}
+.daily-plan-link span{font-size:15px;margin-left:4px}
+.daily-plan-note{font-size:10px;color:#777166;line-height:1.5;margin:12px 0 0}
+@media(max-width:600px){.daily-plan-top{display:block}.daily-plan-date{display:inline-block;margin-top:13px}.daily-plan{padding:20px 16px}.daily-plan-task{gap:9px;padding:11px 9px}.daily-plan-task-title{font-size:12px}.daily-plan-complete{padding:8px;font-size:9px}.daily-plan-footer{align-items:flex-start;flex-direction:column}}
