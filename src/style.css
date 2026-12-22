@@ -1470,3 +1470,26 @@ body{color:var(--md-text);background-color:#0b0b0d}
     font-size:11px;
   }
 }
+
+
+/* Corrige a altura do cabeçalho expandido em dispositivos móveis */
+@media(max-width:700px){
+  .app-shell>.topbar{
+    height:auto!important;
+    min-height:0;
+    align-content:flex-start;
+    overflow:visible;
+    row-gap:8px;
+  }
+  .app-shell>.topbar .quick-nav{
+    position:relative;
+    height:auto;
+    min-height:48px;
+    margin-top:0;
+    align-self:stretch;
+  }
+  .app-shell>.topbar .brand,
+  .app-shell>.topbar .menu-toggle{
+    align-self:center;
+  }
+}
