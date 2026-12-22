@@ -69,6 +69,7 @@ function App() {
   const [data, setData] = useState(readDemo);
   const [waterGoalInput, setWaterGoalInput] = useState(String(readDemo().target || 2000));
   const [waterBusy, setWaterBusy] = useState(false);
+  const [waterReminder, setWaterReminder] = useState({ enabled: false, interval: '120', start: '08:00', end: '21:00', saved: false });
   const [habitText, setHabitText] = useState('');
   const [goalText, setGoalText] = useState('');
   const [editingItem, setEditingItem] = useState(null);
@@ -488,12 +489,13 @@ function App() {
         water: w.data?.amount_ml || 0,
         target: 2000
       }));
-      const { data: waterPreference, error: waterPreferenceError } = await supabase.from('water_preferences').select('daily_goal_ml').eq('user_id', user.id).maybeSingle();
+      const { data: waterPreference, error: waterPreferenceError } = await supabase.from('water_preferences').select('daily_goal_ml, reminder_enabled, reminder_interval_minutes, reminder_start_time, reminder_end_time').eq('user_id', user.id).maybeSingle();
       if (active && waterPreferenceError) setNotice('Não foi possível carregar sua meta de água: ' + waterPreferenceError.message);
       if (active) {
         const goal = waterPreference?.daily_goal_ml || 2000;
         setData(d => ({ ...d, target: goal }));
         setWaterGoalInput(String(goal));
+        setWaterReminder({ enabled: Boolean(waterPreference?.reminder_enabled), interval: String(waterPreference?.reminder_interval_minutes || 120), start: String(waterPreference?.reminder_start_time || '08:00').slice(0,5), end: String(waterPreference?.reminder_end_time || '21:00').slice(0,5), saved: true });
       }
       setHistoryRows(rows);
       setHabitReminders(Object.fromEntries((reminders.data || []).map(item => [item.habit_id, {
@@ -682,6 +684,38 @@ function App() {
       if (error) { setNotice(error.message); return; }
     }
     setData(d => ({ ...d, water: next }));
+  }
+
+  async function saveWaterReminder() {
+    const interval = Number(waterReminder.interval);
+    if (![30, 60, 90, 120, 180].includes(interval) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(waterReminder.start) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(waterReminder.end) || waterReminder.start >= waterReminder.end) {
+      setNotice('Confira o intervalo e o período do lembrete.');
+      return;
+    }
+    if (mode !== 'cloud' || !user || !supabase) {
+      setNotice('Entre na sua conta para salvar o lembrete de água e receber notificações.');
+      return;
+    }
+    setWaterBusy(true);
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo';
+    const { error } = await supabase.from('water_preferences').upsert({
+      user_id: user.id,
+      daily_goal_ml: data.target || 2000,
+      reminder_enabled: Boolean(waterReminder.enabled),
+      reminder_interval_minutes: interval,
+      reminder_start_time: waterReminder.start,
+      reminder_end_time: waterReminder.end,
+      reminder_timezone: timezone,
+      last_water_reminder_at: new Date().toISOString(),
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+    if (error) {
+      setNotice('Não foi possível salvar o lembrete: ' + error.message);
+    } else {
+      setWaterReminder(current => ({ ...current, saved: true }));
+      setNotice(waterReminder.enabled ? 'Lembrete de água ativado. Você receberá avisos no intervalo escolhido.' : 'Lembrete de água pausado.');
+    }
+    setWaterBusy(false);
   }
 
   async function saveWaterGoal(e) {
@@ -1062,7 +1096,17 @@ function App() {
     <section className="stats-grid" id="overview"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Sparkles/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article><article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article></section>
     <section className="content-grid"><div className="panel" id="habits"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length} · {plan==='premium'?'Ilimitados':(Math.max(0,5-data.habits.length))+' vagas'}</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
     <div className="panel" id="goals"><div className="panel-heading"><div><p className="eyebrow">SEUS PRÓXIMOS PASSOS</p><h2>Minhas metas</h2></div><Target className="heading-icon"/></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('goals',goalText);setGoalText('')}}><input value={goalText} onChange={e=>setGoalText(e.target.value)} placeholder="Adicionar uma meta..."/><button className="primary" aria-label="Adicionar meta"><Plus size={18}/></button></form><ItemList kind="goals" items={data.goals}/></div>
-    <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-progress-track" role="progressbar" aria-label="Progresso da meta diária de água" aria-valuemin={0} aria-valuemax={data.target || 2000} aria-valuenow={Math.min(data.water, data.target || 2000)}><i style={{width: Math.min(100, Math.round(data.water / (data.target || 2000) * 100)) + '%'}}/></div><div className="water-progress-label"><strong>{Math.min(100, Math.round(data.water / (data.target || 2000) * 100))}%</strong><span>da meta de {(data.target || 2000).toLocaleString('pt-BR')} ml</span></div><form className="water-goal-form" onSubmit={saveWaterGoal}><label htmlFor="water-goal">Sua meta diária (ml)</label><div><input id="water-goal" type="number" min="500" max="10000" step="100" value={waterGoalInput} onChange={e=>setWaterGoalInput(e.target.value)}/><button className="water-goal-save" type="submit" disabled={waterBusy}>{waterBusy?'Salvando...':'Salvar meta'}</button></div></form><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button><button onClick={()=>addWater(-250)} disabled={data.water===0}>− 250 ml</button><button onClick={()=>addWater(-500)} disabled={data.water===0}>− 500 ml</button></div><p className="footnote">Use os botões para registrar ou corrigir quantidades. A meta é apenas uma referência personalizável; necessidades de hidratação variam.</p></div>
+    <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-progress-track" role="progressbar" aria-label="Progresso da meta diária de água" aria-valuemin={0} aria-valuemax={data.target || 2000} aria-valuenow={Math.min(data.water, data.target || 2000)}><i style={{width: Math.min(100, Math.round(data.water / (data.target || 2000) * 100)) + '%'}}/></div><div className="water-progress-label"><strong>{Math.min(100, Math.round(data.water / (data.target || 2000) * 100))}%</strong><span>da meta de {(data.target || 2000).toLocaleString('pt-BR')} ml</span></div><form className="water-goal-form" onSubmit={saveWaterGoal}><label htmlFor="water-goal">Sua meta diária (ml)</label><div><input id="water-goal" type="number" min="500" max="10000" step="100" value={waterGoalInput} onChange={e=>setWaterGoalInput(e.target.value)}/><button className="water-goal-save" type="submit" disabled={waterBusy}>{waterBusy?'Salvando...':'Salvar meta'}</button></div></form><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button><button onClick={()=>addWater(-250)} disabled={data.water===0}>− 250 ml</button><button onClick={()=>addWater(-500)} disabled={data.water===0}>− 500 ml</button></div><div className="water-reminder-settings">
+      <div className="water-reminder-heading"><div><span className="eyebrow">LEMBRETES INTELIGENTES</span><h3>Lembrete para beber água</h3><p>Receba um aviso discreto ao longo do dia para lembrar de fazer uma pausa para beber água.</p></div><Droplets size={20}/></div>
+      <label className="water-reminder-toggle"><input type="checkbox" checked={waterReminder.enabled} onChange={e=>setWaterReminder(current=>({...current,enabled:e.target.checked,saved:false}))}/><span>Ativar lembretes</span></label>
+      <div className="water-reminder-fields">
+        <label>Repetir a cada<select value={waterReminder.interval} onChange={e=>setWaterReminder(current=>({...current,interval:e.target.value,saved:false}))}><option value="30">30 minutos</option><option value="60">1 hora</option><option value="90">1 hora e 30 min</option><option value="120">2 horas</option><option value="180">3 horas</option></select></label>
+        <label>Começar às<input type="time" value={waterReminder.start} onChange={e=>setWaterReminder(current=>({...current,start:e.target.value,saved:false}))}/></label>
+        <label>Parar às<input type="time" value={waterReminder.end} onChange={e=>setWaterReminder(current=>({...current,end:e.target.value,saved:false}))}/></label>
+      </div>
+      <div className="water-reminder-footer"><span>{waterReminder.enabled?'Os avisos respeitam o período escolhido.':'Os lembretes estão pausados.'}</span><button type="button" className="water-goal-save" onClick={saveWaterReminder} disabled={waterBusy || waterReminder.saved}>{waterBusy?'Salvando...':waterReminder.saved?'Salvo':'Salvar lembrete'}</button></div>
+      {mode==='cloud'&&!pushEnabled&&<p className="footnote">Para receber os avisos, ative também as notificações do MetaDay no menu principal.</p>}
+    </div><p className="footnote">Use os botões para registrar ou corrigir quantidades. A meta é apenas uma referência personalizável; necessidades de hidratação variam.</p></div>
     <div className="panel history-panel" id="habit-history"><div className="panel-heading"><div><p className="eyebrow">SEUS ÚLTIMOS 7 DIAS</p><h2>Histórico de hábitos</h2></div><Activity className="heading-icon"/></div><p className="history-caption">Quantidade de hábitos concluídos em cada dia, considerando os últimos 7 dias.</p><div className="history-chart">{dailyCounts.map(({ day, count }) => { const max = Math.max(1, ...dailyCounts.map(item => item.count)); return <div className="history-day" key={day}><strong>{count}</strong><div className="history-track"><i style={{height: (count ? Math.max(10, count / max * 100) : 3) + '%'}}/></div><span>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>; })}</div><p className="history-total"><strong>{weeklyTotal}</strong> conclusões registradas nos últimos 7 dias</p></div>
     <div className="panel insights-panel"><div className="panel-heading"><div><p className="eyebrow">SEU DESEMPENHO</p><h2>Resumo da semana</h2></div><Sparkles className="heading-icon"/></div><div className="insights-grid"><div className="insight-item"><span>Conclusão de hoje</span><strong>{progress}%</strong><small>{completed} de {data.habits.length} hábitos</small></div><div className="insight-item"><span>Melhor dia</span><strong className="insight-day">{bestDayLabel}</strong><small>{bestDayCount} {bestDayCount === 1 ? 'conclusão' : 'conclusões'}</small></div><div className="insight-item"><span>Total na semana</span><strong>{weeklyTotal}</strong><small>conclusões registradas</small></div><div className="insight-item"><span>Sequência atual</span><strong>{streakIsOver365Days ? '365+' : streak} {streak === 1 ? 'dia' : 'dias'}</strong><small>dias consecutivos com ao menos 1 conclusão</small></div></div><p className="history-caption">A sequência começa hoje; se ainda não houve conclusão hoje, considera a partir de ontem. O cálculo consulta até 365 dias de histórico.</p></div>
     <div className="panel calendar-panel" id="habit-calendar">
