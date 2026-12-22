@@ -493,11 +493,19 @@ function App() {
     if (authMode === 'signup' && !termsAccepted) { setAuthError('Para criar sua conta, você precisa ler e aceitar os Termos de uso.'); return; }
     setBusy(true);
     try {
+      const normalizedEmail = email.trim().toLowerCase();
       const result = authMode === 'login'
-        ? await supabase.auth.signInWithPassword({ email, password })
-        : await supabase.auth.signUp({ email, password, options: { data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
+        ? await supabase.auth.signInWithPassword({ email: normalizedEmail, password })
+        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
       if (result.error) throw result.error;
-      if (authMode === 'signup' && !result.data.session) setAuthSuccess('Cadastro criado! Confirme seu e-mail para entrar.');
+      if (authMode === 'signup') {
+        // Com a proteção contra enumeração de usuários ativada, o Supabase
+        // pode retornar um usuário fictício sem erro quando o e-mail já existe.
+        if (Array.isArray(result.data.user?.identities) && result.data.user.identities.length === 0) {
+          throw new Error('Este e-mail já está cadastrado. Faça login ou recupere sua senha.');
+        }
+        if (!result.data.session) setAuthSuccess('Cadastro criado! Confirme seu e-mail para entrar.');
+      }
     } catch (err) { setAuthError(err.message || 'Não foi possível entrar.'); }
     finally { setBusy(false); }
   }
