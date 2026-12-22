@@ -926,7 +926,6 @@ function App() {
           <h3>7. Atualizações e suporte</h3>
           <p>Estes termos podem ser atualizados conforme o MetaDay evoluir. Dúvidas podem ser encaminhadas pela Central de Suporte no aplicativo.</p>
         </div>}
-        <p className="legal-draft-note">Aviso: estes textos são uma versão inicial informativa. Antes de disponibilizar o MetaDay ao público ou iniciar cobranças, um responsável adulto deve revisar e completar os documentos com os dados legais do operador, canais de contato, fornecedores, prazos e direitos aplicáveis.</p>
         <button type="button" className="primary full" onClick={()=>setLegalOpen(false)}>Fechar</button>
       </section>
     </div>}
