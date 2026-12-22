@@ -87,6 +87,7 @@ function App() {
   const [pushEnabled, setPushEnabled] = useState(false);
   const [habitReminders, setHabitReminders] = useState({});
   const [deferredPlanHabits, setDeferredPlanHabits] = useState([]);
+  const [recoveryPriorityIds, setRecoveryPriorityIds] = useState([]);
   const [reminderSaving, setReminderSaving] = useState({});
   const [plan, setPlan] = useState('free');
   const [isAdmin, setIsAdmin] = useState(false);
@@ -128,7 +129,7 @@ function App() {
     return () => window.removeEventListener('online', handleOnline);
   }, []);
 
-  useEffect(() => { setDeferredPlanHabits([]); }, [dayStamp]);
+  useEffect(() => { setDeferredPlanHabits([]); setRecoveryPriorityIds([]); }, [dayStamp]);
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -144,6 +145,9 @@ function App() {
     return { ...habit, originalIndex, trackedDays, completedDays, completionRate: completedDays / trackedDays };
   });
   const dailyPlanRanked = [...dailyPlanBehaviorStats].sort((a, b) => {
+    const aRecoveryPriority = recoveryPriorityIds.includes(a.id);
+    const bRecoveryPriority = recoveryPriorityIds.includes(b.id);
+    if (aRecoveryPriority !== bRecoveryPriority) return aRecoveryPriority ? -1 : 1;
     const aHasPattern = a.trackedDays >= 5;
     const bHasPattern = b.trackedDays >= 5;
     if (aHasPattern !== bHasPattern) return aHasPattern ? -1 : 1;
@@ -152,6 +156,14 @@ function App() {
   });
   const dailyPlanTasks = dailyPlanRanked.slice(0, dailyPlanLimit);
   const dailyPlanDeferredHabits = data.habits.filter(habit => !habit.completed && deferredPlanHabits.includes(habit.id));
+  const yesterdayStamp = dateOffset(1, dayStamp);
+  const yesterdayCompletedIds = new Set(historyRows.filter(row => row.completed_on === yesterdayStamp).map(row => row.habit_id));
+  const dailyPlanRecoveryCandidates = data.habits.filter(habit => {
+    const createdDate = habit.created_at ? habit.created_at.slice(0, 10) : (mode === 'demo' ? yesterdayStamp : '');
+    return !habit.completed && createdDate && createdDate <= yesterdayStamp && !yesterdayCompletedIds.has(habit.id)
+      && !dailyPlanTasks.some(task => task.id === habit.id) && !deferredPlanHabits.includes(habit.id)
+      && !recoveryPriorityIds.includes(habit.id);
+  }).slice(0, 2);
   const dailyPlanDeferred = Math.max(0, data.habits.filter(habit => !habit.completed).length - dailyPlanTasks.length);
   const dailyPlanStart = onboardingAnswers.period === 'Manhã' ? 8 : onboardingAnswers.period === 'Tarde' ? 14 : onboardingAnswers.period === 'Noite' ? 19 : 8;
   const dailyPlanSlots = dailyPlanTasks.map((habit, index) => {
@@ -695,6 +707,11 @@ function App() {
     setNotice('Alteração salva com sucesso.');
   }
 
+  function prioritizeRecoveryHabit(id) {
+    setRecoveryPriorityIds(current => [id, ...current.filter(habitId => habitId !== id)]);
+    setNotice('Atividade retomada e priorizada no plano de hoje.');
+  }
+
   async function deferPlanHabit(id) {
     if (deferredPlanHabits.includes(id)) return;
     if (mode === 'cloud' && user) {
@@ -1189,6 +1206,7 @@ function App() {
       <div className="daily-plan-focus"><span className="daily-plan-focus-icon"><Sparkles size={18}/></span><div><small>FOCO PRINCIPAL</small><strong>{dailyPlanFocus}</strong><p>{dailyPlanAdvice}</p></div></div>
       <div className="daily-plan-summary"><div><small>PRÓXIMA PRIORIDADE</small><strong>{dailyPlanNextTask ? dailyPlanNextTask.title : "Tudo em dia"}</strong><span>{dailyPlanNextTask ? "Comece por esta atividade e avance no seu ritmo." : "Você concluiu as atividades previstas."}</span></div><div><small>TEMPO PLANEJADO</small><strong>{dailyPlanEstimatedMinutes} min</strong><span>de {onboardingAnswers.dailyTime || "10 minutos"} disponíveis</span></div></div>
       <div className="daily-plan-learning"><span>APRENDIZADO DA ROTINA</span><p>{dailyPlanLearningNote}</p></div>
+      {dailyPlanRecoveryCandidates.length > 0 && <div className="daily-plan-recovery"><div className="daily-plan-recovery-heading"><span>RETOMADA INTELIGENTE</span><small>ONTEM</small></div><p>Estas atividades ficaram sem registro de conclusão ontem. Escolha no máximo duas para dar continuidade hoje.</p>{dailyPlanRecoveryCandidates.map(habit => <div className="daily-plan-recovery-item" key={habit.id}><span>{habit.title}</span><button type="button" onClick={()=>prioritizeRecoveryHabit(habit.id)}>Priorizar hoje</button></div>)}</div>}
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
         {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Adicione um hábito para receber um roteiro que combine com sua rotina.</p><button type="button" className="secondary" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Adicionar primeiro hábito</button></div>
