@@ -250,3 +250,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .calendar-day-status{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:50%;background:#263229;color:#a2b1a6;font-weight:800}
 .calendar-day-status.done{background:#1c4a2c;color:#9af0b4}
 @media(max-width:440px){.calendar-day-details{padding:13px}.calendar-day-habit{gap:7px;padding:9px}.calendar-day-habit>span:nth-child(2){font-size:11px}.calendar-day-habit small{font-size:9px}}
+
+
+/* Inline editing for habits and goals */
+.item-edit-form{display:grid;gap:9px;padding:12px;background:#101a13;border:1px solid #31583d;border-radius:11px}.item-edit-form input{width:100%;min-width:0;min-height:42px;padding:10px 12px;border:1px solid #35523d;border-radius:9px;background:#09110c;color:#eff7f0;font:400 13px 'DM Sans';outline:none}.item-edit-form input:focus{border-color:#60c985;box-shadow:0 0 0 3px rgba(96,201,133,.1)}.item-edit-actions{display:flex;justify-content:flex-end;gap:8px}.item-edit-actions button{min-height:35px;padding:7px 13px;border-radius:8px;font:700 11px 'DM Sans';cursor:pointer}.item-edit-save{border:0;background:#6bdb91;color:#092012}.item-edit-cancel{border:1px solid #385342;background:#17251b;color:#b7c8bb}.item-edit-button:hover{color:#91e8aa!important}
