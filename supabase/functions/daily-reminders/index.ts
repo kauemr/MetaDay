@@ -109,7 +109,89 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    return Response.json({ due, sent, checked: reminders?.length || 0 });
+
+    const { data: waterPreferences, error: waterPreferencesError } = await admin
+      .from("water_preferences")
+      .select("user_id, reminder_interval_minutes, reminder_start_time, reminder_end_time, reminder_timezone, last_water_reminder_at")
+      .eq("reminder_enabled", true);
+    if (waterPreferencesError) throw waterPreferencesError;
+
+    let waterSent = 0;
+    for (const preference of waterPreferences || []) {
+      const timezone = preference.reminder_timezone || "America/Sao_Paulo";
+      let parts: Record<string, string>;
+      try {
+        parts = Object.fromEntries(
+          new Intl.DateTimeFormat("en-CA", {
+            timeZone: timezone,
+            year: "numeric",
+            month: "2-digit",
+            day: "2-digit",
+            hour: "2-digit",
+            minute: "2-digit",
+            hourCycle: "h23",
+          }).formatToParts(new Date())
+            .filter((part) => part.type !== "literal")
+            .map((part) => [part.type, part.value]),
+        );
+      } catch {
+        console.error("Fuso horário inválido no lembrete de água:", timezone);
+        continue;
+      }
+
+      const localTime = `${parts.hour}:${parts.minute}`;
+      const startTime = String(preference.reminder_start_time).slice(0, 5);
+      const endTime = String(preference.reminder_end_time).slice(0, 5);
+      if (localTime < startTime || localTime >= endTime) continue;
+
+      const intervalMinutes = Number(preference.reminder_interval_minutes) || 120;
+      const lastSentAt = preference.last_water_reminder_at
+        ? new Date(preference.last_water_reminder_at).getTime()
+        : Date.now();
+      if (!preference.last_water_reminder_at) {
+        await admin.from("water_preferences")
+          .update({ last_water_reminder_at: new Date().toISOString() })
+          .eq("user_id", preference.user_id);
+        continue;
+      }
+      if (Date.now() - lastSentAt < intervalMinutes * 60 * 1000) continue;
+
+      const { data: subscriptions, error: subscriptionError } = await admin
+        .from("push_subscriptions")
+        .select("id, endpoint, p256dh, auth")
+        .eq("user_id", preference.user_id);
+      if (subscriptionError) throw subscriptionError;
+
+      let delivered = false;
+      for (const sub of subscriptions || []) {
+        try {
+          await webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            JSON.stringify({
+              title: "MetaDay · Pausa para água",
+              body: "Hora de fazer uma pausa e beber água.",
+              url: "/MetaDay/#water",
+            }),
+          );
+          waterSent++;
+          delivered = true;
+        } catch (err) {
+          const status = (err as { statusCode?: number }).statusCode;
+          if (status === 404 || status === 410) {
+            await admin.from("push_subscriptions").delete().eq("id", sub.id);
+          }
+          console.error("Falha ao enviar lembrete de água:", status || err);
+        }
+      }
+
+      if (delivered) {
+        await admin.from("water_preferences")
+          .update({ last_water_reminder_at: new Date().toISOString() })
+          .eq("user_id", preference.user_id);
+      }
+    }
+
+    return Response.json({ due, sent, checked: reminders?.length || 0, waterSent, waterChecked: waterPreferences?.length || 0 });
   } catch (error) {
     console.error("Erro nos lembretes programados:", error);
     return Response.json({ error: "Falha ao enviar lembretes programados" }, { status: 500 });
