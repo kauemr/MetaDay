@@ -912,7 +912,7 @@ function App() {
         </>}
         {onboardingStep===6 && <>
           <div className="onboarding-icon"><CalendarDays size={25}/></div>
-          <h2 id="onboarding-title'>Quantos dias por semana?</h2>
+          <h2 id="onboarding-title">Quantos dias por semana?</h2>
           <p className="onboarding-description">Defina uma frequência que combine com sua rotina.</p>
           <div className="onboarding-options">{['3 dias','5 dias','Todos os 7 dias'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.days===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,days:option}))}>{option}<span>{onboardingAnswers.days===option?'✓':''}</span></button>)}</div>
         </>}
