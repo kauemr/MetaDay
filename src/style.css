@@ -1398,3 +1398,12 @@ body{color:var(--md-text);background-color:#0b0b0d}
 .daily-plan-recovery-item button{flex:0 0 auto;border:1px solid rgba(216,187,125,.2);border-radius:7px;background:rgba(216,187,125,.06);color:#d9c18f;padding:7px 9px;font-size:9px;font-weight:650;cursor:pointer;transition:all .2s}
 .daily-plan-recovery-item button:hover{border-color:rgba(216,187,125,.42);background:rgba(216,187,125,.12)}
 @media(max-width:600px){.daily-plan-recovery{padding:12px}.daily-plan-recovery-item{align-items:flex-start}.daily-plan-recovery-item button{white-space:nowrap}}
+
+
+/* Persistent dashboard navigation */
+.app-shell>.topbar{position:sticky;top:0;z-index:100;background:rgba(8,13,10,.94);backdrop-filter:blur(16px);border-bottom:1px solid rgba(112,164,126,.18)}
+.quick-nav{min-width:0;flex-wrap:nowrap;scrollbar-width:none}
+.quick-nav::-webkit-scrollbar{display:none}
+.quick-nav a{white-space:nowrap}
+.app-shell section[id]{scroll-margin-top:94px}
+@media(max-width:700px){.app-shell>.topbar{top:0}.quick-nav{order:3;scroll-snap-type:x proximity}.quick-nav a{scroll-snap-align:start}}
