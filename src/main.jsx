@@ -118,8 +118,11 @@ function App() {
 
   async function addItem(kind, value) {
     const title = value.trim(); if (!title) return;
-    if (kind === 'habits' && plan !== 'premium' && data.habits.length >= 5) {
-      setNotice('Você chegou ao limite de 5 hábitos do plano gratuito. O Premium terá hábitos ilimitados por R$ 19,90/mês.');
+    const isPremium = plan === 'premium';
+    const currentCount = kind === 'habits' ? data.habits.length : data.goals.length;
+    const itemLabel = kind === 'habits' ? 'hábitos' : 'metas';
+    if (!isPremium && currentCount >= 5) {
+      setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 19,90/mês, você terá ${itemLabel} ilimitados e mais recursos para acompanhar seu progresso. A assinatura estará disponível em breve.`);
       return;
     }
     if (mode === 'cloud' && user) {
