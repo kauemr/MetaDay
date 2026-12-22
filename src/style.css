@@ -1358,3 +1358,15 @@ body{color:var(--md-text);background-color:#0b0b0d}
 .water-reminder-lock-price{flex:0 0 auto;padding:7px 9px;border:1px solid rgba(216,187,125,.22);border-radius:7px;color:#d9c18f;font-size:8px;font-weight:800;letter-spacing:1px}
 .premium-benefits{flex-wrap:wrap}
 @media(max-width:540px){.water-reminder-locked{align-items:flex-start;flex-wrap:wrap}.water-reminder-lock-price{margin-left:54px}}
+
+/* Adaptive intelligent daily plan */
+.daily-plan-summary{display:grid;grid-template-columns:1.5fr 1fr;gap:10px;margin:0 0 18px;position:relative;z-index:1}
+.daily-plan-summary>div{display:flex;flex-direction:column;gap:6px;padding:15px 16px;border:1px solid rgba(216,187,125,.14);border-radius:11px;background:rgba(216,187,125,.035);min-width:0}
+.daily-plan-summary small{color:#bda16d;font-size:8px;font-weight:750;letter-spacing:1.35px}
+.daily-plan-summary strong{color:#eee4d0;font-size:14px;line-height:1.35;overflow-wrap:anywhere}
+.daily-plan-summary span{color:#938b7e;font-size:10px;line-height:1.45}
+.daily-plan-task-role{color:#bda16d;font-size:8px;font-weight:750;letter-spacing:1.2px}
+.daily-plan-deferred{display:flex;flex-direction:column;gap:5px;margin-top:13px;padding:12px 14px;border:1px solid rgba(216,187,125,.13);border-radius:10px;background:rgba(216,187,125,.035)}
+.daily-plan-deferred strong{color:#d9c18f;font-size:10px}
+.daily-plan-deferred span{color:#958d80;font-size:10px;line-height:1.55}
+@media(max-width:600px){.daily-plan-summary{grid-template-columns:1fr 1fr;gap:7px}.daily-plan-summary>div{padding:12px 10px}.daily-plan-summary strong{font-size:12px}.daily-plan-summary span{font-size:9px}}
