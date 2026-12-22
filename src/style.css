@@ -9,6 +9,12 @@
 
 
 /* Monthly habit completion calendar */
+.calendar-month-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 18px}
+.calendar-month-summary>div{display:flex;flex-direction:column;gap:4px;padding:13px 15px;background:#101a14;border:1px solid #23362a;border-radius:12px}
+.calendar-month-summary strong{font:700 21px Manrope;color:#9af0b4}
+.calendar-month-summary span{font-size:10px;color:#8da194}
+@media(max-width:440px){.calendar-month-summary{gap:6px}.calendar-month-summary>div{padding:10px 8px}.calendar-month-summary strong{font-size:18px}.calendar-month-summary span{font-size:9px;line-height:1.3}}
+
 .calendar-panel{grid-column:1/-1}.calendar-controls{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 18px}.calendar-controls select{max-width:65%;background:#0a110d;border:1px solid #293b30;border-radius:9px;padding:10px 12px;color:#eaf5ed;outline:none}.calendar-controls>strong{font:600 13px Manrope;color:#a9c5b1;text-transform:capitalize}.calendar-weekdays,.calendar-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px}.calendar-weekdays{margin-bottom:8px}.calendar-weekdays span{text-align:center;color:#718579;font-size:10px;font-weight:700;padding:5px}.calendar-cell{position:relative;min-height:48px;display:flex;align-items:center;justify-content:center;background:#131e17;border:1px solid #203027;border-radius:10px;color:#b7c8bb;font-size:12px}.calendar-cell.blank{background:transparent;border-color:transparent}.calendar-cell.marked{background:#173c26;border-color:#39784e;color:#9af0b4;font-weight:800}.calendar-cell.marked i{position:absolute;bottom:6px;width:5px;height:5px;border-radius:50%;background:#79e69c}.calendar-cell.today{outline:1px solid #d6b76c;outline-offset:1px}.calendar-legend{display:flex;align-items:center;gap:8px;margin:15px 0 0;color:#819488;font-size:11px}.calendar-legend i{width:8px;height:8px;border-radius:50%;background:#79e69c}.calendar-legend span{color:#4d6655}@media(max-width:700px){.calendar-weekdays,.calendar-grid{gap:5px}.calendar-cell{min-height:40px;border-radius:8px;font-size:11px}.calendar-controls{align-items:flex-start;flex-direction:column}.calendar-controls select{max-width:100%;width:100%}.calendar-controls>strong{align-self:flex-end}}
 
 
