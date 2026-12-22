@@ -49,6 +49,7 @@ function App() {
   const [accountBusy, setAccountBusy] = useState(false);
   const [accountMessage, setAccountMessage] = useState('');
   const [accountError, setAccountError] = useState('');
+  const [logoutConfirm, setLogoutConfirm] = useState(false);
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -286,7 +287,19 @@ function App() {
     finally { setAccountBusy(false); }
   }
 
-  async function logout() { if (supabase) await supabase.auth.signOut(); setSession(null); setMode(supabase ? 'auth' : 'demo'); }
+  function logout() { setLogoutConfirm(true); }
+  async function confirmLogout() {
+    setLogoutConfirm(false);
+    if (supabase) {
+      const { error } = await supabase.auth.signOut();
+      if (error) { setNotice('Não foi possível sair da conta. Tente novamente.'); return; }
+    }
+    setSession(null); setPlan('free'); setProfileOpen(false);
+    setMode(supabase ? 'auth' : 'demo'); setAuthMode('login'); setEmail(''); setPassword('');
+  }
+  function exitDemo() {
+    setMode('auth'); setAuthMode('login'); setEmail(''); setPassword(''); setAuthError(''); setAuthSuccess('');
+  }
   const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
 
   if (authMode === 'recovery' && supabase && user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">SEGURANÇA DA CONTA</p><h1>Crie uma nova senha.</h1><p className="muted">Escolha uma senha nova para voltar a acessar sua conta MetaDay.</p><form onSubmit={updatePassword}><label>Nova senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Salvando...':'Atualizar senha'}</button></form>{authError && <p className="error">{authError}</p>}</div></main>;
@@ -294,7 +307,7 @@ function App() {
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={sendPasswordReset} disabled={busy}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='cloud'&&<><button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='demo'&&supabase&&<button className="text-button demo-exit" onClick={exitDemo}>Entrar em outra conta</button>}{mode==='cloud'&&<><button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
     <section className="welcome"><div><p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}! <span>Vamos fazer acontecer.</span></h1><p className="muted">Pequenos passos constroem grandes mudanças.</p></div><div className="streak"><Flame size={19}/><strong>{completed}</strong><small>hábitos feitos</small></div></section>
     {notice && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setNotice('')}}>
       <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
@@ -305,6 +318,16 @@ function App() {
         <p className="modal-message">{notice}</p>
         {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Sparkles size={16}/> MetaDay Premium</span><strong>R$ 19,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
         <button className="primary modal-action" onClick={()=>{const fromDemo=mode==='demo'&&notice.toLowerCase().includes('demonstração');setNotice('');if(fromDemo){setAuthMode('signup');setMode('auth')}}}>{mode==='demo'&&notice.toLowerCase().includes('demonstração')?'Criar conta gratuita':'Entendi'}</button>
+      </section>
+    </div>}
+    {logoutConfirm && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setLogoutConfirm(false)}}>
+      <section className="notice-modal logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
+        <button className="modal-close" onClick={()=>setLogoutConfirm(false)} aria-label="Fechar">×</button>
+        <div className="modal-icon"><LogOut size={24}/></div>
+        <p className="eyebrow">ENCERRAR SESSÃO</p>
+        <h2 id="logout-title">Você quer sair mesmo?</h2>
+        <p className="modal-message">Sua conta será desconectada deste dispositivo. Você poderá entrar novamente quando quiser.</p>
+        <div className="logout-actions"><button className="secondary" onClick={()=>setLogoutConfirm(false)}>Cancelar</button><button className="primary" onClick={confirmLogout}>Sim, sair</button></div>
       </section>
     </div>}
     {profileOpen && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false)}}>
