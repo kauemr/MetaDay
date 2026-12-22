@@ -188,3 +188,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .premium-showcase-side>small{font-size:10px;color:#9caf9f}
 .premium-coming{margin-top:3px;padding:6px 8px;border-radius:7px;background:#302b1b;color:#e7cb85;font-size:9px}
 @media(max-width:700px){.premium-showcase{grid-template-columns:1fr;gap:16px;padding:19px}.premium-showcase h2{font-size:17px}.premium-showcase-side{min-width:0;width:100%}.premium-benefits{display:grid;gap:8px}}
+
+
+/* Clear confirmation for account recovery messages */
+.auth-success{margin:14px 0;padding:11px 12px;border:1px solid #315d3d;border-radius:10px;background:#14291b;color:#9be7af;font-size:12px;line-height:1.55}
+.auth-card .text-button:disabled{opacity:.55;cursor:wait}
