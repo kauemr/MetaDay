@@ -75,6 +75,7 @@ function App() {
   const [notice, setNotice] = useState('');
   const [historyRows, setHistoryRows] = useState([]);
   const [dayStamp, setDayStamp] = useState(today());
+  const [connectionRefresh, setConnectionRefresh] = useState(0);
   const [selectedCalendarHabit, setSelectedCalendarHabit] = useState('');
   const [calendarViewDate, setCalendarViewDate] = useState(() => new Date(new Date().getFullYear(), new Date().getMonth(), 1));
   const [calendarHistoryRows, setCalendarHistoryRows] = useState([]);
@@ -114,6 +115,12 @@ function App() {
   const [supportError, setSupportError] = useState('');
   const [supportSuccess, setSupportSuccess] = useState('');
   const [supportReplies, setSupportReplies] = useState({});
+
+  useEffect(() => {
+    const handleOnline = () => setConnectionRefresh(value => value + 1);
+    window.addEventListener('online', handleOnline);
+    return () => window.removeEventListener('online', handleOnline);
+  }, []);
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -466,7 +473,7 @@ function App() {
       else setPlan('free');
     })();
     return () => { active = false; };
-  }, [user, dayStamp]);
+  }, [user, dayStamp, connectionRefresh]);
 
   useEffect(() => {
     if (mode === 'demo') {
@@ -486,7 +493,7 @@ function App() {
         setCalendarHistoryRows(rows || []);
       });
     return () => { active = false; };
-  }, [mode, user, calendarViewDate, data.habitCompletions]);
+  }, [mode, user, calendarViewDate, data.habitCompletions, connectionRefresh]);
 
   async function authenticate(e) {
     e.preventDefault(); setAuthError(''); setAuthSuccess('');
