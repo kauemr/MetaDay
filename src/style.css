@@ -1347,3 +1347,14 @@ body{color:var(--md-text);background-color:#0b0b0d}
 .routine-card-action:disabled{opacity:.65;cursor:wait}
 .routine-library-footnote{margin:14px 0 0;color:#81796c;font-size:9px;line-height:1.5}
 @media(max-width:620px){.routine-library{padding:19px 15px}.routine-library-heading{display:block}.routine-library-count{display:inline-block;margin-top:12px}.routine-library-grid{grid-template-columns:1fr}.routine-card{padding:17px}.routine-card-description{min-height:0}}
+
+
+/* Premium-only water reminder access */
+.water-reminder-locked{display:flex;align-items:center;gap:14px;margin-top:18px;padding:17px;border:1px solid rgba(216,187,125,.2);border-radius:13px;background:linear-gradient(110deg,rgba(216,187,125,.09),rgba(216,187,125,.025))}
+.water-reminder-lock-icon{display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;border:1px solid rgba(216,187,125,.22);border-radius:12px;background:rgba(216,187,125,.09);color:#dfc58f}
+.water-reminder-locked>div:nth-child(2){flex:1;min-width:0}
+.water-reminder-locked h3{margin:4px 0 5px;color:#eee6d8;font-size:14px}
+.water-reminder-locked p{margin:0;color:#a39b8e;font-size:10px;line-height:1.6}
+.water-reminder-lock-price{flex:0 0 auto;padding:7px 9px;border:1px solid rgba(216,187,125,.22);border-radius:7px;color:#d9c18f;font-size:8px;font-weight:800;letter-spacing:1px}
+.premium-benefits{flex-wrap:wrap}
+@media(max-width:540px){.water-reminder-locked{align-items:flex-start;flex-wrap:wrap}.water-reminder-lock-price{margin-left:54px}}
