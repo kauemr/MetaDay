@@ -807,7 +807,7 @@ function App() {
   async function saveWaterReminder() {
     if (plan !== 'premium') { setNotice('O lembrete inteligente de água é um recurso exclusivo do MetaDay Premium.'); return; }
     const interval = Number(waterReminder.interval);
-    if (![30, 60, 90, 120, 180].includes(interval) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(waterReminder.start) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(waterReminder.end) || waterReminder.start >= waterReminder.end) {
+    if (![30, 60, 90, 120, 180].includes(interval) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(waterReminder.start) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(waterReminder.end) || waterReminder.start >= waterReminder.end) {
       setNotice('Confira o intervalo e o período do lembrete.');
       return;
     }
