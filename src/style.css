@@ -1276,3 +1276,22 @@ body{color:var(--md-text);background-color:#0b0b0d}
  .daily-plan-save-time{margin-left:auto}
  .daily-plan-notification-row{align-items:flex-start;flex-direction:column}
 }
+
+
+/* Water reminder preferences */
+.water-reminder-settings{margin-top:20px;padding:18px;border:1px solid rgba(216,187,125,.15);border-radius:14px;background:linear-gradient(145deg,rgba(216,187,125,.045),rgba(255,255,255,.018))}
+.water-reminder-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.water-reminder-heading>svg{flex:0 0 auto;color:#d8bb7d;margin-top:4px}
+.water-reminder-heading .eyebrow{margin:0 0 6px;font-size:9px;letter-spacing:1.5px;color:#c4a66b}
+.water-reminder-heading h3{margin:0;color:#eee6d8;font-size:15px;font-weight:650}
+.water-reminder-heading p{margin:6px 0 0;max-width:520px;color:#9e978b;font-size:11px;line-height:1.55}
+.water-reminder-toggle{display:flex;align-items:center;gap:9px;margin-top:16px;color:#e0d5c2;font-size:11px;font-weight:600;cursor:pointer}
+.water-reminder-toggle input{width:16px;height:16px;accent-color:#c9a96d}
+.water-reminder-fields{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:10px;margin-top:15px}
+.water-reminder-fields label{display:grid;gap:7px;color:#aaa397;font-size:10px}
+.water-reminder-fields select,.water-reminder-fields input{width:100%;min-width:0;height:38px;padding:0 10px;border:1px solid rgba(216,187,125,.17);border-radius:8px;background:#171615;color:#eee6d8;color-scheme:dark;font:500 11px inherit;outline:none}
+.water-reminder-fields select:focus,.water-reminder-fields input:focus{border-color:rgba(216,187,125,.55);box-shadow:0 0 0 3px rgba(216,187,125,.08)}
+.water-reminder-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding-top:13px;border-top:1px solid rgba(255,255,255,.06)}
+.water-reminder-footer>span{font-size:10px;color:#928a7d}
+.water-reminder-footer .water-goal-save{white-space:nowrap}
+@media(max-width:600px){.water-reminder-settings{padding:15px}.water-reminder-fields{grid-template-columns:1fr 1fr}.water-reminder-fields label:first-child{grid-column:1/-1}.water-reminder-footer{align-items:flex-start;flex-direction:column}}
