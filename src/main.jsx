@@ -232,6 +232,26 @@ function App() {
       </section>
     </div>}
     <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 19,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
+    <section className={`premium-showcase ${plan==='premium'?'premium-showcase-active':''}`}>
+      <div className="premium-showcase-main">
+        <div className="premium-showcase-heading">
+          <span className="premium-crown"><Sparkles size={19}/></span>
+          <div><p className="eyebrow">{plan==='premium'?'EXPERIÊNCIA DESBLOQUEADA':'CONHEÇA A EXPERIÊNCIA PREMIUM'}</p><h2>{plan==='premium'?'Seu dia, sem limites.':'Mais espaço para sua evolução.'}</h2></div>
+        </div>
+        <p>{plan==='premium'?'Sua conta tem acesso ao MetaDay Premium. Aproveite a liberdade para organizar todos os seus hábitos e metas.':'Com o MetaDay Premium, você pode organizar quantos hábitos e metas quiser, sem o limite do plano gratuito.'}</p>
+        <div className="premium-benefits">
+          <div><span><Check size={14}/></span><strong>Hábitos ilimitados</strong></div>
+          <div><span><Check size={14}/></span><strong>Metas ilimitadas</strong></div>
+          <div><span><Check size={14}/></span><strong>Mais liberdade para organizar sua rotina</strong></div>
+        </div>
+      </div>
+      <div className="premium-showcase-side">
+        <span className="premium-status"><i/> {plan==='premium'?'PREMIUM ATIVO':'PLANO PREMIUM'}</span>
+        <strong>{plan==='premium'?'Aproveite seu plano':'R$ 19,90'}</strong>
+        <small>{plan==='premium'?'Acesso liberado nesta conta':'por mês · assinatura em preparação'}</small>
+        {plan!=='premium'&&<span className="premium-coming">Assinatura disponível em breve</span>}
+      </div>
+    </section>
     <section className="stats-grid" id="overview"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Sparkles/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article><article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article></section>
     <section className="content-grid"><div className="panel" id="habits"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length} · {plan==='premium'?'Ilimitados':(Math.max(0,5-data.habits.length))+' vagas'}</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
     <div className="panel" id="goals"><div className="panel-heading"><div><p className="eyebrow">SEUS PRÓXIMOS PASSOS</p><h2>Minhas metas</h2></div><Target className="heading-icon"/></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('goals',goalText);setGoalText('')}}><input value={goalText} onChange={e=>setGoalText(e.target.value)} placeholder="Adicionar uma meta..."/><button className="primary" aria-label="Adicionar meta"><Plus size={18}/></button></form><ItemList kind="goals" items={data.goals}/></div>
