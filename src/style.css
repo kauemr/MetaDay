@@ -505,3 +505,65 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 @media(max-width:440px){
   .calendar-panel .calendar-grid .calendar-cell{min-height:38px;font-size:12px}
 }
+
+/* Classic paper-style monthly calendar: always show weekdays and numbered date cells */
+.calendar-panel .calendar-weekdays,
+.calendar-panel .calendar-grid{
+  display:grid!important;
+  grid-template-columns:repeat(7,minmax(0,1fr))!important;
+  width:100%;
+  gap:7px;
+}
+.calendar-panel .calendar-weekdays span{
+  display:block!important;
+  text-align:center;
+  padding:8px 2px;
+  color:#91a99a;
+  font-size:11px;
+  font-weight:800;
+}
+.calendar-panel .calendar-grid .calendar-cell{
+  display:flex!important;
+  visibility:visible!important;
+  min-width:0;
+  min-height:54px;
+  align-items:center;
+  justify-content:center;
+  border:1px solid #293b30;
+  border-radius:9px;
+  background:#111b14;
+  color:#e7f1e9;
+  font-size:14px;
+  font-weight:600;
+}
+.calendar-panel .calendar-grid .calendar-cell.blank{
+  display:block!important;
+  background:transparent;
+  border-color:transparent;
+}
+.calendar-panel .calendar-grid .calendar-day-button span{
+  display:block!important;
+  color:inherit;
+  line-height:1;
+}
+.calendar-panel .calendar-grid .calendar-day-button.marked{
+  background:#1b4229;
+  border-color:#4b9660;
+  color:#a7f0bb;
+}
+.calendar-panel .calendar-grid .calendar-day-button.today{
+  outline:2px solid #d6b76c;
+  outline-offset:1px;
+}
+.calendar-panel .calendar-grid .calendar-day-button.selected{
+  box-shadow:inset 0 0 0 2px #82e7a2;
+}
+@media(max-width:700px){
+  .calendar-panel .calendar-weekdays,.calendar-panel .calendar-grid{gap:5px}
+  .calendar-panel .calendar-weekdays span{font-size:10px;padding:7px 1px}
+  .calendar-panel .calendar-grid .calendar-cell{min-height:46px;font-size:13px}
+}
+@media(max-width:440px){
+  .calendar-panel .calendar-weekdays,.calendar-panel .calendar-grid{gap:4px}
+  .calendar-panel .calendar-grid .calendar-cell{min-height:40px;font-size:12px;border-radius:7px}
+}
