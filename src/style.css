@@ -232,3 +232,21 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 /* Safe fallback when Supabase environment variables are missing */
 .config-error-card .muted{line-height:1.65}
 .config-error-card .primary{margin-top:8px}
+
+
+/* Calendar day selection and daily completion details */
+.calendar-day-button{width:100%;font:inherit;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.calendar-day-button:hover{border-color:#65bd7e;transform:translateY(-1px)}
+.calendar-day-button.selected{outline:2px solid #82e7a2;outline-offset:1px;background:#1b3022}
+.calendar-day-details{margin-top:18px;padding:17px;border:1px solid #293f30;border-radius:13px;background:#0e1811}
+.calendar-day-details-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.calendar-day-details-heading .eyebrow{margin:0 0 4px;font-size:9px}
+.calendar-day-details-heading h3{margin:0;color:#e7f3e9;font:700 14px Manrope;text-transform:capitalize}
+.calendar-day-details-heading>strong{color:#9af0b4;font:800 20px Manrope}
+.calendar-day-habit-list{display:grid;gap:7px}
+.calendar-day-habit{display:flex;align-items:center;gap:10px;min-width:0;padding:10px 11px;border:1px solid #25382b;border-radius:9px;background:#121f16}
+.calendar-day-habit>span:nth-child(2){flex:1;min-width:0;color:#dce9df;font-size:12px;overflow-wrap:anywhere}
+.calendar-day-habit small{color:#8da194;font-size:10px;white-space:nowrap}
+.calendar-day-status{width:22px;height:22px;flex:0 0 22px;display:grid;place-items:center;border-radius:50%;background:#263229;color:#a2b1a6;font-weight:800}
+.calendar-day-status.done{background:#1c4a2c;color:#9af0b4}
+@media(max-width:440px){.calendar-day-details{padding:13px}.calendar-day-habit{gap:7px;padding:9px}.calendar-day-habit>span:nth-child(2){font-size:11px}.calendar-day-habit small{font-size:9px}}
