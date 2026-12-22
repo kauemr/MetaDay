@@ -288,7 +288,7 @@ function App() {
 
   useEffect(() => {
     if (mode !== 'cloud' && mode !== 'demo') return;
-    const key = mode === 'cloud' && user ? `metaday-onboarding-${user.id}` : 'metaday-onboarding-demo';
+    const key = mode === 'cloud' && user ? `metaday-onboarding-v2-${user.id}` : 'metaday-onboarding-v2-demo';
     try {
       if (!localStorage.getItem(key)) {
         setOnboardingStep(0);
@@ -298,7 +298,7 @@ function App() {
   }, [mode, user]);
 
   function finishOnboarding() {
-    const key = mode === 'cloud' && user ? `metaday-onboarding-${user.id}` : 'metaday-onboarding-demo';
+    const key = mode === 'cloud' && user ? `metaday-onboarding-v2-${user.id}` : 'metaday-onboarding-v2-demo';
     try { localStorage.setItem(key, JSON.stringify({ completed: true, answers: onboardingAnswers })); } catch {}
     setOnboardingOpen(false);
     setOnboardingStep(0);
