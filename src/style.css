@@ -291,3 +291,26 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .danger-button:disabled{opacity:.45;cursor:not-allowed}
 .delete-account-form .logout-actions{margin-top:5px}
 @media(max-width:480px){.account-danger-zone{padding:12px}.delete-account-form .logout-actions{gap:8px}.delete-account-form .logout-actions button{flex:1}}
+
+
+/* Administrative dashboard */
+.admin-trigger{display:inline-flex;align-items:center;gap:7px;border-color:#477a53!important;background:#193321!important;color:#a9efbd!important}
+.admin-trigger:hover{background:#21452c!important}
+.admin-panel{margin:0 0 20px;padding:22px;border:1px solid #3b6848;border-radius:17px;background:radial-gradient(ellipse at 0 0,rgba(62,135,79,.17),transparent 48%),linear-gradient(145deg,#142119,#0d160f);box-shadow:0 14px 38px rgba(0,0,0,.18)}
+.admin-panel-heading{display:flex;align-items:center;justify-content:space-between;gap:18px;margin-bottom:18px}
+.admin-panel-heading>div{min-width:0}
+.admin-panel-heading .eyebrow{margin:0 0 6px;color:#91e8aa;font-size:9px;font-weight:800;letter-spacing:1.3px}
+.admin-panel-heading h2{display:flex;align-items:center;gap:9px;margin:0;color:#eff8f1;font:800 20px Manrope}
+.admin-panel-heading h2 svg{color:#9af0b4}
+.admin-panel-heading p:last-child{margin:7px 0 0;color:#9caf9f;font-size:11px;line-height:1.5}
+.admin-refresh{flex:0 0 auto;min-height:39px;padding:9px 13px;border:1px solid #477a53;border-radius:9px;background:#1a3824;color:#a9efbd;font-size:11px;font-weight:800;cursor:pointer}
+.admin-refresh:disabled{opacity:.55;cursor:wait}
+.admin-stats-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.admin-stat{display:flex;flex-direction:column;gap:13px;min-width:0;padding:16px;border:1px solid #2c4734;border-radius:12px;background:rgba(7,17,10,.48)}
+.admin-stat>span{display:flex;align-items:center;gap:7px;color:#a9baad;font-size:10px;font-weight:700}
+.admin-stat>span svg{color:#8fe7a8}
+.admin-stat>strong{color:#eff8f1;font:800 27px Manrope;overflow-wrap:anywhere}
+.admin-footnote{margin:15px 0 0;color:#829889;font-size:10px;line-height:1.55}
+.admin-error{margin:0 0 12px;color:#ffaaaa;font-size:11px}
+@media(max-width:700px){.admin-panel{padding:17px}.admin-panel-heading{align-items:flex-start;flex-direction:column}.admin-refresh{width:100%}.admin-stats-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-stat{padding:13px}.admin-stat>strong{font-size:23px}}
+@media(max-width:420px){.admin-stats-grid{gap:8px}.admin-stat{padding:11px}.admin-stat>span{font-size:9px}.admin-stat>strong{font-size:21px}}
