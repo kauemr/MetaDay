@@ -1321,3 +1321,29 @@ body{color:var(--md-text);background-color:#0b0b0d}
 .weekly-report-highlight p{margin:6px 0 0;color:#958d80;font-size:10px;line-height:1.55}
 .weekly-report-advice{margin:14px 0 0;padding:13px 15px;border-left:2px solid #b99b64;background:rgba(216,187,125,.045);color:#c9bdab;font-size:11px;line-height:1.6}
 @media(max-width:650px){.weekly-report-panel{padding:19px 15px}.weekly-report-heading{display:block}.weekly-report-period{display:inline-block;margin-top:12px}.weekly-report-main{grid-template-columns:1fr}.weekly-report-stats{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.weekly-report-stats>div{padding:12px 9px}.weekly-report-stats strong{font-size:17px}.weekly-report-stats span{font-size:9px}.weekly-report-stats small{font-size:8px}.weekly-report-lower{grid-template-columns:1fr}}
+
+
+/* Premium routine library */
+.routine-library{margin:22px 0 26px;padding:clamp(21px,3vw,30px);border:1px solid rgba(216,187,125,.17);background:linear-gradient(145deg,rgba(30,28,24,.82),rgba(17,17,18,.96) 60%)}
+.routine-library-heading{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;margin-bottom:20px}
+.routine-library-heading h2{margin:4px 0 7px;color:#eee6d8;font-size:22px;letter-spacing:-.6px}
+.routine-library-heading p:not(.eyebrow){margin:0;max-width:590px;color:#a39b8e;font-size:11px;line-height:1.6}
+.routine-library-count{flex:0 0 auto;padding:8px 10px;border:1px solid rgba(216,187,125,.17);border-radius:8px;background:rgba(216,187,125,.045);color:#c9b17f;font-size:9px;letter-spacing:1.2px}
+.routine-library-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.routine-card{position:relative;display:flex;flex-direction:column;min-width:0;padding:19px;border:1px solid rgba(255,255,255,.075);border-radius:14px;background:linear-gradient(150deg,rgba(255,255,255,.035),rgba(255,255,255,.012));transition:transform .22s,border-color .22s,background .22s}
+.routine-card:hover{transform:translateY(-2px);border-color:rgba(216,187,125,.3);background:linear-gradient(150deg,rgba(216,187,125,.065),rgba(255,255,255,.015))}
+.routine-card-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.routine-card-icon{display:grid;place-items:center;width:37px;height:37px;border:1px solid rgba(216,187,125,.18);border-radius:11px;background:rgba(216,187,125,.075);color:#dfc58f}
+.routine-card-category{color:#bba574;font-size:8px;font-weight:750;letter-spacing:1.35px;text-align:right}
+.routine-card h3{margin:17px 0 6px;color:#eee6d8;font-size:16px;font-weight:650;letter-spacing:-.25px}
+.routine-card-description{min-height:35px;margin:0;color:#a39b8e;font-size:10px;line-height:1.6}
+.routine-card-meta{display:flex;align-items:center;gap:13px;margin:14px 0 11px;padding-bottom:11px;border-bottom:1px solid rgba(255,255,255,.065);color:#c6b58f;font-size:9px}
+.routine-card-meta span{display:flex;align-items:center;gap:5px}
+.routine-card ul{display:grid;gap:9px;margin:0 0 17px;padding:0;list-style:none}
+.routine-card li{position:relative;padding-left:15px;color:#c9c1b3;font-size:10px;line-height:1.45}
+.routine-card li:before{content:'';position:absolute;left:0;top:5px;width:5px;height:5px;border-radius:50%;background:#b99b64;box-shadow:0 0 0 3px rgba(216,187,125,.09)}
+.routine-card-action{display:flex;align-items:center;justify-content:center;gap:7px;width:100%;min-height:38px;margin-top:auto;border:1px solid rgba(216,187,125,.23);border-radius:9px;background:rgba(216,187,125,.075);color:#e0c995;font-size:10px;font-weight:650;cursor:pointer;transition:all .2s}
+.routine-card-action:hover:not(:disabled){border-color:rgba(216,187,125,.48);background:rgba(216,187,125,.14)}
+.routine-card-action:disabled{opacity:.65;cursor:wait}
+.routine-library-footnote{margin:14px 0 0;color:#81796c;font-size:9px;line-height:1.5}
+@media(max-width:620px){.routine-library{padding:19px 15px}.routine-library-heading{display:block}.routine-library-count{display:inline-block;margin-top:12px}.routine-library-grid{grid-template-columns:1fr}.routine-card{padding:17px}.routine-card-description{min-height:0}}
