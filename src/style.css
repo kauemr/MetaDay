@@ -459,16 +459,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 }
 
 
-/* Keep the mobile header visible below the iPhone browser chrome, including after refresh */
+/* Keep header in normal document flow so it never covers the dashboard greeting */
 @media(max-width:700px){
   .app-shell{padding-top:env(safe-area-inset-top, 0px)!important}
   .topbar{
-    position:sticky;
-    top:0;
-    z-index:80;
-    padding-top:calc(10px + env(safe-area-inset-top, 0px));
+    position:relative;
+    top:auto;
+    z-index:1;
+    padding-top:10px;
     padding-bottom:10px;
-    background:#080d0a;
-    isolation:isolate;
+    background:transparent;
+    isolation:auto;
   }
+  .welcome{position:relative;scroll-margin-top:12px}
 }
