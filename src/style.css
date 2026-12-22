@@ -1548,3 +1548,55 @@ body{color:var(--md-text);background-color:#0b0b0d}
     padding-top:22px;
   }
 }
+
+
+/* Ajuste final: logo e botão sempre visíveis acima da navegação */
+@media(max-width:700px){
+  .app-shell>.topbar{
+    display:flex!important;
+    flex-flow:row wrap!important;
+    align-items:center!important;
+    justify-content:space-between!important;
+    gap:10px!important;
+    height:auto!important;
+    min-height:0!important;
+    padding:12px 0 10px!important;
+    overflow:visible!important;
+  }
+  .app-shell>.topbar>.brand{
+    display:flex!important;
+    order:1!important;
+    flex:0 1 auto!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    margin:0 auto 0 0!important;
+  }
+  .app-shell>.topbar>.menu-toggle{
+    display:grid!important;
+    order:2!important;
+    flex:0 0 40px!important;
+    width:40px!important;
+    height:40px!important;
+    visibility:visible!important;
+    opacity:1!important;
+    position:relative!important;
+    inset:auto!important;
+    z-index:2;
+  }
+  .app-shell>.topbar>.quick-nav{
+    display:flex!important;
+    order:3!important;
+    flex:0 0 100%!important;
+    width:100%!important;
+    max-width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:44px!important;
+    margin:0!important;
+    padding:2px 0 5px!important;
+    position:relative!important;
+    overflow-x:auto!important;
+    overflow-y:hidden!important;
+  }
+}
