@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
-import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil } from 'lucide-react';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp } from 'lucide-react';
 import './style.css';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
@@ -81,6 +81,11 @@ function App() {
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
   const [plan, setPlan] = useState('free');
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [adminPanelOpen, setAdminPanelOpen] = useState(false);
+  const [adminStats, setAdminStats] = useState(null);
+  const [adminLoading, setAdminLoading] = useState(false);
+  const [adminError, setAdminError] = useState('');
   const [profileOpen, setProfileOpen] = useState(false);
   const [profileName, setProfileName] = useState('');
   const [accountPassword, setAccountPassword] = useState('');
@@ -151,6 +156,44 @@ function App() {
     });
     return () => listener.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (mode !== 'cloud' || !user || !supabase) {
+      setIsAdmin(false);
+      setAdminPanelOpen(false);
+      setAdminStats(null);
+      setAdminError('');
+      return;
+    }
+    let active = true;
+    (async () => {
+      const { data: allowed, error: accessError } = await supabase.rpc('is_current_user_admin');
+      if (!active) return;
+      if (accessError || allowed !== true) {
+        setIsAdmin(false);
+        setAdminPanelOpen(false);
+        return;
+      }
+      setIsAdmin(true);
+      setAdminLoading(true);
+      const { data: stats, error: statsError } = await supabase.rpc('get_admin_stats');
+      if (!active) return;
+      if (statsError) setAdminError('Não foi possível carregar os indicadores administrativos.');
+      else setAdminStats(stats);
+      setAdminLoading(false);
+    })();
+    return () => { active = false; };
+  }, [mode, user]);
+
+  async function refreshAdminStats() {
+    if (!isAdmin || !supabase) return;
+    setAdminLoading(true);
+    setAdminError('');
+    const { data: stats, error } = await supabase.rpc('get_admin_stats');
+    if (error) setAdminError('Não foi possível atualizar os indicadores.');
+    else setAdminStats(stats);
+    setAdminLoading(false);
+  }
 
   useEffect(() => {
     if (mode !== 'cloud' || !user || !supabase) {
@@ -629,7 +672,21 @@ function App() {
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={sendPasswordReset} disabled={busy}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='demo'&&supabase&&<button className="text-button demo-exit" onClick={exitDemo}>Entrar em outra conta</button>}{mode==='cloud'&&<><button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Sparkles size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span>{mode==='demo'&&supabase&&<button className="text-button demo-exit" onClick={exitDemo}>Entrar em outra conta</button>}{mode==='cloud'&&<>{isAdmin&&<button className="text-button admin-trigger" onClick={()=>setAdminPanelOpen(open=>!open)}><ShieldCheck size={15}/> Administração</button>}<button className="text-button account-trigger" onClick={openProfile}><UserRound size={15}/> Minha conta</button><button className="text-button" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
+    {isAdmin && adminPanelOpen && <section className="admin-panel" aria-label="Painel administrativo">
+      <div className="admin-panel-heading">
+        <div><p className="eyebrow">ÁREA RESTRITA</p><h2><ShieldCheck size={20}/> Painel administrativo</h2><p>Indicadores gerais da plataforma. Nenhum dado pessoal dos usuários é exibido.</p></div>
+        <button className="admin-refresh" onClick={refreshAdminStats} disabled={adminLoading}>{adminLoading?'Atualizando...':'Atualizar dados'}</button>
+      </div>
+      {adminError && <p className="admin-error">{adminError}</p>}
+      <div className="admin-stats-grid">
+        <article className="admin-stat"><span><Users size={16}/> Usuários totais</span><strong>{adminStats?.total_users ?? '—'}</strong></article>
+        <article className="admin-stat"><span>Contas Free</span><strong>{adminStats?.free_users ?? '—'}</strong></article>
+        <article className="admin-stat"><span><Sparkles size={15}/> Contas Premium</span><strong>{adminStats?.premium_users ?? '—'}</strong></article>
+        <article className="admin-stat"><span><TrendingUp size={16}/> Novos usuários (7 dias)</span><strong>{adminStats?.new_users_7_days ?? '—'}</strong></article>
+      </div>
+      <p className="admin-footnote">Acesso administrativo independente do plano Premium. Os números são agregados e não mostram e-mails ou dados individuais.</p>
+    </section>}
     <section className="welcome"><div><p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}! <span>Vamos fazer acontecer.</span></h1><p className="muted">Pequenos passos constroem grandes mudanças.</p></div><div className="streak"><Flame size={19}/><strong>{completed}</strong><small>hábitos feitos</small></div></section>
     {notice && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setNotice('')}}>
       <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
