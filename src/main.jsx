@@ -703,7 +703,7 @@ function App() {
 
 
   async function saveHabitReminder(habitId, time) {
-    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)) {
+    if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
       setNotice('Escolha um horário válido para o lembrete.');
       return;
     }
