@@ -457,3 +457,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
   .support-ticket{padding:12px}
   .support-admin-actions button{flex:1 1 100%}
 }
+
+
+/* Keep the mobile header visible below the iPhone browser chrome, including after refresh */
+@media(max-width:700px){
+  .app-shell{padding-top:env(safe-area-inset-top, 0px)!important}
+  .topbar{
+    position:sticky;
+    top:0;
+    z-index:80;
+    padding-top:calc(10px + env(safe-area-inset-top, 0px));
+    padding-bottom:10px;
+    background:#080d0a;
+    isolation:isolate;
+  }
+}
