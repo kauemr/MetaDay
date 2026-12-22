@@ -41,6 +41,7 @@ function App() {
   const [selectedCalendarHabit, setSelectedCalendarHabit] = useState('');
   const [pushBusy, setPushBusy] = useState(false);
   const [pushEnabled, setPushEnabled] = useState(false);
+  const [plan, setPlan] = useState('free');
 
   const user = session?.user;
   const completed = data.habits.filter(x => x.completed).length;
@@ -85,17 +86,20 @@ function App() {
     let active = true;
     (async () => {
       const date = today();
-      const [h, g, w, history] = await Promise.all([
+      const [h, g, w, history, profile] = await Promise.all([
         supabase.from('habits').select('*').order('created_at'),
         supabase.from('goals').select('*').order('created_at'),
         supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
-        supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', monthStart()).lte('completed_on', date)
+        supabase.from('habit_completions').select('habit_id, completed_on').gte('completed_on', monthStart()).lte('completed_on', date),
+        supabase.from('profiles').select('plan, subscription_status').eq('user_id', user.id).maybeSingle()
       ]);
       if (!active) return;
       const error = h.error || g.error || w.error || history.error;
       if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
       setData(d => ({ ...d, habits: h.data || [], goals: g.data || [], water: w.data?.amount_ml || 0 }));
       setHistoryRows(history.data || []);
+      if (!profile.error && profile.data?.plan === 'premium' && profile.data?.subscription_status === 'active') setPlan('premium');
+      else setPlan('free');
     })();
     return () => { active = false; };
   }, [user]);
@@ -114,6 +118,10 @@ function App() {
 
   async function addItem(kind, value) {
     const title = value.trim(); if (!title) return;
+    if (kind === 'habits' && plan !== 'premium' && data.habits.length >= 5) {
+      setNotice('Você chegou ao limite de 5 hábitos do plano gratuito. O Premium terá hábitos ilimitados por R$ 19,90/mês.');
+      return;
+    }
     if (mode === 'cloud' && user) {
       const { data: row, error } = await supabase.from(kind).insert({ title, user_id: user.id }).select().single();
       if (error) { setNotice(error.message); return; }
@@ -207,11 +215,12 @@ function App() {
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setAuthError('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className="app-shell">
-    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span>{mode==='cloud'&&<><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
+    <header className="topbar"><a className="brand" href="#"><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Navegação do dashboard"><a href="#overview">Visão geral</a><a href="#habits">Hábitos</a><a href="#goals">Metas</a><a href="#water">Água</a></nav><div className="top-actions"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className="mode-pill plan-pill">{plan==='premium'?'Premium ativo':'Plano Free'}</span>{mode==='cloud'&&<><button className="text-button" onClick={enablePush} disabled={pushBusy}>{pushBusy?'Ativando...':pushEnabled?'Notificações ativas':'Ativar notificações'}</button><button className="icon-button" onClick={logout} title="Sair"><LogOut size={18}/></button></>}</div></header>
     <section className="welcome"><div><p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p><h1>{greeting}! <span>Vamos fazer acontecer.</span></h1><p className="muted">Pequenos passos constroem grandes mudanças.</p></div><div className="streak"><Flame size={19}/><strong>{completed}</strong><small>hábitos feitos</small></div></section>
     {notice && <div className="notice" onClick={()=>setNotice('')}>{notice} <button>×</button></div>}
+    <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 19,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
     <section className="stats-grid" id="overview"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Sparkles/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article><article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article></section>
-    <section className="content-grid"><div className="panel" id="habits"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length}</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
+    <section className="content-grid"><div className="panel" id="habits"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length} · {plan==='premium'?'Ilimitados':(Math.max(0,5-data.habits.length))+' vagas'}</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
     <div className="panel" id="goals"><div className="panel-heading"><div><p className="eyebrow">SEUS PRÓXIMOS PASSOS</p><h2>Minhas metas</h2></div><Target className="heading-icon"/></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('goals',goalText);setGoalText('')}}><input value={goalText} onChange={e=>setGoalText(e.target.value)} placeholder="Adicionar uma meta..."/><button className="primary" aria-label="Adicionar meta"><Plus size={18}/></button></form><ItemList kind="goals" items={data.goals}/></div>
     <div className="panel water-panel" id="water"><div className="panel-heading"><div><p className="eyebrow">CUIDE DE VOCÊ</p><h2>Controle de água</h2></div><Droplets className="heading-icon"/></div><div className="water-total"><strong>{data.water.toLocaleString('pt-BR')}</strong><span>ml registrados hoje</span></div><div className="water-actions"><button onClick={()=>addWater(250)}>+ 250 ml</button><button onClick={()=>addWater(500)}>+ 500 ml</button></div><p className="footnote">Acompanhe seu registro diário. A quantidade ideal varia de pessoa para pessoa.</p></div>
     <div className="panel history-panel"><div className="panel-heading"><div><p className="eyebrow">SEUS ÚLTIMOS 7 DIAS</p><h2>Histórico de hábitos</h2></div><Activity className="heading-icon"/></div><p className="history-caption">Conclusões registradas por dia. O histórico começa a contar a partir desta atualização.</p><div className="history-chart">{lastSevenDays().map(day => { const count = historyRows.filter(row => row.completed_on === day).length; const max = Math.max(1, ...lastSevenDays().map(d => historyRows.filter(row => row.completed_on === d).length)); return <div className="history-day" key={day}><strong>{count}</strong><div className="history-track"><i style={{height: (count ? Math.max(10, count / max * 100) : 3) + '%'}}/></div><span>{new Date(day + 'T12:00:00').toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</span></div>; })}</div><p className="history-total"><strong>{weeklyTotal}</strong> conclusões registradas nos últimos 7 dias</p></div>
