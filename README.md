@@ -96,7 +96,7 @@ Também existe uma divergência entre alguns nomes/versões dos arquivos SQL no 
 - Não renomeie, apague ou reaplique migrações antigas até concluir a reconciliação.
 - Consulte `supabase/README.md` antes de qualquer operação de banco.
 
-A normalização do histórico e a geração de uma referência completa do esquema são tarefas de manutenção pendentes. O objetivo é documentar o estado real sem alterar os dados de produção.
+O inventário detalhado do esquema foi atualizado em `supabase/schema-reference.md`. O arquivo `supabase/schema.sql` foi preservado como registro histórico parcial e não é um dump restaurável. O procedimento para produzir e validar uma restauração completa está descrito em `supabase/SCHEMA-RESTORE-GUIDE.md`.
 
 ## Planos
 
