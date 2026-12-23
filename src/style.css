@@ -1600,3 +1600,13 @@ body{color:var(--md-text);background-color:#0b0b0d}
     overflow-y:hidden!important;
   }
 }
+
+
+/* Evita zoom automático do Safari ao focar campos no celular */
+@media (max-width: 700px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
