@@ -117,7 +117,7 @@ function App() {
   const [onboardingSaving, setOnboardingSaving] = useState(false);
   const [onboardingError, setOnboardingError] = useState('');
   const [supportTickets, setSupportTickets] = useState([]);
-  const [supportSubject, setSupportSubject] = useState('');
+  const [supportSubject, setSupportSubject] = useState('Acesso aos meus dados');
   const [supportType, setSupportType] = useState('Acesso aos meus dados');
   const [supportMessage, setSupportMessage] = useState('');
   const [supportBusy, setSupportBusy] = useState(false);
@@ -316,12 +316,12 @@ function App() {
     setSupportBusy(true); setSupportError(''); setSupportSuccess('');
     const { error } = await supabase.from('support_tickets').insert({
       user_id: user.id,
-      subject: `LGPD: ${supportType} - ${supportSubject.trim()}`,
-      message: supportMessage.trim()
+      subject: `LGPD: ${supportSubject.trim()}`,
+      message: `Tipo de solicitação: ${supportType}\n\n${supportMessage.trim()}`
     });
     if (error) setSupportError(error.message || 'Não foi possível enviar sua solicitação.');
     else {
-      setSupportSubject(''); setSupportMessage('');
+      setSupportSubject(supportType); setSupportMessage('');
       setSupportSuccess('Solicitação enviada! Você poderá acompanhar o andamento e a resposta nesta tela.');
       await loadSupportTickets();
     }
@@ -1307,8 +1307,8 @@ function App() {
         <div className="account-modal-heading"><span className="account-avatar"><LifeBuoy size={23}/></span><div><p className="eyebrow">CENTRAL DE AJUDA</p><h2 id="support-title">Suporte MetaDay</h2></div></div>
         <p className="support-intro">Você também pode usar esta central para exercer seus direitos de privacidade previstos na LGPD. Selecione o tipo de solicitação e descreva quais dados ou informações deseja consultar ou corrigir. Você poderá acompanhar o pedido nesta tela.</p>
         <form className="support-form" onSubmit={submitSupportTicket}>
-          <label>Tipo de solicitação<select value={supportType} onChange={e=>setSupportType(e.target.value)}><option>Acesso aos meus dados</option><option>Correção de dados</option><option>Exclusão de dados</option><option>Informações sobre uso ou compartilhamento</option><option>Revogação de consentimento</option><option>Outro direito de privacidade</option><option>Suporte geral</option></select></label>
-          <label>Assunto<input value={supportSubject} onChange={e=>setSupportSubject(e.target.value)} minLength={3} maxLength={80} required placeholder="Resuma seu pedido"/></label>
+          <label>Tipo de solicitação<select value={supportType} onChange={e=>{setSupportType(e.target.value);setSupportSubject(e.target.value);}}><option>Acesso aos meus dados</option><option>Correção de dados</option><option>Exclusão de dados</option><option>Informações sobre uso ou compartilhamento</option><option>Revogação de consentimento</option><option>Outro direito de privacidade</option><option>Suporte geral</option></select></label>
+          <label>Assunto<input value={supportSubject} onChange={e=>setSupportSubject(e.target.value)} minLength={3} maxLength={80} required placeholder="Assunto da solicitação"/></label>
           <label>Detalhes da solicitação<textarea value={supportMessage} onChange={e=>setSupportMessage(e.target.value)} minLength={10} maxLength={3000} required rows={4} placeholder="Explique o que você deseja. Não inclua sua senha nem dados pessoais desnecessários."/></label>
           <button className="primary full" type="submit" disabled={supportBusy || supportSubject.trim().length<3 || supportMessage.trim().length<10}><Send size={15}/>{supportBusy?'Enviando...':'Enviar solicitação'}</button>
         </form>
