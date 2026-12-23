@@ -1,0 +1,9 @@
+# MetaDay Supabase local/deployment configuration.
+# Keep these values aligned with the deployed Edge Function settings.
+
+[functions.send-push]
+verify_jwt = true
+
+[functions.daily-reminders]
+# This scheduled function validates METADAY_CRON_SECRET itself.
+verify_jwt = false
