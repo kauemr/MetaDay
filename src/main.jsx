@@ -526,32 +526,24 @@ function App() {
     (async () => {
       const date = dayStamp;
       const weekStart = lastSevenDays(date)[0];
-      const [h, g, w, history, profile, reminders, waterWeek, deferred] = await Promise.all([
-        supabase.from('habits').select('*').order('created_at'),
-        supabase.from('goals').select('*').order('created_at'),
-        supabase.from('water_logs').select('amount_ml').eq('log_date', date).maybeSingle(),
-        loadHabitHistory(date),
-        supabase.from('profiles').select('plan, subscription_status').eq('user_id', user.id).maybeSingle(),
-        supabase.from('habit_reminders').select('habit_id, reminder_time, timezone, enabled').eq('user_id', user.id),
-        supabase.from('water_logs').select('log_date, amount_ml').gte('log_date', weekStart).lte('log_date', date).order('log_date'),
-        supabase.from('daily_plan_deferrals').select('habit_id').eq('user_id', user.id).eq('deferred_on', date)
-      ]);
+      const { data: dashboard, error: dashboardError } = await supabase.rpc('get_dashboard_data', { p_date: date });
       if (!active) return;
-      const error = h.error || g.error || w.error || history.error || reminders.error || waterWeek.error || deferred.error;
-      if (error) { setNotice('Não foi possível carregar seus dados. Confira se executou o SQL do MetaDay no Supabase.'); return; }
-      const rows = history.data || [];
+      if (dashboardError || !dashboard) {
+        setNotice('Não foi possível carregar seus dados. Confira sua conexão e tente novamente.');
+        return;
+      }
+      const rows = dashboard.history || [];
       setData(d => ({
         ...d,
-        habits: (h.data || []).map(habit => ({
+        habits: (dashboard.habits || []).map(habit => ({
           ...habit,
           completed: rows.some(row => row.habit_id === habit.id && row.completed_on === date)
         })),
-        goals: g.data || [],
-        water: w.data?.amount_ml || 0,
+        goals: dashboard.goals || [],
+        water: dashboard.water || 0,
         target: 2000
       }));
-      const { data: waterPreference, error: waterPreferenceError } = await supabase.from('water_preferences').select('daily_goal_ml, reminder_enabled, reminder_interval_minutes, reminder_start_time, reminder_end_time').eq('user_id', user.id).maybeSingle();
-      if (active && waterPreferenceError) setNotice('Não foi possível carregar sua meta de água: ' + waterPreferenceError.message);
+      const waterPreference = dashboard.waterPreference || null;
       if (active) {
         const goal = waterPreference?.daily_goal_ml || 2000;
         setData(d => ({ ...d, target: goal }));
@@ -559,15 +551,15 @@ function App() {
         setWaterReminder({ enabled: Boolean(waterPreference?.reminder_enabled), interval: String(waterPreference?.reminder_interval_minutes || 120), start: String(waterPreference?.reminder_start_time || '08:00').slice(0,5), end: String(waterPreference?.reminder_end_time || '21:00').slice(0,5), saved: Boolean(waterPreference) });
       }
       setHistoryRows(rows);
-      setWeeklyWaterRows(waterWeek.data || []);
-      setDeferredPlanHabits((deferred.data || []).map(item => item.habit_id));
-      setHabitReminders(Object.fromEntries((reminders.data || []).map(item => [item.habit_id, {
+      setWeeklyWaterRows(dashboard.waterWeek || []);
+      setDeferredPlanHabits((dashboard.deferred || []).map(item => item.habit_id));
+      setHabitReminders(Object.fromEntries((dashboard.reminders || []).map(item => [item.habit_id, {
         reminder_time: String(item.reminder_time).slice(0, 5),
         timezone: item.timezone,
         enabled: item.enabled,
         saved: true
       }])));
-      if (!profile.error && profile.data?.plan === 'premium' && profile.data?.subscription_status === 'active') setPlan('premium');
+      if (dashboard.profile?.plan === 'premium' && dashboard.profile?.subscription_status === 'active') setPlan('premium');
       else setPlan('free');
     })();
     return () => { active = false; };
