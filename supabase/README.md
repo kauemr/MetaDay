@@ -56,3 +56,9 @@ Os valores secretos permanecem no Supabase. Não versionar:
 - tokens ou senhas de usuários.
 
 Apenas os nomes das variáveis são documentados no README da raiz.
+
+## Arquivos de referência gerados
+
+- `schema-reference.md`: inventário consultado no banco vivo, com tabelas, colunas, políticas RLS, funções, triggers e índices. É documentação, não SQL executável.
+- `../src/types/database.types.ts`: tipos TypeScript gerados diretamente do schema público atual.
+- `schema.sql`: esquema inicial e parcial, marcado explicitamente como não aplicável ao banco de produção.
