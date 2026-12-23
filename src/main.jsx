@@ -280,15 +280,24 @@ function App() {
         return;
       }
       setIsAdmin(true);
+    })();
+    return () => { active = false; };
+  }, [mode, user]);
+
+  useEffect(() => {
+    if (!adminPanelOpen || !isAdmin || mode !== 'cloud' || !supabase) return;
+    let active = true;
+    (async () => {
       setAdminLoading(true);
-      const { data: stats, error: statsError } = await supabase.rpc('get_admin_stats');
+      setAdminError('');
+      const { data: stats, error } = await supabase.rpc('get_admin_stats');
       if (!active) return;
-      if (statsError) setAdminError('Não foi possível carregar os indicadores administrativos.');
+      if (error) setAdminError('Não foi possível carregar os indicadores administrativos.');
       else setAdminStats(stats);
       setAdminLoading(false);
     })();
     return () => { active = false; };
-  }, [mode, user]);
+  }, [adminPanelOpen, isAdmin, mode]);
 
   async function loadSupportTickets() {
     if (!supabase || mode !== 'cloud' || !user) return;
