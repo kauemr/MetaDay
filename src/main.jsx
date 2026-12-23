@@ -1035,6 +1035,18 @@ function App() {
       const { error: deleteError } = await supabase.rpc('delete_my_account');
       if (deleteError) throw deleteError;
 
+      // A exclusão no servidor remove a inscrição vinculada à conta.
+      // Também cancelamos a inscrição deste navegador para interromper o push local.
+      try {
+        if ('serviceWorker' in navigator) {
+          const registration = await navigator.serviceWorker.ready;
+          const subscription = await registration.pushManager?.getSubscription();
+          if (subscription) await subscription.unsubscribe();
+        }
+      } catch {
+        // A conta já foi excluída no servidor; falha local não deve desfazer o fluxo.
+      }
+
       try { await supabase.auth.signOut({ scope: 'local' }); } catch {}
       setProfileOpen(false);
       setDeleteAccountOpen(false);
