@@ -211,3 +211,55 @@ Os índices abaixo foram observados no banco:
 ## Limites desta referência
 
 Este inventário documenta a estrutura observada, mas não substitui um dump SQL completo e testado. Antes de usá-lo para recriar um ambiente, ainda é necessário validar a ordem de criação, todos os predicados RLS, permissões por coluna, extensões, agendamentos e configurações de Auth/Storage. Ele não contém dados de usuários nem valores de segredos.
+
+
+## Verificação detalhada do catálogo (23/12/2026)
+
+A estrutura foi conferida novamente por meio do catálogo PostgreSQL e do gerador oficial de tipos do Supabase.
+
+### Restrições e relacionamentos confirmados
+
+- `habits`: título entre 1 e 80 caracteres; UNIQUE `(id, user_id)`; FK do usuário para `auth.users`.
+- `goals`: título entre 1 e 120 caracteres; `target_date` aceita NULL.
+- `habit_completions`: UNIQUE `(habit_id, completed_on)`; FK composta `(habit_id, user_id)` para `habits(id, user_id)`; exclusão em cascata.
+- `habit_logs`: UNIQUE `(user_id, habit_id, log_date)`; FKs para usuário e hábito.
+- `water_logs`: UNIQUE `(user_id, log_date)`; `amount_ml` entre 0 e 10.000.
+- `water_preferences`: meta entre 500 e 10.000 ml; intervalo permitido 30, 60, 90, 120 ou 180 minutos; horário inicial menor que o final.
+- `habit_reminders`: um lembrete por hábito; timezone entre 1 e 80 caracteres.
+- `profiles`: plano limitado a `free` ou `premium`; status limitado a `inactive`, `active`, `past_due` ou `canceled`.
+- `support_tickets`: assunto entre 3 e 120 caracteres; mensagem entre 10 e 3.000; status limitado a `aberto`, `em_atendimento` ou `resolvido`.
+- `onboarding_responses`: UNIQUE `user_id`.
+- `daily_plan_deferrals`: PK composta `(user_id, habit_id, deferred_on)`.
+- Todas as FKs de propriedade para `auth.users` usam exclusão em cascata, conforme catálogo consultado.
+
+### Predicados RLS observados
+
+Os nomes e predicados abaixo refletem as políticas existentes no momento da consulta. Não substituem a verificação no banco antes de qualquer mudança.
+
+| Tabela | Operação | Role | Predicado |
+|---|---|---|---|
+| habits | ALL | public | `(select auth.uid()) = user_id` em USING e WITH CHECK |
+| goals | ALL | public | `(select auth.uid()) = user_id` em USING e WITH CHECK |
+| water_logs | ALL | public | `(select auth.uid()) = user_id` em USING e WITH CHECK |
+| habit_logs | ALL | public | `(select auth.uid()) = user_id` em USING e WITH CHECK |
+| habit_completions | ALL | authenticated | dono do registro e existência do hábito pertencente ao mesmo usuário |
+| water_preferences | ALL | authenticated | `(select auth.uid()) = user_id` em USING e WITH CHECK |
+| habit_reminders | SELECT | authenticated | `user_id = (select auth.uid())` |
+| habit_reminders | INSERT | authenticated | usuário autenticado e hábito pertencente a esse usuário |
+| habit_reminders | UPDATE | authenticated | dono do registro em USING e dono + propriedade do hábito em WITH CHECK |
+| habit_reminders | DELETE | authenticated | `user_id = (select auth.uid())` |
+| push_subscriptions | ALL | authenticated | `(select auth.uid()) = user_id` em USING e WITH CHECK |
+| profiles | SELECT | authenticated | `(select auth.uid()) = user_id` |
+| support_tickets | INSERT | authenticated | `(select auth.uid()) = user_id` |
+| support_tickets | SELECT | authenticated | dono do chamado ou administrador verificado por `is_current_user_admin()` |
+| support_tickets | UPDATE | authenticated | administrador verificado por `is_current_user_admin()` |
+| onboarding_responses | SELECT / INSERT / UPDATE | authenticated | usuário só consulta, cria ou altera a própria resposta |
+| daily_plan_deferrals | SELECT / INSERT / DELETE | authenticated | `(select auth.uid()) = user_id` |
+
+### Tipos TypeScript
+
+O arquivo `src/types/database.types.ts` foi comparado com a saída recém-gerada pelo Supabase para o schema `public`. Os conteúdos são **idênticos**; não foi necessário alterar o arquivo.
+
+### Limite desta verificação
+
+Esta referência está mais completa e fiel ao catálogo, mas ainda não é um dump de restauração. Ela não reproduz automaticamente todos os objetos de infraestrutura Supabase, configurações de Auth, Storage, secrets, cron jobs, extensões e dados. Para declarar o projeto restaurável, será necessário gerar e testar um dump/schema completo em um ambiente separado.
