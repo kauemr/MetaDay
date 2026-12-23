@@ -654,7 +654,7 @@ function App() {
       if (mode === 'demo') {
         setNotice(`A demonstração permite testar até 2 ${itemLabel}. Crie sua conta gratuita para organizar até 5 ${itemLabel}, salvar seus dados com segurança e acompanhar seu progresso em outros dispositivos.`);
       } else {
-        setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 19,90/mês, você terá ${itemLabel} ilimitados e mais recursos para acompanhar seu progresso. A assinatura estará disponível em breve.`);
+        setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 14,90/mês, você terá ${itemLabel} ilimitados e mais recursos para acompanhar seu progresso. A assinatura estará disponível em breve.`);
       }
       return;
     }
@@ -1105,7 +1105,7 @@ function App() {
         <p className="eyebrow">{notice.toLowerCase().includes('limite do plano gratuito') ? 'DESBLOQUEIE MAIS POSSIBILIDADES' : 'AVISO DO METADAY'}</p>
         <h2 id="notice-title">{notice.toLowerCase().includes('limite do plano gratuito') ? 'Você chegou ao seu limite gratuito' : 'Atenção'}</h2>
         <p className="modal-message">{notice}</p>
-        {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Sparkles size={16}/> MetaDay Premium</span><strong>R$ 19,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
+        {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Sparkles size={16}/> MetaDay Premium</span><strong>R$ 14,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
         <button className="primary modal-action" onClick={()=>{const fromDemo=mode==='demo'&&notice.toLowerCase().includes('demonstração');setNotice('');if(fromDemo){setAuthMode('signup');setMode('auth')}}}>{mode==='demo'&&notice.toLowerCase().includes('demonstração')?'Criar conta gratuita':'Entendi'}</button>
       </section>
     </div>}
@@ -1204,7 +1204,7 @@ function App() {
         </form>
       </section>
     </div>}
-    <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 19,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
+    <section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 14,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>
 
     <section className="routine-library panel" id="routine-library">
       <div className="routine-library-heading"><div><p className="eyebrow">COMECE COM UM BOM PLANO</p><h2>Biblioteca de rotinas</h2><p>Estruturas simples para sair do zero. Escolha uma rotina e adicione os hábitos à sua lista.</p></div><span className="routine-library-count">04 ROTINAS</span></div>
@@ -1258,7 +1258,7 @@ function App() {
       </div>
       <div className="premium-showcase-side">
         <span className="premium-status"><i/> {plan==='premium'?'PREMIUM ATIVO':'PLANO PREMIUM'}</span>
-        <strong>{plan==='premium'?'Aproveite seu plano':'R$ 19,90'}</strong>
+        <strong>{plan==='premium'?'Aproveite seu plano':'R$ 14,90'}</strong>
         <small>{plan==='premium'?'Acesso liberado nesta conta':'por mês · assinatura em preparação'}</small>
         {plan!=='premium'&&<span className="premium-coming">Assinatura disponível em breve</span>}
       </div>
