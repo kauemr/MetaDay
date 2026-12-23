@@ -654,7 +654,7 @@ function App() {
       if (mode === 'demo') {
         setNotice(`A demonstração permite testar até 2 ${itemLabel}. Crie sua conta gratuita para organizar até 5 ${itemLabel}, salvar seus dados com segurança e acompanhar seu progresso em outros dispositivos.`);
       } else {
-        setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 14,90/mês, você terá ${itemLabel} ilimitados e mais recursos para acompanhar seu progresso. A assinatura estará disponível em breve.`);
+        setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 14,90/mês, você terá ${itemLabel} ilimitados e lembretes inteligentes de água. A assinatura estará disponível em breve.`);
       }
       return;
     }
@@ -1253,7 +1253,7 @@ function App() {
           <div><span><Check size={14}/></span><strong>Hábitos ilimitados</strong></div>
           <div><span><Check size={14}/></span><strong>Metas ilimitadas</strong></div>
           <div><span><Check size={14}/></span><strong>Lembretes inteligentes de água</strong></div>
-          <div><span><Check size={14}/></span><strong>Mais liberdade para organizar sua rotina</strong></div>
+          <div><span><Check size={14}/></span><strong>Todos os recursos do plano Free incluídos</strong></div>
         </div>
       </div>
       <div className="premium-showcase-side">
