@@ -101,3 +101,7 @@ A normalização do histórico e a geração de uma referência completa do esqu
 ## Planos
 
 A interface apresenta Free e Premium, mas a cobrança recorrente e a ativação automática de assinaturas ainda não estão integradas. Não considere os planos Premium como um sistema de cobrança ativo.
+
+## Manutenção e histórico de migrações
+
+A comparação entre o histórico remoto do Supabase e os arquivos SQL versionados está documentada em [supabase/migration-reconciliation.md](supabase/migration-reconciliation.md). O relatório registra as correspondências, os arquivos históricos sem registro individual e as migrações remotas sem SQL original no repositório. Ele não autoriza reaplicar migrações na produção.
