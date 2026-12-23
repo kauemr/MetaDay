@@ -1,3 +1,4 @@
+
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
@@ -45,7 +46,7 @@ Deno.serve(async (req) => {
         headers: corsHeaders,
       });
     }
-
+    
     const body = await req.json();
 
     if (body.action === "get-public-key") {
@@ -111,7 +112,7 @@ Deno.serve(async (req) => {
     console.error(error);
     return new Response(JSON.stringify({ error: "Falha ao enviar notificações" }), {
       status: 500,
-      headers: corsHeaders,
+      headers: { ...corsHeaders, "Content-Type": "application/json" },
     });
   }
 });
