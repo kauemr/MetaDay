@@ -525,7 +525,6 @@ function App() {
     let active = true;
     (async () => {
       const date = dayStamp;
-      const weekStart = lastSevenDays(date)[0];
       const { data: dashboard, error: dashboardError } = await supabase.rpc('get_dashboard_data', { p_date: date });
       if (!active) return;
       if (dashboardError || !dashboard) {
