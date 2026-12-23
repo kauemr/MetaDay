@@ -1,8 +1,9 @@
--- ATENÇÃO: este arquivo é apenas o esquema INICIAL e PARCIAL do MetaDay.
--- Ele não representa o banco de produção atual e NÃO deve ser executado
--- sobre o projeto Supabase existente.
--- Consulte schema-reference.md para o inventário do banco vivo.
--- A reconciliação das migrações históricas ainda está pendente.
+-- ARQUIVO HISTÓRICO: esquema inicial e PARCIAL do MetaDay.
+-- NÃO representa o banco atual e NÃO deve ser executado em produção nem usado
+-- como procedimento de restauração. Contém apenas três tabelas e políticas
+-- iniciais, com regras antigas que diferem do estado atual.
+-- Consulte schema-reference.md para o inventário atualizado do banco vivo.
+-- Consulte SCHEMA-RESTORE-GUIDE.md antes de preparar qualquer restauração.
 --
 -- MetaDay: tabelas iniciais com isolamento por usuário (RLS).
 create extension if not exists pgcrypto;
