@@ -20,7 +20,7 @@
     *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--ink);color:var(--paper);font:15px/1.7 var(--sans);-webkit-font-smoothing:antialiased}a{color:inherit;text-decoration:none}.shell{width:min(1080px,calc(100% - 48px));margin:auto}
     header{height:86px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--rule)}.brand{display:flex;align-items:center;gap:9px;font-size:21px;font-weight:800;letter-spacing:-.6px}.brand-name span{color:#70e49c;margin-left:-8px}.symbol{width:34px;height:34px;border-radius:11px;background:#173b27;display:grid;place-items:center;color:#7cf0a6}.symbol svg{width:20px;height:20px;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;fill:none}.back{font-size:12px;color:#c6c7bb;border-bottom:1px solid #666b5e;padding-bottom:4px}.back:hover{color:var(--gold-light)}
     main{padding:88px 0 100px}.eyebrow{color:var(--gold-light);font-size:10px;letter-spacing:2.5px;text-transform:uppercase}.intro{text-align:center;max-width:680px;margin:0 auto 55px}.intro h1{font:500 clamp(43px,6vw,66px)/1.1 var(--serif);letter-spacing:-1.8px;margin:17px 0}.intro h1 em{color:var(--gold-light);font-style:normal}.intro p{color:#aeb1a5;font-size:14px;max-width:530px;margin:0 auto}
-    .plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;max-width:790px;margin:0 auto}.plan{border:1px solid rgba(235,231,217,.15);background:#171b15;padding:32px 34px;position:relative}.plan.featured{border-color:rgba(200,169,107,.65);background:#1b2018}.tag{display:inline-block;color:var(--gold-light);font-size:9px;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:17px}.plan h2{font:500 27px var(--serif);margin:0 0 4px}.sub{color:#9da295;font-size:12px;margin:0 0 25px}.price{display:flex;align-items:baseline;gap:5px;margin:0 0 4px}.currency{font-size:16px;color:#d8d5c9}.amount{font:500 48px/1 var(--serif);letter-spacing:-1.4px;color:#f0eadc}.period{font-size:12px;color:#a6aa9d}.equivalent{font-size:11px;color:#a4a99b;min-height:20px;margin:8px 0 24px}.rule{height:1px;background:var(--rule);margin:0 0 22px}.includes{font-size:11px;color:#d2d2c6;font-weight:600;margin:0 0 13px}.features{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:11px;color:#aeb2a5;font-size:12px}.features li:before{content:'✓';color:var(--gold-light);margin-right:10px}.status{display:block;text-align:center;padding:13px 15px;border:1px solid rgba(200,169,107,.35);color:var(--gold-light);font-size:11px;letter-spacing:.3px}.featured .status{background:rgba(200,169,107,.09)}
+    .plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;max-width:1080px;margin:0 auto}.plan{border:1px solid rgba(235,231,217,.15);background:#171b15;padding:28px 24px;position:relative}.plan.featured{border-color:rgba(200,169,107,.65);background:#1b2018}.tag{display:inline-block;color:var(--gold-light);font-size:9px;letter-spacing:1.8px;text-transform:uppercase;margin-bottom:17px}.plan h2{font:500 27px var(--serif);margin:0 0 4px}.sub{color:#9da295;font-size:12px;margin:0 0 25px}.price{display:flex;align-items:baseline;gap:5px;margin:0 0 4px}.currency{font-size:16px;color:#d8d5c9}.amount{font:500 48px/1 var(--serif);letter-spacing:-1.4px;color:#f0eadc}.period{font-size:12px;color:#a6aa9d}.equivalent{font-size:11px;color:#a4a99b;min-height:20px;margin:8px 0 24px}.rule{height:1px;background:var(--rule);margin:0 0 22px}.includes{font-size:11px;color:#d2d2c6;font-weight:600;margin:0 0 13px}.features{list-style:none;padding:0;margin:0 0 28px;display:grid;gap:11px;color:#aeb2a5;font-size:12px}.features li:before{content:'✓';color:var(--gold-light);margin-right:10px}.status{display:block;text-align:center;padding:13px 15px;border:1px solid rgba(200,169,107,.35);color:var(--gold-light);font-size:11px;letter-spacing:.3px}.featured .status{background:rgba(200,169,107,.09)}
     .note{max-width:790px;margin:25px auto 0;text-align:center;color:#83897d;font-size:11px;line-height:1.8}.note strong{color:#b9bcaf;font-weight:500}.closing{max-width:790px;margin:70px auto 0;padding-top:28px;border-top:1px solid var(--rule);display:flex;align-items:center;justify-content:space-between;gap:24px}.closing p{margin:0;color:#aeb1a5;font-size:13px}.cta{display:inline-flex;align-items:center;gap:16px;background:var(--gold);color:#171811;padding:13px 17px;font-size:11px;font-weight:700;white-space:nowrap}.cta:hover{background:var(--gold-light)}
     footer{border-top:1px solid var(--rule);padding:25px 0 32px;color:#777d71;font-size:10px;display:flex;justify-content:space-between;gap:20px}
     @media(max-width:650px){.shell{width:calc(100% - 38px)}header{height:72px}main{padding:65px 0 75px}.intro{margin-bottom:36px}.plans{grid-template-columns:1fr;gap:14px}.plan{padding:27px 24px}.closing{align-items:flex-start;flex-direction:column;margin-top:52px}.cta{width:100%;justify-content:space-between}footer{flex-direction:column;gap:8px}}
@@ -37,38 +37,54 @@
       <h1>Mais clareza para<br><em>cada novo dia.</em></h1>
       <p>Comece com os recursos essenciais no Free. No Premium, tenha mais liberdade para organizar sua rotina e configure lembretes inteligentes de água.</p>
     </section>
-    <section class="plans" aria-label="Planos sugeridos">
+    <section class="plans" aria-label="Planos MetaDay">
       <article class="plan">
-        <span class="tag">Flexibilidade</span>
-        <h2>Mensal</h2>
+        <span class="tag">Comece sem custo</span>
+        <h2>Free</h2>
         <p class="sub">Para organizar o essencial.</p>
-        <p class="price"><span class="currency">R$</span><span class="amount">14,90</span><span class="period">/ mês</span></p>
-        <p class="equivalent">Pagamento mensal.</p>
+        <p class="price"><span class="currency">R$</span><span class="amount">0</span></p>
+        <p class="equivalent">Gratuito, sem assinatura.</p>
         <div class="rule"></div>
-        <p class="includes">Inclui os recursos do MetaDay</p>
+        <p class="includes">O que está incluído</p>
         <ul class="features">
           <li>Até 5 hábitos e 5 metas</li>
           <li>Planejamento diário e rotinas</li>
           <li>Controle de água e meta diária</li>
           <li>Histórico e evolução semanal</li>
         </ul>
-        <span class="status">Assinaturas em preparação</span>
+        <span class="status">Disponível gratuitamente</span>
       </article>
       <article class="plan featured">
-        <span class="tag">Melhor valor no ano</span>
-        <h2>Anual</h2>
-        <p class="sub">Para quem quer mais liberdade e continuidade.</p>
-        <p class="price"><span class="currency">R$</span><span class="amount">119,90</span><span class="period">/ ano</span></p>
-        <p class="equivalent">Equivale a aproximadamente R$ 9,99 por mês.</p>
+        <span class="tag">Mais liberdade</span>
+        <h2>Premium mensal</h2>
+        <p class="sub">Flexibilidade para evoluir no seu ritmo.</p>
+        <p class="price"><span class="currency">R$</span><span class="amount">14,90</span><span class="period">/ mês</span></p>
+        <p class="equivalent">Pagamento mensal.</p>
         <div class="rule"></div>
-        <p class="includes">Inclui os recursos do MetaDay</p>
+        <p class="includes">Tudo do Free, mais:</p>
         <ul class="features">
           <li>Hábitos e metas ilimitados</li>
-          <li>Planejamento diário e rotinas completas</li>
+          <li>Rotinas completas</li>
           <li>Lembretes inteligentes de água</li>
           <li>Histórico e evolução semanal</li>
         </ul>
-        <span class="status">Assinaturas em preparação</span>
+        <span class="status">Assinatura em preparação</span>
+      </article>
+      <article class="plan">
+        <span class="tag">Melhor valor no ano</span>
+        <h2>Premium anual</h2>
+        <p class="sub">Mais continuidade por um valor mensal menor.</p>
+        <p class="price"><span class="currency">R$</span><span class="amount">119,90</span><span class="period">/ ano</span></p>
+        <p class="equivalent">Equivale a aproximadamente R$ 9,99 por mês.</p>
+        <div class="rule"></div>
+        <p class="includes">Tudo do Free, mais:</p>
+        <ul class="features">
+          <li>Hábitos e metas ilimitados</li>
+          <li>Rotinas completas</li>
+          <li>Lembretes inteligentes de água</li>
+          <li>Histórico e evolução semanal</li>
+        </ul>
+        <span class="status">Assinatura em preparação</span>
       </article>
     </section>
     <p class="note"><strong>Importante:</strong> estes são os valores planejados para o lançamento. As assinaturas e os pagamentos ainda não estão disponíveis. Nenhuma cobrança será realizada nesta página.</p>
