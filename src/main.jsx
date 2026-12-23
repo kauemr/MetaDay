@@ -615,7 +615,7 @@ function App() {
         redirectTo: window.location.origin + import.meta.env.BASE_URL
       });
       if (error) throw error;
-      setAuthSuccess('Se esse e-mail estiver cadastrado, você receberá um link para criar uma nova senha. Confira também a caixa de spam.');
+      setAuthSuccess('Solicitação processada. Confira a caixa de entrada e a pasta de spam do e-mail informado para localizar o link de recuperação.');
     } catch (err) { setAuthError(err.message || 'Não foi possível enviar o link.'); }
     finally { setBusy(false); }
   }
