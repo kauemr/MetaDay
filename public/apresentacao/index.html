@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#090d0b">
+  <meta name="description" content="MetaDay: organize seus hábitos, metas e rotina em um só lugar. Planeje o dia, acompanhe seu progresso e evolua no seu ritmo.">
+  <title>MetaDay — Seu dia, com mais clareza</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{color-scheme:dark;--bg:#090d0b;--panel:#101713;--panel2:#141d17;--line:rgba(224,190,112,.16);--gold:#d9b66b;--gold2:#f0d79e;--text:#f3f1e9;--muted:#a6ada5;--green:#9bb99c}
+    *{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:radial-gradient(ellipse at 78% 8%,rgba(105,132,91,.13),transparent 34%),var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.6}a{color:inherit;text-decoration:none}.wrap{width:min(1120px,calc(100% - 44px));margin:auto}
+    .top{height:78px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.06)}.brand{display:flex;align-items:center;gap:11px;font:800 20px Manrope,sans-serif;letter-spacing:-.7px}.mark{width:34px;height:34px;border:1px solid rgba(217,182,107,.55);border-radius:11px;display:grid;place-items:center;color:var(--gold);font:800 15px Manrope;background:linear-gradient(145deg,rgba(217,182,107,.16),rgba(217,182,107,.02))}.nav{display:flex;align-items:center;gap:30px;color:var(--muted);font-size:13px}.nav a:hover{color:var(--gold2)}.nav .nav-cta{color:var(--bg);background:var(--gold);padding:11px 17px;border-radius:8px;font-weight:700}
+    .hero{padding:92px 0 76px;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:64px}.eyebrow{display:inline-flex;align-items:center;gap:9px;color:var(--gold2);font-size:11px;letter-spacing:2px;text-transform:uppercase;font-weight:700}.eyebrow:before{content:'';width:22px;height:1px;background:var(--gold)}h1,h2,h3,p{margin-top:0}h1{font:800 clamp(42px,5.6vw,68px)/1.08 Manrope,sans-serif;letter-spacing:-3.3px;margin:22px 0 22px;max-width:620px}h1 span{color:var(--gold)}.lead{font-size:17px;line-height:1.8;color:#b7beb6;max-width:520px;margin-bottom:30px}.actions{display:flex;align-items:center;gap:14px;flex-wrap:wrap}.btn{display:inline-flex;align-items:center;justify-content:center;padding:14px 21px;border-radius:9px;font-size:14px;font-weight:700;transition:.2s}.btn-primary{background:linear-gradient(135deg,#e5c77f,#cda85c);color:#11150f;box-shadow:0 10px 30px rgba(217,182,107,.13)}.btn-primary:hover{transform:translateY(-2px);filter:brightness(1.06)}.btn-quiet{border:1px solid rgba(255,255,255,.12);color:#e1e5df}.micro{color:#818b81;font-size:12px;margin-top:18px}
+    .preview{position:relative;padding:20px;border:1px solid var(--line);border-radius:22px;background:linear-gradient(145deg,rgba(24,34,27,.96),rgba(12,17,14,.98));box-shadow:0 30px 90px rgba(0,0,0,.35);transform:rotate(1deg)}.preview:before{content:'';position:absolute;inset:-1px;border-radius:22px;background:linear-gradient(130deg,rgba(240,215,158,.22),transparent 35%,transparent 70%,rgba(155,185,156,.13));pointer-events:none}.mock-head{display:flex;justify-content:space-between;align-items:center;padding:4px 2px 18px;border-bottom:1px solid rgba(255,255,255,.07)}.mock-brand{font:800 15px Manrope}.mock-date{font-size:10px;color:#879187}.welcome{padding:21px 4px 15px}.welcome small{color:var(--green);font-size:10px;letter-spacing:1.5px;text-transform:uppercase}.welcome h3{font:700 22px Manrope;margin:5px 0}.welcome p{font-size:11px;color:#9da79c;margin:0}.stat-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.stat{background:#17221a;border:1px solid rgba(255,255,255,.055);border-radius:12px;padding:14px}.stat span{display:block;color:#9ca89b;font-size:10px}.stat strong{font:700 22px Manrope;color:#e8d4a4}.tasks{margin-top:11px;background:#121a14;border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:15px}.tasks-head{display:flex;justify-content:space-between;font-size:11px;font-weight:700;margin-bottom:13px}.tasks-head span:last-child{color:var(--gold)}.task{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid rgba(255,255,255,.05);font-size:11px;color:#c5ccc3}.check{width:16px;height:16px;border-radius:5px;border:1px solid #9db99b;display:grid;place-items:center;color:#0e1710;background:#a7c2a4;font-size:10px}.task.pending .check{background:transparent;border-color:#59665a}.task.pending{color:#929b91}.progress{height:5px;border-radius:9px;background:#283329;margin-top:13px;overflow:hidden}.progress i{display:block;width:68%;height:100%;background:linear-gradient(90deg,#9bb99c,#dfc17d);border-radius:9px}
+    .trust{border-top:1px solid rgba(255,255,255,.06);border-bottom:1px solid rgba(255,255,255,.06);padding:22px 0}.trust-inner{display:flex;justify-content:center;gap:50px;flex-wrap:wrap;color:#aab2a8;font-size:12px}.trust b{color:var(--gold2);font-weight:600;margin-right:7px}
+    section.content{padding:90px 0}.section-head{text-align:center;max-width:650px;margin:0 auto 42px}.section-head h2{font:700 clamp(29px,3.7vw,42px)/1.2 Manrope;letter-spacing:-1.5px;margin:14px 0}.section-head p{color:var(--muted);font-size:15px}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:15px}.card{padding:25px;border-radius:15px;background:linear-gradient(145deg,#131b15,#0e1410);border:1px solid rgba(255,255,255,.07);min-height:190px}.card-icon{width:39px;height:39px;border-radius:11px;display:grid;place-items:center;color:var(--gold2);background:rgba(217,182,107,.1);border:1px solid rgba(217,182,107,.15);font-size:17px;margin-bottom:20px}.card h3{font:700 16px Manrope;margin-bottom:9px}.card p{font-size:13px;line-height:1.75;color:#9fa99e;margin:0}
+    .band{padding:42px;border:1px solid var(--line);border-radius:20px;background:radial-gradient(ellipse at 90% 0%,rgba(217,182,107,.12),transparent 40%),#111813;display:flex;align-items:center;justify-content:space-between;gap:30px}.band h2{font:700 27px Manrope;letter-spacing:-1px;margin:0 0 8px}.band p{color:var(--muted);font-size:14px;margin:0;max-width:560px}.footer{padding:35px 0 42px;border-top:1px solid rgba(255,255,255,.07);margin-top:80px;display:flex;justify-content:space-between;align-items:center;color:#818b81;font-size:12px}.footer .brand{color:#e8e8df;font-size:16px}
+    @media(max-width:850px){.hero{grid-template-columns:1fr;gap:42px;padding-top:70px}.hero-copy{max-width:680px}.preview{max-width:560px;width:100%;margin:auto}.cards{grid-template-columns:repeat(2,1fr)}.band{align-items:flex-start;flex-direction:column}.trust-inner{gap:18px 28px}}
+    @media(max-width:560px){.wrap{width:min(100% - 32px,1120px)}.top{height:68px}.nav{gap:0}.nav a:not(.nav-cta){display:none}.nav .nav-cta{padding:10px 13px;font-size:12px}.hero{padding:58px 0 55px;gap:34px}h1{font-size:43px;letter-spacing:-2.3px}.lead{font-size:15px}.btn{width:100%}.preview{padding:13px}.welcome h3{font-size:19px}.stat{padding:11px}.stat strong{font-size:19px}.trust-inner{justify-content:flex-start;gap:12px 20px}.trust{padding:18px 0}.content{padding:68px 0!important}.cards{grid-template-columns:1fr}.card{min-height:0}.section-head{text-align:left;margin-bottom:28px}.band{padding:26px}.band h2{font-size:23px}.footer{margin-top:55px;gap:15px;align-items:flex-start;flex-direction:column}}
+  </style>
+</head>
+<body>
+  <header class="top wrap">
+    <a class="brand" href="#inicio" aria-label="MetaDay início"><span class="mark">M</span>MetaDay</a>
+    <nav class="nav" aria-label="Navegação principal">
+      <a href="#recursos">Recursos</a>
+      <a href="#como-funciona">Como funciona</a>
+      <a class="nav-cta" href="../">Acessar aplicativo</a>
+    </nav>
+  </header>
+  <main id="inicio">
+    <div class="wrap hero">
+      <div class="hero-copy">
+        <div class="eyebrow">Mais clareza para sua rotina</div>
+        <h1>Seu dia. Suas metas. <span>Seu progresso.</span></h1>
+        <p class="lead">Uma maneira mais simples de organizar hábitos, acompanhar objetivos e cuidar da sua rotina — tudo em um só lugar.</p>
+        <div class="actions">
+          <a class="btn btn-primary" href="../">Conhecer o MetaDay <span aria-hidden="true">&nbsp;→</span></a>
+          <a class="btn btn-quiet" href="#recursos">Explorar recursos</a>
+        </div>
+        <p class="micro">Comece pelo que importa hoje. Evolua no seu próprio ritmo.</p>
+      </div>
+      <div class="preview" aria-label="Prévia ilustrativa do painel MetaDay">
+        <div class="mock-head"><div class="mock-brand">MetaDay</div><div class="mock-date">MEU DIA&nbsp; · &nbsp;HOJE</div></div>
+        <div class="welcome"><small>Seu espaço de evolução</small><h3>Bom dia. Vamos fazer acontecer.</h3><p>Um passo de cada vez já é progresso.</p></div>
+        <div class="stat-row">
+          <div class="stat"><span>Hábitos concluídos</span><strong>3 / 5</strong></div>
+          <div class="stat"><span>Progresso do dia</span><strong>60%</strong></div>
+        </div>
+        <div class="tasks">
+          <div class="tasks-head"><span>Minha rotina</span><span>Ver todos</span></div>
+          <div class="task"><span class="check">✓</span> Planejar o dia</div>
+          <div class="task"><span class="check">✓</span> Fazer uma pausa</div>
+          <div class="task"><span class="check">✓</span> Registrar minhas metas</div>
+          <div class="task pending"><span class="check"></span> Ler por alguns minutos</div>
+          <div class="task pending"><span class="check"></span> Revisar o dia</div>
+          <div class="progress"><i></i></div>
+        </div>
+      </div>
+    </div>
+    <div class="trust"><div class="wrap trust-inner"><span><b>01</b> Hábitos e metas</span><span><b>02</b> Planejamento diário</span><span><b>03</b> Acompanhamento semanal</span><span><b>04</b> Rotina no seu ritmo</span></div></div>
+    <section class="content wrap" id="recursos">
+      <div class="section-head">
+        <div class="eyebrow">Tudo conectado</div>
+        <h2>Organização que acompanha a vida real.</h2>
+        <p>Ferramentas práticas para transformar intenção em pequenas ações do dia a dia.</p>
+      </div>
+      <div class="cards">
+        <article class="card"><div class="card-icon">◷</div><h3>Hábitos diários</h3><p>Cadastre seus hábitos, marque o que concluiu e acompanhe sua consistência ao longo dos dias.</p></article>
+        <article class="card"><div class="card-icon">◎</div><h3>Metas pessoais</h3><p>Organize seus objetivos e acompanhe a evolução de cada meta com mais clareza.</p></article>
+        <article class="card"><div class="card-icon">▤</div><h3>Plano do dia</h3><p>Visualize suas prioridades e tenha uma visão mais organizada do que deseja realizar hoje.</p></article>
+        <article class="card"><div class="card-icon">⌁</div><h3>Água e lembretes</h3><p>Registre sua água e configure lembretes para apoiar sua organização diária.</p></article>
+        <article class="card"><div class="card-icon">↗</div><h3>Evolução semanal</h3><p>Consulte seu histórico e veja um resumo da sua atividade e dos hábitos acompanhados.</p></article>
+        <article class="card"><div class="card-icon">✳</div><h3>Rotinas e sugestões</h3><p>Explore ideias de rotina e use sugestões para estruturar seus próximos passos.</p></article>
+      </div>
+    </section>
+    <section class="wrap" id="como-funciona">
+      <div class="band">
+        <div><h2>Comece com um passo.</h2><p>Escolha um hábito, defina uma meta e use o MetaDay para acompanhar sua jornada, um dia de cada vez.</p></div>
+        <a class="btn btn-primary" href="../">Acessar o MetaDay <span aria-hidden="true">&nbsp;→</span></a>
+      </div>
+    </section>
+  </main>
+  <footer class="footer wrap"><a class="brand" href="#inicio"><span class="mark">M</span>MetaDay</a><span>Organize o hoje. Construa o seu caminho.</span><span>© <span id="year"></span> MetaDay</span></footer>
+  <script>document.getElementById('year').textContent = new Date().getFullYear();</script>
+</body>
+</html>
