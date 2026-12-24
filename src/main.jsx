@@ -7,6 +7,7 @@ import { dateKey, today, dateOffset, lastSevenDays } from './lib/date.js';
 import { loadHabitHistory } from './services/habitHistory.js';
 import { urlBase64ToUint8Array } from './lib/push.js';
 import { MIN_LOGIN_PASSWORD_LENGTH, MIN_NEW_PASSWORD_LENGTH, isNewPasswordValid } from './lib/authPolicy.js';
+import { starter } from './lib/demoData.js';
 
 function readDemo() {
   try {
