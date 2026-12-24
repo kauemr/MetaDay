@@ -17,14 +17,14 @@ const securityPolicy = [
   "upgrade-insecure-requests",
 ].join('; ')
 
-function productionSecurityPolicyPlugin() {
+function productionSecurityPolicyPlugin(isProductionBuild) {
   return {
     name: 'metaday-production-security-policy',
     transformIndexHtml: {
       order: 'post',
-      handler(html, context) {
-        // Keep Vite's local development tools working; apply the policy to builds only.
-        if (!context.bundle || html.includes('http-equiv="Content-Security-Policy"')) return html
+      handler(html) {
+        // Do not interfere with Vite's local dev server or HMR.
+        if (!isProductionBuild || html.includes('http-equiv="Content-Security-Policy"')) return html
 
         const securityMeta = [
           `<meta http-equiv="Content-Security-Policy" content="${securityPolicy}">`,
@@ -37,7 +37,7 @@ function productionSecurityPolicyPlugin() {
   }
 }
 
-export default defineConfig({
-  plugins: [react(), productionSecurityPolicyPlugin()],
+export default defineConfig(({ command }) => ({
+  plugins: [react(), productionSecurityPolicyPlugin(command === 'build')],
   base: '/MetaDay/'
-})
+}))
