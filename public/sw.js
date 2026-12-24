@@ -84,12 +84,18 @@ self.addEventListener('fetch', event => {
   ) return;
 
   event.respondWith((async () => {
-    const cache = await caches.open(CACHE);
+    let cache = null;
+    try {
+      cache = await caches.open(CACHE);
+    } catch {
+      // The app should still work online when Cache Storage is unavailable.
+    }
+
     try {
       const response = await fetch(request);
 
       // Never cache callback URLs or requests that may contain temporary auth codes.
-      if (!requestUrl.search && response.ok && response.type === 'basic') {
+      if (cache && !requestUrl.search && response.ok && response.type === 'basic') {
         try {
           await cache.put(request, response.clone());
         } catch {
@@ -98,11 +104,17 @@ self.addEventListener('fetch', event => {
       }
       return response;
     } catch {
-      const cached = await cache.match(request);
-      if (cached) return cached;
-      if (request.mode === 'navigate') {
-        const shell = await cache.match(APP_SHELL);
-        if (shell) return shell;
+      if (cache) {
+        try {
+          const cached = await cache.match(request);
+          if (cached) return cached;
+          if (request.mode === 'navigate') {
+            const shell = await cache.match(APP_SHELL);
+            if (shell) return shell;
+          }
+        } catch {
+          // Storage failures fall through to a network error response.
+        }
       }
       return Response.error();
     }
