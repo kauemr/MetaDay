@@ -3126,14 +3126,13 @@ body::after{
 
 
 /* Real-time WebGL depth layer — stays behind the original interface */
-.app-shell{isolation:isolate;overflow:clip}
+.app-shell{isolation:isolate}
 .metaday-3d-world{
   position:fixed;inset:0;width:100vw;height:100vh;
   display:block;z-index:0;pointer-events:none;
   opacity:.68;mix-blend-mode:screen;
-  contain:strict;
+  contain:strict;z-index:-1;
 }
-.app-shell>*:not(.metaday-3d-world){position:relative;z-index:1}
 .app-shell .welcome,.app-shell .stats-grid,.app-shell .content-grid,
 .app-shell .panel,.app-shell .stat-card{isolation:isolate}
 .panel,.stat-card,.routine-card,.insight-item,.plan-banner,.premium-showcase{
@@ -3262,6 +3261,5 @@ body::after{
   background:linear-gradient(145deg,rgba(17,27,20,.86),rgba(10,18,13,.82));
 }
 .auth-page{position:relative;isolation:isolate;overflow:hidden}
-.auth-page>.metaday-3d-world{position:fixed;inset:0;z-index:0}
-.auth-page>:not(.metaday-3d-world){position:relative;z-index:1}
+.auth-page>.metaday-3d-world{position:fixed;inset:0;z-index:-1}
 @media(prefers-reduced-motion:reduce){.auth-page>.metaday-3d-world{display:none}}
