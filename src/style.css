@@ -2007,3 +2007,254 @@ html {
   ::view-transition-old(root), ::view-transition-new(root),
   ::view-transition-old(metaday-hero), ::view-transition-new(metaday-hero) { animation: none !important; }
 }
+
+
+/* Section-specific local artwork and restrained 3D depth */
+.welcome-scene-image {
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 62% center;
+  opacity: .62;
+  mix-blend-mode: screen;
+  transform: scale(1.025);
+  animation: metaday-ken-burns 26s ease-in-out infinite alternate;
+}
+.welcome-scene:before { z-index: 1; }
+.welcome-scene:after { z-index: 2; }
+.welcome-scene .scene-sun,
+.welcome-scene .scene-horizon,
+.welcome-scene .scene-water,
+.welcome-scene .scene-ripple { z-index: 3; }
+
+.daily-plan-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 150px;
+  max-height: 190px;
+  margin: 4px 0 18px;
+  overflow: hidden;
+  border: 1px solid rgba(216,187,125,.12);
+  border-radius: 15px;
+  background: radial-gradient(ellipse at 50% 40%, rgba(216,187,125,.08), transparent 66%), #111113;
+  perspective: 1000px;
+}
+.daily-plan-art img {
+  display: block;
+  width: min(100%, 430px);
+  height: 180px;
+  object-fit: contain;
+  transform: rotateX(4deg) translateZ(16px);
+  transition: transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.daily-plan-art:hover img { transform: rotateX(0) translateY(-3px) translateZ(28px) scale(1.025); }
+
+.routine-card-scene {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 112px;
+  margin: 9px 0 15px;
+  overflow: hidden;
+  border: 1px solid rgba(216,187,125,.11);
+  border-radius: 12px;
+  background: radial-gradient(ellipse at 50% 50%, rgba(216,187,125,.08), transparent 73%), rgba(12,12,14,.54);
+  perspective: 900px;
+}
+.routine-card-scene img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: rotateX(2deg) scale(1.015);
+  transition: transform .65s cubic-bezier(.2,.7,.2,1), filter .65s ease;
+}
+.routine-card:hover .routine-card-scene img {
+  transform: rotateX(0) translateY(-2px) scale(1.055);
+  filter: brightness(1.08);
+}
+.routine-card-scene[data-visual-reveal] { transition-delay: .04s; }
+
+.metaday-area-art {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-height: 112px;
+  margin: 12px 0 15px;
+  padding: 10px 14px;
+  overflow: hidden;
+  border: 1px solid rgba(216,187,125,.13);
+  border-radius: 13px;
+  background: radial-gradient(ellipse at 38% 45%, rgba(216,187,125,.09), transparent 65%), linear-gradient(130deg, rgba(255,255,255,.025), rgba(216,187,125,.025));
+  perspective: 900px;
+}
+.metaday-area-art img {
+  display: block;
+  width: 72%;
+  max-width: 280px;
+  height: 104px;
+  object-fit: contain;
+  transform: rotateY(-7deg) translateZ(12px);
+  transition: transform .7s cubic-bezier(.2,.7,.2,1), filter .7s ease;
+}
+.metaday-area-art:hover img { transform: rotateY(0) translateY(-3px) translateZ(30px) scale(1.04); filter: brightness(1.08); }
+.metaday-area-art span {
+  position: relative;
+  z-index: 1;
+  max-width: 92px;
+  color: #bca477;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1.6;
+  letter-spacing: 1.25px;
+  text-align: right;
+}
+.goals-art img { width: 69%; }
+.habits-art img { width: 72%; }
+
+.water-panel { position: relative; overflow: hidden; }
+.hydration-scene {
+  position: relative;
+  float: right;
+  width: 112px;
+  height: 142px;
+  margin: -7px 3px 4px 12px;
+  isolation: isolate;
+  perspective: 700px;
+  transform-style: preserve-3d;
+}
+.hydration-scene img {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: translateZ(16px);
+}
+.hydration-liquid {
+  position: absolute;
+  z-index: 0;
+  left: 35%;
+  right: 35%;
+  bottom: 13%;
+  height: var(--water-level, 0%);
+  border-radius: 0 0 18px 18px;
+  background: linear-gradient(180deg, rgba(238,219,174,.82), rgba(164,129,75,.34));
+  clip-path: polygon(0 5%, 22% 0, 47% 5%, 72% 0, 100% 4%, 100% 100%, 0 100%);
+  box-shadow: 0 0 22px rgba(216,187,125,.16);
+  transition: height .75s cubic-bezier(.2,.7,.2,1);
+}
+.water-panel .water-total,
+.water-panel .water-progress-track,
+.water-panel .water-progress-label,
+.water-panel .water-goal-form,
+.water-panel .water-actions,
+.water-panel .water-reminder-settings,
+.water-panel .water-reminder-locked,
+.water-panel > .footnote { position: relative; z-index: 2; }
+.water-panel .water-progress-track { clear: both; }
+
+.weekly-report-panel { position: relative; overflow: hidden; }
+.evolution-art {
+  position: absolute;
+  top: 8px;
+  right: 10px;
+  z-index: 0;
+  width: min(32%, 220px);
+  height: 152px;
+  opacity: .36;
+  pointer-events: none;
+  perspective: 900px;
+}
+.evolution-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: rotateY(-8deg) translateZ(14px);
+}
+.weekly-report-heading,
+.weekly-report-main,
+.weekly-report-lower,
+.weekly-report-advice { position: relative; z-index: 1; }
+
+.premium-site-art { perspective: 1100px; }
+.premium-art-image {
+  position: absolute;
+  z-index: 0;
+  inset: -8%;
+  width: 116%;
+  height: 116%;
+  object-fit: contain;
+  opacity: .72;
+  transform: rotateY(-9deg) translateZ(18px);
+  animation: premium-art-depth 12s ease-in-out infinite alternate;
+}
+.premium-art-glow { z-index: 1; }
+.premium-art-card { z-index: 2; }
+@keyframes premium-art-depth {
+  from { transform: rotateY(-9deg) translate3d(-3px, 2px, 18px) scale(1); }
+  to { transform: rotateY(5deg) translate3d(4px, -5px, 28px) scale(1.025); }
+}
+
+/* Elements enter once as they reach the reading area; no continuous scroll loop. */
+[data-visual-reveal] {
+  opacity: 0;
+  transform: perspective(900px) translate3d(0, 18px, 0) rotateX(4deg) scale(.985);
+  transition: opacity .7s ease, transform .8s cubic-bezier(.2,.7,.2,1);
+}
+[data-visual-reveal].is-visible {
+  opacity: 1;
+  transform: perspective(900px) translate3d(0, 0, 0) rotateX(0) scale(1);
+}
+.routine-story-visual { transform-style: preserve-3d; perspective: 1000px; }
+.routine-story-ring { transform: translateZ(8px); }
+.story-center { transform: translateZ(28px); }
+.story-node { transform-style: preserve-3d; }
+.story-node-goal { translate: 0 0 14px; }
+.story-node-habit { translate: 0 0 24px; }
+.story-node-growth { translate: 0 0 18px; }
+
+@media (max-width: 720px) {
+  .welcome-scene { width: 78%; opacity: .72; }
+  .welcome-scene-image { object-position: 68% center; opacity: .52; }
+  .daily-plan-art { min-height: 118px; max-height: 140px; }
+  .daily-plan-art img { height: 136px; }
+  .routine-card-scene { height: 96px; }
+  .metaday-area-art { min-height: 92px; padding: 8px 10px; }
+  .metaday-area-art img { height: 88px; }
+  .metaday-area-art span { font-size: 7px; }
+  .hydration-scene { width: 86px; height: 118px; margin-top: -2px; }
+  .evolution-art { width: 145px; height: 112px; top: 4px; right: 7px; opacity: .22; }
+  .premium-art-image { inset: 0; width: 100%; height: 100%; opacity: .48; }
+}
+@media (max-width: 440px) {
+  .welcome-scene { width: 92%; }
+  .metaday-area-art { gap: 7px; }
+  .metaday-area-art img { width: 68%; }
+  .metaday-area-art span { max-width: 76px; letter-spacing: .8px; }
+  .hydration-scene { width: 72px; height: 100px; margin-right: 0; }
+  .evolution-art { width: 112px; height: 90px; opacity: .18; }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-visual-reveal],
+  [data-visual-reveal].is-visible {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .welcome-scene-image,
+  .premium-art-image { animation: none !important; }
+  .routine-card-scene img,
+  .daily-plan-art img,
+  .metaday-area-art img { transition: none !important; transform: none !important; }
+  .hydration-liquid { transition: none !important; }
+}
