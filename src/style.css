@@ -2745,3 +2745,234 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
     animation:none!important;
   }
 }
+
+
+/* MetaDay — camadas de luz e profundidade para toda a interface existente */
+:root{
+  --md-glow-green:rgba(105,220,145,.14);
+  --md-glow-gold:rgba(244,198,111,.09);
+  --md-surface:rgba(17,27,20,.94);
+}
+body{
+  background:
+    radial-gradient(ellipse 48rem 34rem at 82% 4%,rgba(37,112,65,.24),transparent 72%),
+    radial-gradient(ellipse 34rem 28rem at 4% 42%,rgba(40,87,58,.13),transparent 72%),
+    radial-gradient(ellipse 42rem 32rem at 68% 100%,rgba(25,76,48,.12),transparent 74%),
+    #080d0a;
+  background-attachment:fixed;
+}
+.app-shell{
+  position:relative;
+  isolation:isolate;
+}
+.app-shell::before{
+  content:"";
+  position:fixed;
+  z-index:-1;
+  pointer-events:none;
+  inset:0;
+  background:
+    radial-gradient(ellipse 30rem 22rem at 86% 22%,rgba(111,232,155,.055),transparent 72%),
+    radial-gradient(ellipse 24rem 20rem at 12% 78%,rgba(111,232,155,.035),transparent 72%);
+  animation:md-atmosphere 24s ease-in-out infinite alternate;
+}
+.topbar{
+  position:relative;
+  border-bottom-color:rgba(105,220,145,.16);
+}
+.topbar::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:-1px;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(105,220,145,.24),rgba(244,198,111,.13),transparent);
+  pointer-events:none;
+}
+.welcome{
+  position:relative;
+  isolation:isolate;
+}
+.welcome::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:min(70vw,680px);
+  height:220px;
+  right:-8%;
+  top:4%;
+  background:radial-gradient(ellipse,rgba(86,205,126,.14),rgba(86,205,126,.035) 42%,transparent 72%);
+  filter:blur(22px);
+  pointer-events:none;
+  animation:md-welcome-glow 12s ease-in-out infinite alternate;
+}
+.stat-card,.panel,.insight-item,.item,.routine-card,
+.daily-plan-summary>div,.calendar-month-summary>div,
+.premium-showcase,.plan-banner,.account-modal,.notice-modal,.auth-card{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+}
+.stat-card,.panel{
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(105,220,145,.075),transparent 48%),
+    linear-gradient(145deg,rgba(20,34,25,.98),rgba(12,20,15,.98));
+  border-color:rgba(112,164,126,.2);
+  box-shadow:0 16px 42px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);
+  transition:transform .42s cubic-bezier(.2,.7,.2,1),border-color .35s,box-shadow .42s,background .35s;
+}
+.stat-card::before,.panel::before,.insight-item::before,
+.routine-card::before,.item::before,.daily-plan-summary>div::before,
+.calendar-month-summary>div::before,.premium-showcase::after,
+.plan-banner::after,.auth-card::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:0;
+  border-radius:inherit;
+  pointer-events:none;
+  background:
+    linear-gradient(118deg,transparent 8%,rgba(255,255,255,.035) 32%,transparent 56%),
+    radial-gradient(ellipse at 0% 0%,rgba(111,232,155,.075),transparent 54%);
+  opacity:.72;
+}
+.stat-card::after,.panel::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:180px;height:180px;
+  top:-125px;right:-95px;
+  border-radius:50%;
+  background:radial-gradient(circle,rgba(111,232,155,.13),rgba(111,232,155,.025) 48%,transparent 72%);
+  filter:blur(8px);
+  pointer-events:none;
+  transition:transform .7s ease,opacity .5s ease;
+}
+.stat-card:hover,.panel:hover{
+  transform:translate3d(0,-4px,0);
+  border-color:rgba(116,225,151,.38);
+  box-shadow:0 22px 52px rgba(0,0,0,.3),0 0 32px rgba(92,208,131,.065),inset 0 1px rgba(255,255,255,.06);
+}
+.stat-card:hover::after,.panel:hover::after{transform:scale(1.55);opacity:1}
+.stat-icon{
+  box-shadow:inset 0 1px rgba(255,255,255,.09),0 7px 22px rgba(0,0,0,.2);
+  transition:transform .4s cubic-bezier(.2,.7,.2,1),filter .4s,box-shadow .4s;
+}
+.stat-card:hover .stat-icon{
+  transform:translateY(-3px) rotate(-4deg) scale(1.06);
+  filter:brightness(1.16);
+  box-shadow:inset 0 1px rgba(255,255,255,.15),0 10px 28px rgba(72,205,122,.13);
+}
+.panel-heading{position:relative}
+.panel-heading h2{letter-spacing:-.35px}
+.progress,.history-track,.calendar-cell,.calendar-day-details{
+  box-shadow:inset 0 1px 4px rgba(0,0,0,.28);
+}
+.progress i,.history-track i{
+  box-shadow:0 0 12px rgba(105,220,145,.25);
+  background:linear-gradient(90deg,#48bd79,#9af0b4);
+}
+.item,.insight-item,.routine-card,.daily-plan-summary>div,
+.calendar-month-summary>div{
+  background:
+    radial-gradient(ellipse at 100% 0%,rgba(105,220,145,.055),transparent 58%),
+    linear-gradient(135deg,#142119,#101912);
+  border-color:rgba(105,156,118,.18);
+  box-shadow:inset 0 1px rgba(255,255,255,.025),0 8px 20px rgba(0,0,0,.12);
+  transition:transform .32s cubic-bezier(.2,.7,.2,1),border-color .32s,box-shadow .32s,background .32s;
+}
+.item:hover,.insight-item:hover,.routine-card:hover,
+.daily-plan-summary>div:hover,.calendar-month-summary>div:hover{
+  transform:translate3d(0,-3px,0);
+  border-color:rgba(105,220,145,.34);
+  box-shadow:0 14px 30px rgba(0,0,0,.22),0 0 24px rgba(105,220,145,.055);
+}
+.focus-panel{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+  background:
+    radial-gradient(ellipse at 82% 16%,rgba(110,231,153,.22),transparent 42%),
+    radial-gradient(ellipse at 0% 100%,rgba(49,127,77,.17),transparent 58%),
+    linear-gradient(135deg,#15291c,#0d1711);
+  border:1px solid rgba(112,190,132,.22);
+  box-shadow:0 20px 48px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.055);
+}
+.focus-panel::after{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  width:220px;height:220px;right:-72px;bottom:-120px;
+  border:1px solid rgba(139,238,168,.13);
+  border-radius:50%;
+  box-shadow:0 0 0 22px rgba(139,238,168,.025),0 0 0 46px rgba(139,238,168,.018),0 0 80px rgba(105,220,145,.08);
+  animation:md-orbit-breathe 9s ease-in-out infinite alternate;
+}
+.streak,.mode-pill,.count,.plan-pill{
+  box-shadow:inset 0 1px rgba(255,255,255,.055),0 5px 18px rgba(0,0,0,.12);
+}
+.primary,.routine-card-action,.water-actions button,.calendar-nav-button{
+  position:relative;
+  overflow:hidden;
+  box-shadow:0 8px 22px rgba(49,161,91,.12),inset 0 1px rgba(255,255,255,.16);
+  transition:transform .28s cubic-bezier(.2,.7,.2,1),filter .28s,box-shadow .28s;
+}
+.primary::after,.routine-card-action::after,.water-actions button::after{
+  content:"";
+  position:absolute;
+  top:-60%;bottom:-60%;left:-70%;width:42%;
+  transform:skewX(-20deg);
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);
+  transition:left .75s ease;
+  pointer-events:none;
+}
+.primary:hover::after,.routine-card-action:hover::after,.water-actions button:hover::after{left:130%}
+.primary:hover,.routine-card-action:hover:not(:disabled),.water-actions button:hover:not(:disabled){
+  transform:translateY(-2px);
+  filter:brightness(1.08);
+  box-shadow:0 13px 30px rgba(49,161,91,.2),0 0 22px rgba(105,220,145,.1),inset 0 1px rgba(255,255,255,.2);
+}
+.auth-page{
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse at 78% 20%,rgba(64,160,94,.2),transparent 42%),
+    radial-gradient(ellipse at 12% 90%,rgba(36,104,61,.17),transparent 40%),
+    #080d0a;
+}
+.auth-page::before{
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset:-15%;
+  background:
+    radial-gradient(ellipse at 72% 30%,rgba(105,220,145,.1),transparent 36%),
+    radial-gradient(ellipse at 24% 74%,rgba(244,198,111,.07),transparent 34%);
+  filter:blur(28px);
+  animation:md-atmosphere 20s ease-in-out infinite alternate;
+}
+.auth-card{
+  background:
+    radial-gradient(ellipse at 0% 0%,rgba(105,220,145,.12),transparent 54%),
+    linear-gradient(145deg,rgba(20,34,25,.97),rgba(10,17,13,.98));
+  border-color:rgba(105,176,124,.26);
+  box-shadow:0 28px 90px rgba(0,0,0,.58),0 0 46px rgba(69,176,101,.07),inset 0 1px rgba(255,255,255,.06);
+}
+.auth-card .brand-mark{
+  box-shadow:0 0 0 8px rgba(105,220,145,.045),0 10px 30px rgba(45,140,76,.18);
+}
+@keyframes md-atmosphere{from{transform:translate3d(-1.2%,.5%,0) scale(1)}to{transform:translate3d(1.2%,-.5%,0) scale(1.05)}}
+@keyframes md-welcome-glow{from{opacity:.55;transform:translate3d(0,5px,0) scale(.96)}to{opacity:1;transform:translate3d(-12px,-5px,0) scale(1.06)}}
+@keyframes md-orbit-breathe{from{transform:scale(.94) rotate(-8deg);opacity:.55}to{transform:scale(1.06) rotate(8deg);opacity:1}}
+@media(max-width:700px){
+  .welcome::before{width:92vw;height:160px;right:-20%;top:0;opacity:.7}
+  .stat-card,.panel{box-shadow:0 12px 30px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.035)}
+  .stat-card:hover,.panel:hover,.item:hover,.insight-item:hover,.routine-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+  .app-shell::before,.welcome::before,.focus-panel::after{animation:none!important}
+  .stat-card,.panel,.item,.insight-item,.routine-card,.daily-plan-summary>div,
+  .calendar-month-summary>div,.primary,.routine-card-action,.water-actions button,.stat-icon{
+    transition:none!important;
+  }
+  .primary::after,.routine-card-action::after,.water-actions button::after{display:none!important}
+}
