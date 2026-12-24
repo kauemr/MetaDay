@@ -4,7 +4,7 @@
  <linearGradient id="ring" x1="180" y1="90" x2="560" y2="410" gradientUnits="userSpaceOnUse"><stop stop-color="#f0dba9"/><stop offset=".48" stop-color="#a88752"/><stop offset="1" stop-color="#4c3d29"/></linearGradient>
  <filter id="shadow"><feGaussianBlur stdDeviation="24"/></filter>
 </defs>
-<ellipse cx="360" cy="414" rx="218" ry="34" fill="#000" fill-opacity=".4" filter="url(#shadow)"/>
+<ellipse cx="360" cy="414" rx="218" ry="26" fill="#b9975e" fill-opacity=".14" filter="url(#shadow)"/>
 <circle cx="360" cy="242" r="191" fill="url(#orb)"/>
 <g transform="translate(360 238) rotate(-21)">
  <ellipse rx="172" ry="103" stroke="url(#ring)" stroke-width="18" stroke-opacity=".22"/>
