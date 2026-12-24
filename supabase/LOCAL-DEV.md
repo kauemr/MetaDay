@@ -25,9 +25,12 @@ Na raiz do projeto, crie ou edite o arquivo `.env.local`:
 ```env
 VITE_SUPABASE_URL=http://127.0.0.1:54321
 VITE_SUPABASE_ANON_KEY=COLE_A_CHAVE_ANON_LOCAL_AQUI
+VITE_APP_URL=http://localhost:5173/MetaDay/
 ```
 
 Copie a chave pública/anon exibida pelo comando `supabase status` diretamente para o arquivo local. Não envie essa chave em conversas, capturas de tela ou issues.
+
+A variável `VITE_APP_URL` deve apontar para o endereço local informado pelo Vite, com o caminho `/MetaDay/` usado pelo projeto. Se o Vite informar uma porta diferente de `5173`, ajuste a porta nessa variável.
 
 **Não use a URL ou a chave do projeto de produção nesse arquivo.** O arquivo `.env.local` está listado no `.gitignore`; mantenha-o fora do Git.
 

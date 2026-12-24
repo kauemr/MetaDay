@@ -8,6 +8,9 @@ import { loadHabitHistory } from './services/habitHistory.js';
 import { urlBase64ToUint8Array } from './lib/push.js';
 import { MIN_LOGIN_PASSWORD_LENGTH, MIN_NEW_PASSWORD_LENGTH, isNewPasswordValid } from './lib/authPolicy.js';
 import { starter } from './lib/demoData.js';
+import { resolveAppUrl } from './lib/appUrl.js';
+
+const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 
 function readDemo() {
   try {
@@ -629,7 +632,7 @@ function App() {
       const normalizedEmail = email.trim().toLowerCase();
       const result = authMode === 'login'
         ? await supabase.auth.signInWithPassword({ email: normalizedEmail, password })
-        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL, data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
+        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: APP_URL, data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
       if (result.error) throw result.error;
       if (authMode === 'signup') {
         // Com a proteção contra enumeração de usuários ativada, o Supabase
@@ -649,7 +652,7 @@ function App() {
     setBusy(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: window.location.origin + import.meta.env.BASE_URL
+        redirectTo: APP_URL
       });
       if (error) throw error;
       setAuthSuccess('Solicitação processada. Confira a caixa de entrada e a pasta de spam do e-mail informado para localizar o link de recuperação.');

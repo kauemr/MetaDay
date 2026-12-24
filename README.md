@@ -22,7 +22,7 @@ Aplicativo PWA de organização pessoal, hábitos, metas e rotina. Interface em 
 
 - React 18 e Vite 6.
 - Supabase Auth, PostgreSQL, RLS e Edge Functions.
-- Framer Motion.
+- Animações e transições CSS, com suporte a movimento reduzido.
 - Lucide React.
 - GitHub Actions e GitHub Pages.
 
@@ -48,6 +48,7 @@ Para desenvolvimento local, crie `.env.local` na raiz usando `.env.example` como
 ```env
 VITE_SUPABASE_URL=http://127.0.0.1:54321
 VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA_LOCAL
+VITE_APP_URL=http://localhost:5173/MetaDay/
 ```
 
 O arquivo `.env.local` está no `.gitignore` e não deve ser enviado ao GitHub. Para produção, o workflow usa os Secrets `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Use somente a chave pública/anon no frontend. **Nunca coloque `service_role`, chaves privadas VAPID ou segredos de cron no código do navegador ou no GitHub.**
@@ -61,7 +62,7 @@ Secrets necessários no repositório GitHub:
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-O workflow executa `npm ci`, `npm run build` e publica a pasta `dist` no GitHub Pages.
+Antes de publicar, o workflow executa a verificação das Edge Functions, `npm audit --audit-level=high`, `npm test` e `npm run build`. A URL fixa de retorno de autenticação (`VITE_APP_URL`) é definida no próprio workflow para o domínio de produção.
 
 ## Desenvolvimento local com Supabase
 
