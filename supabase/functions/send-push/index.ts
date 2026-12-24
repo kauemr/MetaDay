@@ -2,15 +2,45 @@
 import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
-const corsHeaders = {
-  "Access-Control-Allow-Origin": "*",
-  "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
-  "Access-Control-Allow-Methods": "POST, OPTIONS",
-};
+// Restrict browser calls to the published app and local development origins.
+// Add a custom production domain through the Supabase secret
+// METADAY_ALLOWED_ORIGINS (comma-separated exact origins).
+const defaultAllowedOrigins = [
+  "https://kauemr.github.io",
+  "http://localhost:5173",
+  "http://127.0.0.1:5173",
+];
+const allowedOrigins = new Set(
+  (Deno.env.get("METADAY_ALLOWED_ORIGINS") || defaultAllowedOrigins.join(","))
+    .split(",")
+    .map((origin) => origin.trim())
+    .filter(Boolean),
+);
+
+function getCorsHeaders(origin: string | null): Record<string, string> {
+  const headers: Record<string, string> = {
+    "Access-Control-Allow-Headers": "authorization, x-client-info, apikey, content-type",
+    "Access-Control-Allow-Methods": "POST, OPTIONS",
+    "Vary": "Origin",
+  };
+  if (origin && allowedOrigins.has(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+  }
+  return headers;
+}
 
 Deno.serve(async (req) => {
+  const origin = req.headers.get("Origin");
+  if (origin && !allowedOrigins.has(origin)) {
+    return new Response("Origem não permitida", {
+      status: 403,
+      headers: { "Vary": "Origin" },
+    });
+  }
+  const corsHeaders = getCorsHeaders(origin);
+
   if (req.method === "OPTIONS") {
-    return new Response("ok", { headers: corsHeaders });
+    return new Response(null, { status: 204, headers: corsHeaders });
   }
 
   try {
@@ -48,6 +78,12 @@ Deno.serve(async (req) => {
     }
     
     const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return new Response("Corpo da requisição inválido", {
+        status: 400,
+        headers: corsHeaders,
+      });
+    }
 
     if (body.action === "get-public-key") {
       return new Response(
@@ -73,9 +109,15 @@ Deno.serve(async (req) => {
       Deno.env.get("VAPID_PRIVATE_KEY")!,
     );
 
-    const title = String(body.title || "MetaDay");
-    const message = String(body.body || "Está na hora de conferir suas metas!");
-    const url = String(body.url || "/MetaDay/");
+    const title = typeof body.title === "string"
+      ? (body.title.trim().slice(0, 80) || "MetaDay")
+      : "MetaDay";
+    const message = typeof body.body === "string"
+      ? (body.body.trim().slice(0, 240) || "Está na hora de conferir suas metas!")
+      : "Está na hora de conferir suas metas!";
+    const url = typeof body.url === "string" && body.url.startsWith("/")
+      ? body.url.slice(0, 500)
+      : "/MetaDay/";
 
     const results = await Promise.all(
       (subscriptions || []).map(async (sub) => {
