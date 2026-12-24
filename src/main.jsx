@@ -3,6 +3,9 @@ import { createRoot } from 'react-dom/client';
 import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send, Menu, X, Sunrise, BookOpen, Heart, Clock3 } from 'lucide-react';
 import './style.css';
 import { supabase } from './lib/supabase.js';
+import { resolveAppUrl } from './lib/appUrl.js';
+
+const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 import { dateKey, today, dateOffset, lastSevenDays } from './lib/date.js';
 import { loadHabitHistory } from './services/habitHistory.js';
 import { urlBase64ToUint8Array } from './lib/push.js';
@@ -594,7 +597,7 @@ function App() {
       const normalizedEmail = email.trim().toLowerCase();
       const result = authMode === 'login'
         ? await supabase.auth.signInWithPassword({ email: normalizedEmail, password })
-        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: window.location.origin + import.meta.env.BASE_URL, data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
+        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: APP_URL, data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
       if (result.error) throw result.error;
       if (authMode === 'signup') {
         // Com a proteção contra enumeração de usuários ativada, o Supabase
@@ -614,7 +617,7 @@ function App() {
     setBusy(true);
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: window.location.origin + import.meta.env.BASE_URL
+        redirectTo: APP_URL
       });
       if (error) throw error;
       setAuthSuccess('Solicitação processada. Confira a caixa de entrada e a pasta de spam do e-mail informado para localizar o link de recuperação.');
