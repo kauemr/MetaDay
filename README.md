@@ -32,6 +32,7 @@ Aplicativo PWA de organização pessoal, hábitos, metas e rotina. Interface em 
 
 ```bash
 npm ci
+npm test
 npm run dev
 ```
 
