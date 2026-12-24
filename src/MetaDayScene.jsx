@@ -3,7 +3,7 @@ import React from 'react';
 const SceneShell = ({ children, className = '' }) => (
   <div className={`md-scene md-scene-${className}`} aria-hidden="true">
     <div className="md-scene-light" />
-    <svg viewBox="0 0 560 340" role="presentation" focusable="false">{children}</svg>
+    <svg viewBox="0 0 560 340" preserveAspectRatio="xMidYMid meet" shapeRendering="geometricPrecision" textRendering="geometricPrecision" role="presentation" focusable="false">{children}</svg>
     <div className="md-scene-floor" />
   </div>
 );
@@ -15,7 +15,10 @@ function HydrationScene({ percent = 45 }) {
       <linearGradient id="h-shirt" x2="1" y2="1"><stop stopColor="#75d99a"/><stop offset=".5" stopColor="#258451"/><stop offset="1" stopColor="#123e2a"/></linearGradient>
       <linearGradient id="h-glass" x2="1"><stop stopColor="#e7fff7" stopOpacity=".28"/><stop offset=".45" stopColor="#a7f4e9" stopOpacity=".72"/><stop offset="1" stopColor="#4bafa0" stopOpacity=".22"/></linearGradient>
       <linearGradient id="h-water" x2="0" y2="1"><stop stopColor="#b8fff1"/><stop offset="1" stopColor="#39b8ae"/></linearGradient>
-      <radialGradient id="h-skin-light" cx="30%" cy="20%"><stop stopColor="#ffe1c4"/><stop offset="1" stopColor="#d99570" stopOpacity="0"/></radialGradient>
+      <radialGradient id="h-skin-light" cx="30%" cy="20%"><stop stopColor="#fff0dc" stopOpacity=".96"/><stop offset=".36" stopColor="#f0b994" stopOpacity=".55"/><stop offset="1" stopColor="#d99570" stopOpacity="0"/></radialGradient>
+      <linearGradient id="h-skin-shadow" x1="0" y1="0" x2="1" y2="0"><stop stopColor="#6f4034" stopOpacity=".0"/><stop offset=".72" stopColor="#713f35" stopOpacity=".38"/><stop offset="1" stopColor="#4e302b" stopOpacity=".48"/></linearGradient>
+      <linearGradient id="h-glass-rim" x2="0" y2="1"><stop stopColor="#fff" stopOpacity=".95"/><stop offset=".45" stopColor="#d7fff5" stopOpacity=".28"/><stop offset="1" stopColor="#7dd8c9" stopOpacity=".08"/></linearGradient>
+      <radialGradient id="h-glass-caustic"><stop stopColor="#fff" stopOpacity=".72"/><stop offset="1" stopColor="#b9fff2" stopOpacity="0"/></radialGradient>
       <filter id="h-shadow" x="-40%" y="-40%" width="180%" height="190%"><feGaussianBlur stdDeviation="9"/></filter>
     </defs>
     <ellipse cx="290" cy="294" rx="150" ry="22" fill="#020906" opacity=".55" filter="url(#h-shadow)"/>
@@ -24,12 +27,18 @@ function HydrationScene({ percent = 45 }) {
       <path d="M164 300c7-61 25-100 73-117 26-10 77-9 102 4 43 23 59 62 67 113H164Z" fill="url(#h-shirt)" stroke="#8ce8ad" strokeOpacity=".35" strokeWidth="2"/>
       <path d="M214 198c18 21 46 32 74 31 24-1 43-12 57-27l17 17c-22 34-51 50-83 50-34 0-66-18-83-48Z" fill="#b6f2c7" opacity=".14"/>
       <path d="M245 151c2 18 0 32-11 44 16 21 44 32 67 31 23-2 40-15 50-34-16-9-22-24-22-47Z" fill="url(#h-skin)"/>
+      <path d="M244 159c8 19 21 30 39 35 22 7 44 0 60-15-8 26-29 44-57 46-24-1-43-12-58-30 10-12 15-22 16-36Z" fill="url(#h-skin-shadow)" opacity=".52"/>
       <path d="M238 104c3-40 34-63 70-57 34 6 49 37 42 72-5 27-25 53-49 55-32 3-65-31-63-70Z" fill="url(#h-skin)" stroke="#ffd8bd" strokeOpacity=".22" strokeWidth="2"/>
       <path d="M237 112c-8-36 5-71 37-83 31-12 69 2 82 34 5 12 5 26 1 40-8-16-18-25-34-31-18 17-47 24-79 22l-7 18Z" fill="#1c2822"/>
       <path d="M246 81c11-31 41-47 70-38 16 5 27 16 34 30-21-8-43-7-62 3-14 7-28 10-42 5Z" fill="#34443a"/>
       <path d="M303 127c9 4 18 3 25-2" fill="none" stroke="#6d3f34" strokeWidth="3" strokeLinecap="round"/>
       <path d="M327 143c7 3 13 2 18-2" fill="none" stroke="#9e5c4d" strokeWidth="2.5" strokeLinecap="round"/>
-      <ellipse cx="287" cy="91" rx="40" ry="25" fill="url(#h-skin-light)" opacity=".48"/>
+      <path d="M344 124c-4 5-6 10-5 15" fill="none" stroke="#9c5e4d" strokeWidth="2" strokeLinecap="round" opacity=".65"/>
+      <path d="M303 111c5-3 10-3 15-1" fill="none" stroke="#593d35" strokeWidth="2.2" strokeLinecap="round"/>
+      <circle cx="313" cy="113" r="2.4" fill="#252d28"/><circle cx="314" cy="112" r=".8" fill="#fff"/>
+      <path d="M331 119c4-2 8-2 11 0" fill="none" stroke="#593d35" strokeWidth="2" strokeLinecap="round"/>
+      <ellipse cx="287" cy="91" rx="48" ry="36" fill="url(#h-skin-light)" opacity=".58"/>
+      <path d="M250 135c9 17 22 27 39 31" fill="none" stroke="#ffe2c8" strokeOpacity=".42" strokeWidth="3" strokeLinecap="round"/>
       <path d="M353 111c10 4 14 13 10 21-3 6-10 8-17 5" fill="none" stroke="#b87559" strokeWidth="5" strokeLinecap="round"/>
       <path d="M353 117c4-3 8-2 10 1" stroke="#f3c09e" strokeWidth="2" strokeLinecap="round"/>
       <path d="M199 230c29 17 59 22 87 20" stroke="#a5f0bd" strokeOpacity=".28" strokeWidth="3" fill="none"/>
@@ -43,9 +52,13 @@ function HydrationScene({ percent = 45 }) {
       <path d="M410 90h48l-6 92c-1 10-8 16-18 16h-2c-10 0-17-6-18-16Z" fill="url(#h-glass)" stroke="#d9fff5" strokeWidth="3" strokeOpacity=".9"/>
       <path d="M416 133h37l-3 48c-1 7-5 11-13 11h-4c-8 0-12-4-13-11Z" fill="url(#h-water)" opacity=".92"/>
       <path d="M416 133c9 6 27 6 37 0" fill="none" stroke="#e6fff9" strokeWidth="2.5"/>
-      <path d="M421 101l-3 70" stroke="#fff" strokeOpacity=".7" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M421 101l-3 70" stroke="#fff" strokeOpacity=".86" strokeWidth="4" strokeLinecap="round"/>
+      <path d="M428 103l-2 47" stroke="#fff" strokeOpacity=".34" strokeWidth="1.5" strokeLinecap="round"/>
+      <path d="M411 129c13 4 31 4 47 0" fill="none" stroke="url(#h-glass-rim)" strokeWidth="3"/>
+      <ellipse cx="433" cy="169" rx="14" ry="24" fill="url(#h-glass-caustic)" opacity=".28"/>
       <path d="M447 108l-3 25" stroke="#fff" strokeOpacity=".42" strokeWidth="2" strokeLinecap="round"/>
-      <ellipse cx="434" cy="91" rx="24" ry="5" fill="#e8fff8" fillOpacity=".55" stroke="#fff" strokeOpacity=".8"/>
+      <ellipse cx="434" cy="91" rx="24" ry="5" fill="url(#h-glass-rim)" fillOpacity=".8" stroke="#fff" strokeOpacity=".9" strokeWidth="1.5"/>
+      <ellipse cx="434" cy="91" rx="19" ry="2.2" fill="#f5fffb" fillOpacity=".5"/>
       <path d="M435 80c-7-10 8-14 1-24" stroke="#8cebd7" strokeWidth="3" fill="none" strokeLinecap="round" className="h-water-drop"/>
     </g>
     <g className="h-particles" fill="#a6f5d4"><circle cx="112" cy="116" r="3"/><circle cx="456" cy="224" r="4"/><circle cx="150" cy="213" r="2"/><circle cx="393" cy="65" r="2.5"/></g>
@@ -57,7 +70,9 @@ function HabitsScene({ completed = 2, total = 4 }) {
     <defs>
       <linearGradient id="b-cover" x2="1" y2="1"><stop stopColor="#6fe09a"/><stop offset=".45" stopColor="#27784b"/><stop offset="1" stopColor="#123b29"/></linearGradient>
       <linearGradient id="b-paper" x2="1" y2="1"><stop stopColor="#f5fff7"/><stop offset="1" stopColor="#b8d8c2"/></linearGradient>
-      <linearGradient id="b-page" x2="0" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#d9eadf"/></linearGradient>
+      <linearGradient id="b-page" x2="0" y2="1"><stop stopColor="#fff"/><stop offset=".52" stopColor="#edf8ef"/><stop offset="1" stopColor="#c3ddca"/></linearGradient>
+      <linearGradient id="b-leather" x2="1" y2="1"><stop stopColor="#9af0b3"/><stop offset=".35" stopColor="#3b9b60"/><stop offset="1" stopColor="#0c2c1c"/></linearGradient>
+      <linearGradient id="b-page-edge" x2="0" y2="1"><stop stopColor="#fff"/><stop offset="1" stopColor="#9fc8aa"/></linearGradient>
       <filter id="b-shadow"><feGaussianBlur stdDeviation="9"/></filter>
     </defs>
     <ellipse cx="284" cy="291" rx="176" ry="22" fill="#020906" opacity=".55" filter="url(#b-shadow)"/>
@@ -65,8 +80,11 @@ function HabitsScene({ completed = 2, total = 4 }) {
       <path d="M46 55 218 22l157 46-172 61Z" fill="#0a2418" opacity=".8" transform="translate(0 18)"/>
       <path d="M218 22 375 68v178l-157-54Z" fill="url(#b-paper)" stroke="#e4fff0" strokeWidth="2"/>
       <path d="M46 55 218 22v170L46 230Z" fill="url(#b-cover)" stroke="#a4eeb9" strokeOpacity=".6" strokeWidth="2"/>
+      <path d="M50 60 214 29v7L54 68v151l-8 11Z" fill="url(#b-leather)" opacity=".7"/>
+      <path d="M63 72 204 46" stroke="#e3ffe9" strokeOpacity=".42" strokeWidth="1.5"/>
       <path d="M57 66 211 38v142L57 208Z" fill="url(#b-page)" stroke="#d8efe0" strokeWidth="2"/>
       <path d="M228 38 364 78v143l-136-39Z" fill="#f4fff6" stroke="#d6eadb" strokeWidth="2"/>
+      <path d="m232 44 126 37v131l-126-37Z" fill="none" stroke="url(#b-page-edge)" strokeWidth="2" opacity=".8"/>
       <path d="M218 24v168" stroke="#17452e" strokeWidth="7"/>
       <path d="M74 86 190 65M74 108 190 87M74 130 190 109" stroke="#a4c9af" strokeWidth="3" strokeLinecap="round"/>
       <g className="b-checks" stroke="#168d51" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" fill="none">

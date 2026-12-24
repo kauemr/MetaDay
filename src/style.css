@@ -3345,3 +3345,17 @@ body::after{
 .hydration-scene .md-scene>svg{width:min(100%,520px)}
 @media(max-width:700px){.metaday-area-art{min-height:210px}.metaday-area-art .md-scene{height:190px;min-height:190px}.hydration-scene,.hydration-scene .md-scene{height:210px;min-height:210px}}
 @media(prefers-reduced-motion:reduce){.md-scene-hydration .h-person,.md-scene-hydration .h-drinking-arm,.md-scene-hydration .h-glass-group{animation:none!important;transition:none!important}.g-goal-label{opacity:1}}
+
+
+/* Premium crisp rendering: keep detail sharp and reserve blur for ambient light only. */
+.md-scene{overflow:visible;isolation:isolate;filter:none!important;backface-visibility:hidden;-webkit-font-smoothing:antialiased}
+.md-scene>svg{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 16px 18px rgba(0,0,0,.24))!important;shape-rendering:geometricPrecision;text-rendering:geometricPrecision;transform:translateZ(0);backface-visibility:hidden}
+.md-scene-light{filter:blur(18px);opacity:.7;pointer-events:none}
+.md-scene-floor{filter:blur(10px);opacity:.72}
+.md-scene-hydration>svg{max-width:560px}
+.md-scene-hydration .h-person,.md-scene-hydration .h-drinking-arm,.md-scene-hydration .h-glass-group{transform-box:view-box}
+.md-scene-habits .b-book{filter:drop-shadow(0 10px 8px rgba(0,0,0,.2))}
+.md-scene-goals .g-ring{filter:drop-shadow(0 7px 8px rgba(0,0,0,.24))}
+.md-scene-planner .p-calendar{filter:drop-shadow(0 10px 9px rgba(0,0,0,.2))}
+.md-scene-evolution .e-bars{filter:drop-shadow(0 5px 5px rgba(0,0,0,.18))}
+@media(max-width:700px){.md-scene>svg{filter:drop-shadow(0 10px 12px rgba(0,0,0,.22))!important}}
