@@ -1,41 +1,12 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { createClient } from '@supabase/supabase-js';
 import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flame, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send, Menu, X, Sunrise, BookOpen, Heart, Clock3 } from 'lucide-react';
 import './style.css';
-
-const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
-const supabase = supabaseUrl && supabaseKey ? createClient(supabaseUrl, supabaseKey) : null;
-const dateKey = (date) => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
-const today = () => dateKey(new Date());
-const dateOffset = (days, reference = today()) => { const d = new Date(reference + 'T12:00:00'); d.setDate(d.getDate() - days); return dateKey(d); };
-const lastSevenDays = (reference = today()) => Array.from({ length: 7 }, (_, i) => dateOffset(6 - i, reference));
-const statsHistoryStart = (reference = today()) => dateOffset(366, reference);
-async function loadHabitHistory(reference) {
-  const start = statsHistoryStart(reference);
-  const rows = [];
-  for (let offset = 0; ; offset += 1000) {
-    const result = await supabase.from('habit_completions')
-      .select('habit_id, completed_on')
-      .gte('completed_on', start)
-      .lte('completed_on', reference)
-      .order('completed_on', { ascending: false })
-      .range(offset, offset + 999);
-    if (result.error) return result;
-    rows.push(...(result.data || []));
-    if (!result.data || result.data.length < 1000) break;
-  }
-  return { data: rows, error: null };
-}
-const starter = { habits: [{ id: 'h1', title: 'Beber água ao acordar', completed: false }, { id: 'h2', title: 'Planejar meu dia', completed: false }], goals: [{ id: 'g1', title: 'Concluir uma tarefa importante', completed: false }], water: 0, target: 2000 };
-
-function urlBase64ToUint8Array(base64String) {
-  const padding = '='.repeat((4 - base64String.length % 4) % 4);
-  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
-  const raw = atob(base64);
-  return Uint8Array.from([...raw].map(char => char.charCodeAt(0)));
-}
+import { supabase } from './lib/supabase.js';
+import { dateKey, today, dateOffset, lastSevenDays } from './lib/date.js';
+import { loadHabitHistory } from './services/habitHistory.js';
+import { urlBase64ToUint8Array } from './lib/push.js';
+import { MIN_LOGIN_PASSWORD_LENGTH, MIN_NEW_PASSWORD_LENGTH, isNewPasswordValid } from './lib/authPolicy.js';
 
 function readDemo() {
   try {
@@ -253,14 +224,30 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return;
-    supabase.auth.getSession().then(({ data: d }) => { setSession(d.session); if (d.session) setMode('cloud'); });
+    let active = true;
+    supabase.auth.getSession()
+      .then(({ data: d, error }) => {
+        if (!active) return;
+        if (error) {
+          setAuthError('Não foi possível verificar sua sessão. Atualize a página para tentar novamente.');
+          return;
+        }
+        setSession(d.session);
+        if (d.session) setMode('cloud');
+      })
+      .catch(() => {
+        if (active) setAuthError('Não foi possível verificar sua sessão. Confira sua conexão.');
+      });
     const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setAuthMode('recovery');
       if (next) setMode('cloud');
       else setMode('auth');
     });
-    return () => listener.subscription.unsubscribe();
+    return () => {
+      active = false;
+      listener.subscription.unsubscribe();
+    };
   }, []);
 
   useEffect(() => {
@@ -597,6 +584,10 @@ function App() {
   async function authenticate(e) {
     e.preventDefault(); setAuthError(''); setAuthSuccess('');
     if (authMode === 'signup' && !termsAccepted) { setAuthError('Para criar sua conta, você precisa ler e aceitar os Termos de uso.'); return; }
+    if (authMode === 'signup' && !isNewPasswordValid(password)) {
+      setAuthError(`A senha precisa ter pelo menos ${MIN_NEW_PASSWORD_LENGTH} caracteres.`);
+      return;
+    }
     setBusy(true);
     try {
       const normalizedEmail = email.trim().toLowerCase();
@@ -632,7 +623,7 @@ function App() {
 
   async function updatePassword(e) {
     e.preventDefault(); setAuthError(''); setAuthSuccess('');
-    if (password.length < 6) { setAuthError('A nova senha precisa ter pelo menos 6 caracteres.'); return; }
+    if (!isNewPasswordValid(password)) { setAuthError(`A nova senha precisa ter pelo menos ${MIN_NEW_PASSWORD_LENGTH} caracteres.`); return; }
     setBusy(true);
     try {
       const { error } = await supabase.auth.updateUser({ password });
@@ -993,7 +984,7 @@ function App() {
 
   async function changeAccountPassword(e) {
     e.preventDefault();
-    if (accountPassword.length < 6) { setAccountError('A senha precisa ter pelo menos 6 caracteres.'); return; }
+    if (!isNewPasswordValid(accountPassword)) { setAccountError(`A senha precisa ter pelo menos ${MIN_NEW_PASSWORD_LENGTH} caracteres.`); return; }
     setAccountBusy(true); setAccountMessage(''); setAccountError('');
     try {
       const { error } = await supabase.auth.updateUser({ password: accountPassword });
@@ -1074,11 +1065,11 @@ function App() {
 
   if (authMode === 'forgot' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">RECUPERAÇÃO DE ACESSO</p><h1>Vamos recuperar sua conta.</h1><p className="muted">Informe o e-mail cadastrado. Enviaremos um link para você criar uma nova senha.</p><form onSubmit={e=>{e.preventDefault();sendPasswordReset()}}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><button className="primary full" disabled={busy}>{busy?'Enviando...':'Enviar link de recuperação'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}<button className="text-button muted" onClick={()=>{setAuthMode('login');setAuthError('');setAuthSuccess('')}}>Voltar para o login</button></div></main>;
 
-  if (authMode === 'recovery' && supabase && user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">SEGURANÇA DA CONTA</p><h1>Crie uma nova senha.</h1><p className="muted">Escolha uma senha nova para voltar a acessar sua conta MetaDay.</p><form onSubmit={updatePassword}><label>Nova senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label><button className="primary full" disabled={busy}>{busy?'Salvando...':'Atualizar senha'}</button></form>{authError && <p className="error">{authError}</p>}</div></main>;
+  if (authMode === 'recovery' && supabase && user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">SEGURANÇA DA CONTA</p><h1>Crie uma nova senha.</h1><p className="muted">Escolha uma senha nova para voltar a acessar sua conta MetaDay.</p><form onSubmit={updatePassword}><label>Nova senha<input type="password" required minLength={MIN_NEW_PASSWORD_LENGTH} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`}/></label><button className="primary full" disabled={busy}>{busy?'Salvando...':'Atualizar senha'}</button></form>{authError && <p className="error">{authError}</p>}</div></main>;
 
   if (!supabase && mode === 'config-error') return <main className="auth-page"><div className="auth-card config-error-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">METADAY</p><h1>Estamos preparando seu acesso.</h1><p className="muted">Não foi possível conectar o serviço de contas. Seus dados pessoais não serão carregados neste modo. Tente atualizar a página ou use a demonstração para conhecer o aplicativo.</p><button className="primary full" onClick={()=>window.location.reload()}>Tentar novamente</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
-  if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength="6" value={password} onChange={e=>setPassword(e.target.value)} placeholder="Mínimo de 6 caracteres"/></label>{authMode==='signup'&&<div className="terms-accept"><label className="terms-checkbox"><input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)}/><span>Li e aceito os <a href="#signup-terms" onClick={e=>{e.preventDefault();document.getElementById('signup-terms')?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('signup-terms')?.toggleAttribute('open')}}>Termos de uso</a> do MetaDay.</span></label><details id="signup-terms"><summary>Ler os termos antes de aceitar</summary><div className="signup-terms-copy"><p><strong>1. Conta e acesso.</strong> Informe dados verdadeiros, mantenha sua senha em segurança e use sua conta pessoalmente.</p><p><strong>2. Uso do aplicativo.</strong> O MetaDay ajuda a organizar hábitos, metas e rotina. As informações são gerais e não substituem orientação profissional especializada.</p><p><strong>3. Dados e privacidade.</strong> Os dados informados e registros criados são usados para oferecer e manter os recursos do aplicativo, conforme a Central de Privacidade e Segurança.</p><p><strong>4. Disponibilidade e responsabilidade.</strong> O serviço pode receber atualizações ou ficar temporariamente indisponível. Não use o aplicativo para atividades ilegais, abusivas ou que prejudiquem outras pessoas.</p><p><strong>5. Plano Premium.</strong> Recursos pagos e cobrança ainda não estão disponíveis. Se forem lançados, preço, condições e cancelamento serão informados antes da contratação.</p><p><strong>6. Encerramento e atualizações.</strong> Você pode solicitar a exclusão da conta nas configurações. Estes termos podem ser atualizados; mudanças relevantes serão comunicadas no aplicativo.</p><p>Ao marcar a caixa, você confirma que leu e aceita estes Termos de uso.</p></div></details></div>}<button className="primary full" disabled={busy || (authMode==='signup' && !termsAccepted)}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
+  if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark"><Activity/></div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength={authMode==='signup'?MIN_NEW_PASSWORD_LENGTH:MIN_LOGIN_PASSWORD_LENGTH} autoComplete={authMode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder={authMode==='signup'?`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`:'Sua senha'}/></label>{authMode==='signup'&&<div className="terms-accept"><label className="terms-checkbox"><input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)}/><span>Li e aceito os <a href="#signup-terms" onClick={e=>{e.preventDefault();document.getElementById('signup-terms')?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('signup-terms')?.toggleAttribute('open')}}>Termos de uso</a> do MetaDay.</span></label><details id="signup-terms"><summary>Ler os termos antes de aceitar</summary><div className="signup-terms-copy"><p><strong>1. Conta e acesso.</strong> Informe dados verdadeiros, mantenha sua senha em segurança e use sua conta pessoalmente.</p><p><strong>2. Uso do aplicativo.</strong> O MetaDay ajuda a organizar hábitos, metas e rotina. As informações são gerais e não substituem orientação profissional especializada.</p><p><strong>3. Dados e privacidade.</strong> Os dados informados e registros criados são usados para oferecer e manter os recursos do aplicativo, conforme a Central de Privacidade e Segurança.</p><p><strong>4. Disponibilidade e responsabilidade.</strong> O serviço pode receber atualizações ou ficar temporariamente indisponível. Não use o aplicativo para atividades ilegais, abusivas ou que prejudiquem outras pessoas.</p><p><strong>5. Plano Premium.</strong> Recursos pagos e cobrança ainda não estão disponíveis. Se forem lançados, preço, condições e cancelamento serão informados antes da contratação.</p><p><strong>6. Encerramento e atualizações.</strong> Você pode solicitar a exclusão da conta nas configurações. Estes termos podem ser atualizados; mudanças relevantes serão comunicadas no aplicativo.</p><p>Ao marcar a caixa, você confirma que leu e aceita estes Termos de uso.</p></div></details></div>}<button className="primary full" disabled={busy || (authMode==='signup' && !termsAccepted)}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className={`app-shell page-${activePage}`}>
     <header className="topbar"><a className="brand" href="#" onClick={e=>{e.preventDefault();setActivePage('home')}}><span className="brand-mark"><Activity size={20}/></span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Seções do aplicativo">{[{id:'home',label:'Início'},{id:'day',label:'Meu dia'},{id:'habits',label:'Hábitos'},{id:'goals',label:'Metas'},{id:'wellbeing',label:'Bem-estar'},{id:'routines',label:'Rotinas'},{id:'evolution',label:'Evolução'}].map(page=><button type="button" key={page.id} className={activePage===page.id?'active':''} aria-current={activePage===page.id?'page':undefined} onClick={()=>{setActivePage(page.id);setMenuOpen(false)}}>{page.label}</button>)}</nav><button type="button" className="menu-toggle" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={()=>setMenuOpen(open=>!open)}>{menuOpen?<X size={21}/>:<Menu size={21}/>}</button></header>
@@ -1125,7 +1116,7 @@ function App() {
         <div className="account-modal-heading"><span className="account-avatar"><UserRound size={23}/></span><div><p className="eyebrow">CONFIGURAÇÕES</p><h2 id="account-title">Minha conta</h2></div></div>
         <div className="account-summary"><div><span>PLANO ATUAL</span><strong className={plan==='premium'?'account-premium':''}>{plan==='premium'?'✦ Premium':'Free'}</strong></div><div><span>E-MAIL CADASTRADO</span><strong className="account-email">{user?.email || 'Não disponível'}</strong></div></div>
         <form className="account-form" onSubmit={saveProfile}><label>Nome de exibição<input type="text" value={profileName} onChange={e=>setProfileName(e.target.value)} maxLength="60" placeholder="Como devemos chamar você?"/></label><button className="primary full" disabled={accountBusy || !profileName.trim()}>{accountBusy?'Salvando...':'Salvar nome'}</button></form>
-        <form className="account-form account-password-form" onSubmit={changeAccountPassword}><label>Alterar senha<input type="password" value={accountPassword} onChange={e=>setAccountPassword(e.target.value)} minLength="6" placeholder="Nova senha (mínimo 6 caracteres)"/></label><button className="secondary full" disabled={accountBusy || accountPassword.length<6}>{accountBusy?'Salvando...':'Atualizar senha'}</button></form>
+        <form className="account-form account-password-form" onSubmit={changeAccountPassword}><label>Alterar senha<input type="password" autoComplete="new-password" value={accountPassword} onChange={e=>setAccountPassword(e.target.value)} minLength={MIN_NEW_PASSWORD_LENGTH} placeholder={`Nova senha (mínimo ${MIN_NEW_PASSWORD_LENGTH} caracteres)`}/></label><button className="secondary full" disabled={accountBusy || !isNewPasswordValid(accountPassword)}>{accountBusy?'Salvando...':'Atualizar senha'}</button></form>
         {accountError && <p className="error account-feedback">{accountError}</p>}{accountMessage && <p className="auth-success account-feedback">{accountMessage}</p>}
         <p className="account-footnote">Seus dados de conta são protegidos pelo serviço de autenticação do MetaDay.</p>
         <div className="legal-entry">
