@@ -3315,3 +3315,33 @@ body::after{
 @keyframes e-line{0%,15%{stroke-dashoffset:420}60%,100%{stroke-dashoffset:0}}
 @media(max-width:700px){.md-scene{height:220px;min-height:190px}.md-scene>svg{width:108%}.md-scene-hydration .h-glass-group{animation-duration:7.5s}.md-scene-hydration .h-drinking-arm{animation-duration:7.5s}}
 @media(prefers-reduced-motion:reduce){.md-scene *{animation:none!important;transition:none!important}.md-scene-evolution .e-line{stroke-dashoffset:0}}
+
+
+/* Hover reveals: the scene should respond to intent, not merely sway. */
+.metaday-area-art{display:block;min-height:244px;padding:8px 12px 28px;transition:border-color .35s ease,background .35s ease,box-shadow .35s ease}
+.metaday-area-art .md-scene{width:100%;height:218px;min-height:218px}
+.metaday-area-art>span{position:absolute;right:14px;bottom:10px;max-width:none;opacity:.72;transition:opacity .3s ease,transform .3s ease}
+.metaday-area-art:hover{border-color:rgba(119,226,157,.48);background:radial-gradient(ellipse at 50% 45%,rgba(55,190,111,.16),transparent 68%),linear-gradient(130deg,rgba(255,255,255,.035),rgba(55,190,111,.045));box-shadow:0 18px 38px rgba(0,0,0,.22),0 0 28px rgba(71,205,125,.08)}
+.metaday-area-art:hover>span{opacity:1;transform:translateY(-2px);color:#c8f7d6}
+.md-scene-hydration .h-person{animation:none}
+.md-scene-hydration .h-drinking-arm,.md-scene-hydration .h-glass-group{animation:none;transition:transform .8s cubic-bezier(.2,.8,.2,1)}
+.md-scene-hydration .h-glass-group{transform-origin:50% 100%}
+.md-scene-hydration .h-water-drop{opacity:0;animation:none}
+@media(hover:hover) and (pointer:fine){
+ .hydration-scene:hover .md-scene-hydration .h-person{animation:h-breathe 2.8s ease-in-out infinite}
+ .hydration-scene:hover .md-scene-hydration .h-drinking-arm{animation:h-lift-arm 2.8s cubic-bezier(.42,0,.2,1) 1 both}
+ .hydration-scene:hover .md-scene-hydration .h-glass-group{animation:h-lift-glass 2.8s cubic-bezier(.42,0,.2,1) 1 both}
+ .hydration-scene:hover .md-scene-hydration .h-water-drop{animation:h-drop 1.8s ease-in-out 1}
+ .goals-art:hover .g-goal-label{animation:g-label-reveal .55s cubic-bezier(.2,.8,.2,1) both}
+ .goals-art:hover .g-goal-label-2{animation-delay:.1s}
+ .goals-art:hover .g-goal-label-3{animation-delay:.2s}
+ .habits-art:hover .b-turn-page{animation:b-page-turn 1.3s ease-in-out 1}
+ .habits-art:hover .b-checks{animation:b-check-draw 1.5s ease-in-out 1}
+}
+.g-goal-label{opacity:0;transform-box:fill-box;transform-origin:center;pointer-events:none}
+@keyframes g-label-reveal{from{opacity:0;transform:translateY(12px) scale(.92)}to{opacity:1;transform:translateY(0) scale(1)}}
+.hydration-scene{float:none;width:100%;height:244px;margin:6px 0 12px;clear:both}
+.hydration-scene .md-scene{width:100%;height:244px;min-height:244px}
+.hydration-scene .md-scene>svg{width:min(100%,520px)}
+@media(max-width:700px){.metaday-area-art{min-height:210px}.metaday-area-art .md-scene{height:190px;min-height:190px}.hydration-scene,.hydration-scene .md-scene{height:210px;min-height:210px}}
+@media(prefers-reduced-motion:reduce){.md-scene-hydration .h-person,.md-scene-hydration .h-drinking-arm,.md-scene-hydration .h-glass-group{animation:none!important;transition:none!important}.g-goal-label{opacity:1}}

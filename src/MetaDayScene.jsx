@@ -83,7 +83,7 @@ function HabitsScene({ completed = 2, total = 4 }) {
   </SceneShell>;
 }
 
-function GoalsScene({ count = 2 }) {
+function GoalsScene({ count = 2, goals = [] }) {
   return <SceneShell className="goals">
     <defs><linearGradient id="g-target" x2="1" y2="1"><stop stopColor="#9df2b7"/><stop offset="1" stopColor="#23764a"/></linearGradient><filter id="g-shadow"><feGaussianBlur stdDeviation="10"/></filter></defs>
     <ellipse cx="280" cy="290" rx="150" ry="20" fill="#020906" opacity=".5" filter="url(#g-shadow)"/>
@@ -93,6 +93,7 @@ function GoalsScene({ count = 2 }) {
     <g className="g-arrow"><path d="m278 117 88-91" stroke="#e5ffd9" strokeWidth="7" strokeLinecap="round"/><path d="m340 25 28 1-1 28" stroke="#e5ffd9" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" fill="none"/></g>
     <g className="g-flag"><path d="M380 56V15" stroke="#d9fce4" strokeWidth="4"/><path d="M382 17h52l-14 16 14 16h-52Z" fill="#65d995" stroke="#d9ffe7" strokeWidth="2"/></g>
     <circle cx="150" cy="90" r="4" fill="#b8ffd0"/><circle cx="424" cy="200" r="3" fill="#b8ffd0"/>
+    <g className="g-goal-labels">{goals.slice(0, 3).map((goal, index) => <g className={`g-goal-label g-goal-label-${index + 1}`} key={goal.id || goal.title || index} transform={`translate(${index === 1 ? 300 : index === 2 ? 52 : 58} ${index === 1 ? 236 : index === 2 ? 48 : 26})`}><rect width="168" height="34" rx="10" fill="#0c2418" fillOpacity=".96" stroke="#8ce9a9" strokeOpacity=".7"/><circle cx="17" cy="17" r="5" fill="#78dfa0"/><text x="30" y="21" fill="#eaffef" fontSize="11" fontWeight="600">{String(goal.title || goal.name || "Meta").slice(0, 19)}</text></g>)}</g>
   </SceneShell>;
 }
 
@@ -135,10 +136,10 @@ function EvolutionScene() {
   </SceneShell>;
 }
 
-export default function MetaDayScene({ type, completed = 2, total = 4, percent = 45 }) {
+export default function MetaDayScene({ type, completed = 2, total = 4, percent = 45, goals = [] }) {
   if (type === 'hydration') return <HydrationScene percent={percent}/>;
   if (type === 'habits') return <HabitsScene completed={completed} total={total}/>;
-  if (type === 'goals') return <GoalsScene count={total}/>;
+  if (type === 'goals') return <GoalsScene count={total} goals={goals}/>;
   if (type === 'planner') return <PlannerScene/>;
   if (type === 'evolution') return <EvolutionScene/>;
   return null;
