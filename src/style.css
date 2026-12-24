@@ -2976,3 +2976,150 @@ body{
   }
   .primary::after,.routine-card-action::after,.water-actions button::after{display:none!important}
 }
+
+
+/* MetaDay — atmosfera 3D viva e ilustrações com profundidade */
+body{perspective:1400px}
+body::before,body::after{
+  content:"";
+  position:fixed;
+  inset:-18%;
+  z-index:0;
+  pointer-events:none;
+  transform-style:preserve-3d;
+  will-change:transform;
+}
+body::before{
+  opacity:.72;
+  background:
+    radial-gradient(ellipse 23rem 17rem at 16% 24%,rgba(74,207,126,.16),transparent 72%),
+    radial-gradient(ellipse 19rem 23rem at 83% 38%,rgba(49,150,94,.13),transparent 72%),
+    radial-gradient(ellipse 28rem 18rem at 62% 88%,rgba(105,220,145,.09),transparent 74%);
+  filter:blur(28px);
+  animation:md-3d-atmosphere-a 26s ease-in-out infinite alternate;
+}
+body::after{
+  opacity:.42;
+  background:
+    radial-gradient(ellipse 11rem 16rem at 32% 70%,rgba(112,226,155,.11),transparent 72%),
+    radial-gradient(ellipse 15rem 11rem at 91% 12%,rgba(85,190,121,.1),transparent 72%);
+  filter:blur(42px);
+  animation:md-3d-atmosphere-b 34s ease-in-out infinite alternate;
+}
+.app-shell,.auth-page{position:relative;z-index:1}
+.app-shell{transform-style:preserve-3d}
+.app-shell > .welcome,.app-shell > section,.app-shell > .content-grid{transform-style:preserve-3d}
+
+/* O cenário e os desenhos existentes passam a flutuar em um espaço 3D */
+.welcome-scene,.daily-plan-art,.routine-card-scene,.metaday-area-art,
+.hydration-scene,.evolution-art,.routine-story-visual,.premium-site-art{
+  transform-style:preserve-3d;
+  perspective:1100px;
+  backface-visibility:hidden;
+}
+.welcome-scene-image{
+  transform-origin:55% 55%;
+  transform:translate3d(0,0,22px) rotateY(-5deg) rotateX(2deg);
+  filter:drop-shadow(0 26px 28px rgba(0,0,0,.34));
+  animation:md-illustration-hover 10s ease-in-out infinite alternate;
+  transition:transform .7s cubic-bezier(.2,.7,.2,1),filter .7s;
+}
+.daily-plan-art img,.routine-card-scene img,.metaday-area-art img,
+.hydration-scene img,.evolution-art img{
+  transform:translate3d(0,0,18px) rotateY(-7deg) rotateX(3deg);
+  transform-origin:center;
+  transform-style:preserve-3d;
+  backface-visibility:hidden;
+  filter:drop-shadow(0 22px 25px rgba(0,0,0,.36)) drop-shadow(0 0 18px rgba(92,210,133,.12));
+  animation:md-artifact-float 8.5s ease-in-out infinite;
+  transition:transform .65s cubic-bezier(.2,.7,.2,1),filter .65s;
+}
+.daily-plan-art{filter:drop-shadow(0 18px 28px rgba(0,0,0,.16))}
+.routine-card-scene img{animation-delay:-2.2s}
+.metaday-area-art img{animation-delay:-3.8s}
+.hydration-scene img{animation:md-water-3d 7.5s ease-in-out infinite}
+.evolution-art img{animation-delay:-1.4s}
+.routine-story-visual{filter:drop-shadow(0 24px 30px rgba(0,0,0,.22))}
+.routine-story-visual>*{transform-style:preserve-3d}
+.premium-site-art{
+  transform:perspective(1100px) rotateX(2deg) rotateY(-5deg);
+  box-shadow:0 34px 80px rgba(0,0,0,.34),0 0 42px rgba(91,210,132,.08);
+  animation:md-premium-float 9s ease-in-out infinite alternate;
+}
+.premium-art-image{transform:translateZ(28px);filter:drop-shadow(0 22px 25px rgba(0,0,0,.3))}
+.premium-art-card{transform:translate3d(0,0,52px) rotateY(-3deg);box-shadow:0 24px 48px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.1)}
+.premium-art-glow{transform:translateZ(-20px) scale(1.18);filter:blur(10px);animation:md-glow-pulse 7s ease-in-out infinite alternate}
+.premium-art-orbit{transform-style:preserve-3d;animation:md-orbit-3d 16s linear infinite}
+.premium-art-orbit.orbit-b{animation-direction:reverse;animation-duration:22s}
+.focus-orb{transform:translateZ(24px);box-shadow:0 12px 28px rgba(50,165,91,.2),inset 0 1px rgba(255,255,255,.15);animation:md-orb-levitate 5.5s ease-in-out infinite}
+
+/* Camadas escuras com luz em movimento e parallax de profundidade */
+.stat-card,.panel,.routine-card,.insight-item,.plan-banner,.premium-showcase{
+  transform-style:preserve-3d;
+}
+.stat-card::after,.panel::after{
+  animation:md-panel-light 11s ease-in-out infinite alternate;
+}
+.stat-card:nth-child(2)::after,.panel:nth-child(2)::after{animation-delay:-3.5s}
+.stat-card:nth-child(3)::after,.panel:nth-child(3)::after{animation-delay:-7s}
+.panel-heading .heading-icon{filter:drop-shadow(0 0 10px rgba(112,226,155,.24));transition:transform .5s,filter .5s}
+.panel:hover .heading-icon{transform:translate3d(0,-3px,12px) rotateY(18deg);filter:drop-shadow(0 0 14px rgba(112,226,155,.42))}
+@media(hover:hover) and (pointer:fine){
+  .welcome-scene:hover .welcome-scene-image{
+    transform:translate3d(-8px,-5px,54px) rotateY(-1deg) rotateX(0) scale(1.045);
+    filter:drop-shadow(0 32px 34px rgba(0,0,0,.42)) drop-shadow(0 0 22px rgba(91,210,132,.16));
+  }
+  .daily-plan-art:hover img,.routine-card-scene:hover img,.metaday-area-art:hover img,
+  .hydration-scene:hover img,.evolution-art:hover img{
+    transform:translate3d(-3px,-7px,48px) rotateY(0) rotateX(0) scale(1.055);
+    filter:drop-shadow(0 30px 30px rgba(0,0,0,.4)) drop-shadow(0 0 24px rgba(91,210,132,.2));
+  }
+  .premium-site-art:hover{transform:perspective(1100px) rotateX(0) rotateY(0) translateY(-5px) scale(1.015)}
+}
+@keyframes md-3d-atmosphere-a{
+  0%{transform:translate3d(-2.5%,-1.5%,0) rotateX(4deg) rotateY(-5deg) scale(1)}
+  50%{transform:translate3d(1.5%,1%,30px) rotateX(-2deg) rotateY(3deg) scale(1.045)}
+  100%{transform:translate3d(3%,2%,-12px) rotateX(3deg) rotateY(6deg) scale(1.08)}
+}
+@keyframes md-3d-atmosphere-b{
+  from{transform:translate3d(2%,1%,-25px) rotateY(8deg) rotateZ(-2deg) scale(.96)}
+  to{transform:translate3d(-3%,-2%,35px) rotateY(-8deg) rotateZ(2deg) scale(1.08)}
+}
+@keyframes md-illustration-hover{
+  from{translate:0 4px;rotate:-.35deg}
+  to{translate:0 -9px;rotate:.45deg}
+}
+@keyframes md-artifact-float{
+  0%,100%{transform:translate3d(0,3px,18px) rotateY(-7deg) rotateX(3deg)}
+  50%{transform:translate3d(0,-8px,30px) rotateY(-3deg) rotateX(1deg)}
+}
+@keyframes md-water-3d{
+  0%,100%{transform:translate3d(0,3px,20px) rotateY(-5deg) rotateX(2deg)}
+  50%{transform:translate3d(0,-7px,34px) rotateY(4deg) rotateX(-1deg)}
+}
+@keyframes md-premium-float{
+  from{transform:perspective(1100px) rotateX(3deg) rotateY(-6deg) translate3d(0,5px,0)}
+  to{transform:perspective(1100px) rotateX(-1deg) rotateY(3deg) translate3d(0,-7px,18px)}
+}
+@keyframes md-glow-pulse{from{opacity:.48;scale:.94}to{opacity:.9;scale:1.12}}
+@keyframes md-orbit-3d{from{rotate:0 1 0 0deg}to{rotate:0 1 0 360deg}}
+@keyframes md-orb-levitate{0%,100%{transform:translate3d(0,0,24px) rotateY(-8deg)}50%{transform:translate3d(0,-7px,34px) rotateY(8deg)}}
+@keyframes md-panel-light{from{transform:translate3d(-10px,0,0) scale(.92);opacity:.55}to{transform:translate3d(12px,8px,0) scale(1.18);opacity:1}}
+@media(max-width:700px){
+  body::before,body::after{inset:-8%;opacity:.55;filter:blur(36px)}
+  .welcome-scene-image{transform:translate3d(0,0,12px) rotateY(-2deg);animation-duration:13s}
+  .daily-plan-art img,.routine-card-scene img,.metaday-area-art img,.hydration-scene img,.evolution-art img{transform:translate3d(0,0,10px) rotateY(-3deg);animation-duration:10s}
+  .premium-site-art{transform:none;animation-duration:12s}
+  .premium-art-card{transform:translate3d(0,0,18px)}
+}
+@media(prefers-reduced-motion:reduce){
+  body::before,body::after,.welcome-scene-image,.daily-plan-art img,.routine-card-scene img,
+  .metaday-area-art img,.hydration-scene img,.evolution-art img,.premium-site-art,
+  .premium-art-glow,.premium-art-orbit,.focus-orb,.stat-card::after,.panel::after{
+    animation:none!important;
+  }
+  .welcome-scene-image,.daily-plan-art img,.routine-card-scene img,.metaday-area-art img,
+  .hydration-scene img,.evolution-art img,.premium-site-art,.premium-art-card,.focus-orb{
+    transform:none!important;
+  }
+}
