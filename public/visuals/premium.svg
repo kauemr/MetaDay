@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" fill="none">
+<defs>
+ <radialGradient id="halo"><stop stop-color="#d8bb7d" stop-opacity=".3"/><stop offset="1" stop-color="#d8bb7d" stop-opacity="0"/></radialGradient>
+ <linearGradient id="gold" x1="130" y1="80" x2="590" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#f2dfb6"/><stop offset=".5" stop-color="#b08d55"/><stop offset="1" stop-color="#51412b"/></linearGradient>
+ <linearGradient id="glass" x1="190" y1="105" x2="530" y2="385" gradientUnits="userSpaceOnUse"><stop stop-color="#4b4130" stop-opacity=".96"/><stop offset="1" stop-color="#171618" stop-opacity=".98"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="24"/></filter>
+</defs>
+<circle cx="370" cy="238" r="218" fill="url(#halo)"/>
+<ellipse cx="364" cy="418" rx="220" ry="30" fill="#000" fill-opacity=".42" filter="url(#shadow)"/>
+<g transform="translate(85 50) rotate(-8 250 190)">
+ <rect x="54" y="70" width="356" height="270" rx="22" fill="#171618" stroke="#d8bb7d" stroke-opacity=".25" stroke-width="2" transform="translate(32 22)"/>
+ <rect x="36" y="46" width="356" height="270" rx="22" fill="url(#glass)" stroke="#e3cb99" stroke-opacity=".62" stroke-width="2"/>
+ <path d="M37 94h354" stroke="#e7d4ad" stroke-opacity=".18"/>
+ <text x="68" y="80" fill="#d8bb7d" font-family="Arial,sans-serif" font-size="12" letter-spacing="4">METADAY</text>
+ <text x="68" y="148" fill="#f1e7d3" font-family="Arial,sans-serif" font-size="27" font-weight="700">Seu progresso</text>
+ <text x="68" y="181" fill="#f1e7d3" font-family="Arial,sans-serif" font-size="27" font-weight="700">em perspectiva.</text>
+ <g fill="url(#gold)"><rect x="68" y="220" width="28" height="46" rx="5"/><rect x="108" y="203" width="28" height="63" rx="5"/><rect x="148" y="185" width="28" height="81" rx="5"/><rect x="188" y="195" width="28" height="71" rx="5"/><rect x="228" y="160" width="28" height="106" rx="5"/></g>
+ <path d="M67 284h272" stroke="#d8bb7d" stroke-opacity=".36"/>
+</g>
+<circle cx="566" cy="123" r="47" fill="#2b241a" stroke="#d8bb7d" stroke-opacity=".65" stroke-width="2"/>
+<circle cx="566" cy="123" r="30" stroke="#d8bb7d" stroke-opacity=".5" stroke-width="1.5"/>
+<path d="M566 105v18l12 7" stroke="#e8d7b4" stroke-width="3" stroke-linecap="round"/>
+<path d="M105 369c100 20 173 26 265 13" stroke="#c9ab75" stroke-opacity=".38" stroke-width="2" stroke-linecap="round"/>
+</svg>
