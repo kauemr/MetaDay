@@ -42,14 +42,14 @@ npm run build
 npm run preview
 ```
 
-Crie um arquivo `.env` na raiz usando `.env.example` como referência:
+Para desenvolvimento local, crie `.env.local` na raiz usando `.env.example` como modelo. Configure nele a URL e a chave **do Supabase local** (não as credenciais de produção). Consulte [`supabase/LOCAL-DEV.md`](supabase/LOCAL-DEV.md) para obter os valores com segurança.
 
 ```env
-VITE_SUPABASE_URL=https://SEU-PROJETO.supabase.co
-VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=SUA_CHAVE_PUBLICA_LOCAL
 ```
 
-Use somente a chave pública/anon no frontend. **Nunca coloque `service_role`, chaves privadas VAPID ou segredos de cron no código do navegador ou no GitHub.**
+O arquivo `.env.local` está no `.gitignore` e não deve ser enviado ao GitHub. Para produção, o workflow usa os Secrets `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY`. Use somente a chave pública/anon no frontend. **Nunca coloque `service_role`, chaves privadas VAPID ou segredos de cron no código do navegador ou no GitHub.**
 
 ## Publicação
 
@@ -61,6 +61,10 @@ Secrets necessários no repositório GitHub:
 - `VITE_SUPABASE_ANON_KEY`
 
 O workflow executa `npm ci`, `npm run build` e publica a pasta `dist` no GitHub Pages.
+
+## Desenvolvimento local com Supabase
+
+Siga [`supabase/LOCAL-DEV.md`](supabase/LOCAL-DEV.md). O ambiente local deve usar `.env.local` com a URL `http://127.0.0.1:54321` e a chave pública gerada pela CLI local. Não reutilize os Secrets de produção no computador.
 
 ## Supabase
 
