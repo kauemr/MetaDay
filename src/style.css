@@ -3257,3 +3257,11 @@ body::after{
   .metaday-area-art::after,.hydration-scene::after,.evolution-art::after{animation:none!important}
   .panel,.stat-card,.routine-card,.insight-item{transition:none!important}
 }
+
+.panel,.stat-card,.routine-card,.insight-item,.plan-banner,.premium-showcase{
+  background:linear-gradient(145deg,rgba(17,27,20,.86),rgba(10,18,13,.82));
+}
+.auth-page{position:relative;isolation:isolate;overflow:hidden}
+.auth-page>.metaday-3d-world{position:fixed;inset:0;z-index:0}
+.auth-page>:not(.metaday-3d-world){position:relative;z-index:1}
+@media(prefers-reduced-motion:reduce){.auth-page>.metaday-3d-world{display:none}}
