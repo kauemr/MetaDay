@@ -4,7 +4,6 @@ import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flam
 import './style.css';
 import { supabase } from './lib/supabase.js';
 import { resolveAppUrl } from './lib/appUrl.js';
-
 import { dateKey, today, dateOffset, lastSevenDays } from './lib/date.js';
 import { loadHabitHistory } from './services/habitHistory.js';
 import { urlBase64ToUint8Array } from './lib/push.js';
