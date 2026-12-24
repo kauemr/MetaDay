@@ -8,9 +8,10 @@ function buildAllowedOrigins(): Set<string> {
   const configured = Deno.env.get("METADAY_ALLOWED_ORIGINS");
   const origins = configured
     ? configured.split(",").map((origin) => origin.trim()).filter(Boolean)
-    : defaultAllowedOrigins;
+    : [];
 
-  const allowed = new Set<string>();
+  // Keep the production app origin allowed even when optional origins are configured.
+  const allowed = new Set<string>(defaultAllowedOrigins);
   for (const origin of origins) {
     let parsed: URL;
     try {
