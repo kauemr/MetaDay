@@ -5,7 +5,7 @@
 ## Resultado resumido
 
 - O histórico remoto do Supabase contém **9 registros**.
-- O repositório contém **12 arquivos SQL** em `supabase/migrations/`.
+- O repositório contém **11 arquivos SQL** em `supabase/migrations/`.
 - Não há correspondência direta de versão entre todos os arquivos e os registros remotos.
 - Os efeitos das migrações históricas mais antigas estão presentes no banco, mas alguns não possuem um registro individual no histórico remoto.
 - Quatro registros remotos não têm um arquivo SQL histórico correspondente no repositório.
