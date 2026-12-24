@@ -62,3 +62,13 @@ Apenas os nomes das variáveis são documentados no README da raiz.
 - `schema-reference.md`: inventário consultado no banco vivo, com tabelas, colunas, políticas RLS, funções, triggers e índices. É documentação, não SQL executável.
 - `../src/types/database.types.ts`: tipos TypeScript gerados diretamente do schema público atual.
 - `schema.sql`: esquema inicial e parcial, marcado explicitamente como não aplicável ao banco de produção.
+
+## Origens permitidas para notificações
+
+A função `send-push` restringe CORS às origens abaixo por padrão:
+
+- `https://kauemr.github.io` (GitHub Pages do MetaDay)
+- `http://localhost:5173` (Vite local)
+- `http://127.0.0.1:5173` (Vite local)
+
+Se o aplicativo passar a usar um domínio próprio, configure o secret `METADAY_ALLOWED_ORIGINS` na Edge Function com a lista de origens exatas separadas por vírgula (incluindo protocolo e porta quando aplicável). Não inclua caminhos como `/MetaDay/`. A atualização do arquivo da função no GitHub não publica automaticamente a função ativa; faça o deploy da Edge Function somente após validar o ambiente e as origens autorizadas.
