@@ -94,7 +94,8 @@ export default function Ambient3D() {
     const time = gl.getUniformLocation(program, 'time');
     let frame = 0, last = 0, elapsed = 0, width = 0, height = 0;
     const resize = () => {
-      const dpr = Math.min(window.devicePixelRatio || 1, window.innerWidth < 700 ? 1.15 : 1.5);
+      const quality = window.innerWidth < 700 ? 0.42 : 0.55;
+      const dpr = Math.min(window.devicePixelRatio || 1, 1) * quality;
       width = Math.max(1, Math.floor(window.innerWidth*dpr));
       height = Math.max(1, Math.floor(window.innerHeight*dpr));
       canvas.width = width; canvas.height = height;
@@ -103,11 +104,12 @@ export default function Ambient3D() {
     };
     const draw = stamp => {
       if (document.hidden) { frame=requestAnimationFrame(draw); return; }
-      if (!reduced && stamp-last>32) { elapsed+=Math.min((stamp-last)/1000,0.05); last=stamp; }
+      if (!reduced && stamp-last<33) { frame=requestAnimationFrame(draw); return; }
+      if (!reduced) { elapsed+=Math.min((stamp-last)/1000,0.05); last=stamp; }
       gl.clearColor(0,0,0,0); gl.clear(gl.COLOR_BUFFER_BIT);
       gl.uniform1f(time,reduced?0:elapsed);
       gl.drawArrays(gl.TRIANGLES,0,6);
-      frame=requestAnimationFrame(draw);
+      if (!reduced) frame=requestAnimationFrame(draw);
     };
     resize();
     window.addEventListener('resize',resize,{passive:true});
