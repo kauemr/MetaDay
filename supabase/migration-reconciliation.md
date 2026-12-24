@@ -51,7 +51,18 @@ Os seis arquivos abaixo não aparecem como versões individuais no histórico re
 - `supabase/functions/send-push/index.ts`: conteúdo igual à função ativa no Supabase (versão 12).
 - `supabase/config.toml`: registra `verify_jwt = true` para `send-push` e `false` para `daily-reminders`; esta última valida o segredo próprio no código.
 
-## 4. Reconstruções documentais adicionadas\n\nForam adicionados quatro documentos em `supabase/reconstructed-history/`, cada um associado ao registro remoto correspondente:\n\n- `20261222173223_lock_down_internal_trigger_functions.md` — permissões atuais das funções internas de trigger.\n- `20261222173244_use_invoker_for_admin_check.md` — definição atual de `is_current_user_admin()` e ACL.\n- `20261222184336_grant_habit_reminders_to_authenticated_users.md` — privilégios atuais da tabela `habit_reminders` e observação sobre RLS.\n- `20261222191217_persist_daily_plan_deferrals.md` — estrutura atual da tabela, constraints, índice inicial e políticas RLS.\n\n**Esses documentos são reconstruções/snapshots, não os SQL originais.** Foram colocados fora de `supabase/migrations/` para impedir que sejam confundidos com migrações oficiais ou executados automaticamente.\n\n## 5. O que foi alterado nesta reconciliação
+## 4. Reconstruções documentais adicionadas
+
+Foram adicionados quatro documentos em `supabase/reconstructed-history/`, cada um associado ao registro remoto correspondente:
+
+- `20261222173223_lock_down_internal_trigger_functions.md` — permissões atuais das funções internas de trigger.
+- `20261222173244_use_invoker_for_admin_check.md` — definição atual de `is_current_user_admin()` e ACL.
+- `20261222184336_grant_habit_reminders_to_authenticated_users.md` — privilégios atuais da tabela `habit_reminders` e observação sobre RLS.
+- `20261222191217_persist_daily_plan_deferrals.md` — estrutura atual da tabela, constraints, índice inicial e políticas RLS.
+
+**Esses documentos são reconstruções/snapshots, não os SQL originais.** Foram colocados fora de `supabase/migrations/` para impedir que sejam confundidos com migrações oficiais ou executados automaticamente.
+
+## 5. O que foi alterado nesta reconciliação
 
 **Somente documentação.** Nenhuma tabela, função, política, dado de usuário, Edge Function ou registro de migração foi alterado no Supabase. Nenhum dos 11 arquivos SQL históricos foi editado, removido ou renomeado.
 
