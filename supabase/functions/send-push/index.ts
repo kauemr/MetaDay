@@ -3,8 +3,8 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 import webpush from "npm:web-push@3.6.7";
 
 // Restrict browser calls to the published app and local development origins.
- // Add a custom production domain through the Supabase secret
- // METADAY_ALLOWED_ORIGINS (comma-separated exact origins).
+// Add a custom production domain through the Supabase secret
+// METADAY_ALLOWED_ORIGINS (comma-separated exact origins).
 const defaultAllowedOrigins = [
   "https://kauemr.github.io",
   "http://localhost:5173",
@@ -78,6 +78,12 @@ Deno.serve(async (req) => {
     }
     
     const body = await req.json();
+    if (!body || typeof body !== "object" || Array.isArray(body)) {
+      return new Response("Corpo da requisição inválido", {
+        status: 400,
+        headers: corsHeaders,
+      });
+    }
 
     if (body.action === "get-public-key") {
       return new Response(
