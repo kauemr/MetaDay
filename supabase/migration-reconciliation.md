@@ -1,6 +1,6 @@
 # Reconciliação do histórico de migrações — MetaDay
 
-> Auditoria somente de leitura realizada em 23/12/2026. Este documento registra a comparação entre o histórico remoto do Supabase, os arquivos versionados e os efeitos observados no banco. Não é uma migração SQL e não deve ser executado.
+> Auditoria somente de leitura atualizada em 24/12/2026. Este documento registra a comparação entre o histórico remoto do Supabase, os arquivos versionados e os efeitos observados no banco. Não é uma migração SQL e não deve ser executado.
 
 ## Resultado resumido
 
@@ -44,16 +44,16 @@ Os seis arquivos abaixo não aparecem como versões individuais no histórico re
 
 ## 3. Arquivos e referências conferidos
 
-- `supabase/migrations/`: os 12 arquivos foram preservados sem renomeação ou exclusão.
+- `supabase/migrations/`: os 11 arquivos foram preservados sem renomeação ou exclusão.
 - `supabase/schema.sql`: continua identificado como esquema inicial e parcial; não deve ser executado sobre produção.
 - `supabase/schema-reference.md`: inventário de referência do banco vivo, incluindo tabelas, colunas, políticas, funções, triggers e índices.
-- `supabase/functions/daily-reminders/index.ts`: conteúdo igual à função ativa no Supabase (versão 11).
-- `supabase/functions/send-push/index.ts`: conteúdo igual à função ativa no Supabase (versão 9).
+- `supabase/functions/daily-reminders/index.ts`: conteúdo igual à função ativa no Supabase (versão 13).
+- `supabase/functions/send-push/index.ts`: conteúdo igual à função ativa no Supabase (versão 12).
 - `supabase/config.toml`: registra `verify_jwt = true` para `send-push` e `false` para `daily-reminders`; esta última valida o segredo próprio no código.
 
 ## 4. Reconstruções documentais adicionadas\n\nForam adicionados quatro documentos em `supabase/reconstructed-history/`, cada um associado ao registro remoto correspondente:\n\n- `20261222173223_lock_down_internal_trigger_functions.md` — permissões atuais das funções internas de trigger.\n- `20261222173244_use_invoker_for_admin_check.md` — definição atual de `is_current_user_admin()` e ACL.\n- `20261222184336_grant_habit_reminders_to_authenticated_users.md` — privilégios atuais da tabela `habit_reminders` e observação sobre RLS.\n- `20261222191217_persist_daily_plan_deferrals.md` — estrutura atual da tabela, constraints, índice inicial e políticas RLS.\n\n**Esses documentos são reconstruções/snapshots, não os SQL originais.** Foram colocados fora de `supabase/migrations/` para impedir que sejam confundidos com migrações oficiais ou executados automaticamente.\n\n## 5. O que foi alterado nesta reconciliação
 
-**Somente documentação.** Nenhuma tabela, função, política, dado de usuário, Edge Function ou registro de migração foi alterado no Supabase. Nenhum dos 12 arquivos SQL históricos foi editado, removido ou renomeado.
+**Somente documentação.** Nenhuma tabela, função, política, dado de usuário, Edge Function ou registro de migração foi alterado no Supabase. Nenhum dos 11 arquivos SQL históricos foi editado, removido ou renomeado.
 
 ## 6. Próximas ações seguras
 
