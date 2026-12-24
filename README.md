@@ -90,6 +90,10 @@ Os nomes abaixo são referências de configuração; os valores ficam exclusivam
 
 Não copie valores secretos para arquivos versionados.
 
+## Conexões serverless e pooling
+
+Consulte [`supabase/SERVERLESS-CONNECTIONS.md`](supabase/SERVERLESS-CONNECTIONS.md) para a análise da arquitetura HTTP do Supabase, reuso dos clientes nas Edge Functions, limites de concorrência e orientação para um eventual uso futuro do Transaction Pooler. O aplicativo atual não abre sockets PostgreSQL diretamente.
+
 ## Banco de dados: atenção antes de aplicar migrações
 
 O banco de produção já evoluiu além do esquema inicial. O arquivo `supabase/schema.sql` ainda é apenas uma referência inicial de três tabelas e **não representa o banco atual completo**.
