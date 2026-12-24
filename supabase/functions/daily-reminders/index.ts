@@ -1,4 +1,4 @@
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { getAdminClient } from "../_shared/supabase.ts";
 import webpush from "npm:web-push@3.6.7";
 
 Deno.serve(async (req: Request) => {
@@ -9,16 +9,14 @@ Deno.serve(async (req: Request) => {
   if (req.method !== "POST") return new Response("Method not allowed", { status: 405 });
 
   try {
-    const supabaseUrl = Deno.env.get("SUPABASE_URL");
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY");
     const vapidSubject = Deno.env.get("VAPID_SUBJECT");
     const vapidPublic = Deno.env.get("VAPID_PUBLIC_KEY");
     const vapidPrivate = Deno.env.get("VAPID_PRIVATE_KEY");
-    if (!supabaseUrl || !serviceKey || !vapidSubject || !vapidPublic || !vapidPrivate) {
+    if (!vapidSubject || !vapidPublic || !vapidPrivate) {
       throw new Error("Configuração de notificações incompleta.");
     }
 
-    const admin = createClient(supabaseUrl, serviceKey);
+    const admin = getAdminClient();
     webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate);
 
     const { data: reminders, error } = await admin

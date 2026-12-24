@@ -1,5 +1,6 @@
 
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { getAdminClient, mapWithConcurrency } from "../_shared/supabase.ts";
 import webpush from "npm:web-push@3.6.7";
 
 // Restrict browser calls to the published app and local development origins.
@@ -61,9 +62,16 @@ Deno.serve(async (req) => {
 
     const supabaseUrl = Deno.env.get("SUPABASE_URL")!;
     const anonKey = Deno.env.get("SUPABASE_ANON_KEY")!;
-    const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY")!;
+    if (!supabaseUrl || !anonKey) {
+      throw new Error("Configuração pública do Supabase incompleta.");
+    }
 
     const authClient = createClient(supabaseUrl, anonKey, {
+      auth: {
+        autoRefreshToken: false,
+        persistSession: false,
+        detectSessionInUrl: false,
+      },
       global: { headers: { Authorization: authHeader } },
     });
 
@@ -94,7 +102,7 @@ Deno.serve(async (req) => {
       );
     }
 
-    const admin = createClient(supabaseUrl, serviceKey);
+    const admin = getAdminClient();
 
     const { data: subscriptions, error } = await admin
       .from("push_subscriptions")
@@ -119,8 +127,12 @@ Deno.serve(async (req) => {
       ? body.url.slice(0, 500)
       : "/MetaDay/";
 
-    const results = await Promise.all(
-      (subscriptions || []).map(async (sub) => {
+    // Keep per-invocation outbound fan-out bounded. Each Edge isolate may
+    // process multiple invocations, so this is not a project-wide DB limit.
+    const results = await mapWithConcurrency(
+      subscriptions || [],
+      5,
+      async (sub) => {
         try {
           await webpush.sendNotification(
             {
@@ -138,7 +150,7 @@ Deno.serve(async (req) => {
           console.error("Falha no envio:", status || err);
           return false;
         }
-      }),
+      },
     );
 
     return new Response(
