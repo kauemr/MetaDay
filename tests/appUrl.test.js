@@ -1,8 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { resolveAppUrl } from '../src/lib/appUrl.js';
-
 import { readFile } from 'node:fs/promises';
+import { resolveAppUrl } from '../src/lib/appUrl.js';
 
 test('usa o domínio fixo do MetaDay quando a variável não está definida', () => {
   assert.equal(resolveAppUrl(undefined), 'https://kauemr.github.io/MetaDay/');
@@ -32,7 +31,8 @@ test('rejeita credenciais, query string e fragmento na URL base', () => {
 
 test('os redirecionamentos de autenticação não dependem da origem do request', async () => {
   const source = await readFile(new URL('../src/main.jsx', import.meta.url), 'utf8');
-  assert.doesNotMatch(source, /window\\.location\\.origin|req\\.headers\\.host/i);
-  assert.match(source, /emailRedirectTo:\\s*APP_URL/);
-  assert.match(source, /redirectTo:\\s*APP_URL/);
+  assert.equal(source.includes('window.location.origin'), false);
+  assert.equal(source.includes('req.headers.host'), false);
+  assert.ok(source.includes('emailRedirectTo: APP_URL'));
+  assert.ok(source.includes('redirectTo: APP_URL'));
 });
