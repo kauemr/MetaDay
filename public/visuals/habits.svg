@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 500" fill="none">
+<defs>
+ <linearGradient id="cover" x1="130" y1="80" x2="565" y2="430" gradientUnits="userSpaceOnUse"><stop stop-color="#50442f"/><stop offset="1" stop-color="#161517"/></linearGradient>
+ <linearGradient id="page" x1="220" y1="100" x2="500" y2="400" gradientUnits="userSpaceOnUse"><stop stop-color="#e8dcc1"/><stop offset="1" stop-color="#a99a7c"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="18"/></filter>
+</defs>
+<ellipse cx="354" cy="420" rx="242" ry="34" fill="#000" fill-opacity=".42" filter="url(#shadow)"/>
+<g transform="translate(104 46) rotate(-7 250 200)">
+ <path d="M68 86c0-18 15-32 33-32h186c26 0 53 8 73 23l87 62v244l-89-53c-20-12-43-18-66-18H68V86Z" fill="url(#cover)" stroke="#b79a67" stroke-opacity=".6" stroke-width="2"/>
+ <path d="M357 77v242c-21-14-47-21-73-21H94V77h181c29 0 58 9 82 26Z" fill="url(#page)" stroke="#6d5a3d" stroke-opacity=".4"/>
+ <path d="M357 77v242" stroke="#6d5a3d" stroke-opacity=".6" stroke-width="3"/>
+ <text x="121" y="117" fill="#79684a" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">ROTINA · REGISTROS</text>
+ <g stroke="#9b8a6a" stroke-opacity=".45" stroke-width="2"><path d="M121 153h197M121 209h197M121 265h197"/></g>
+ <g stroke="#9f7f4b" stroke-width="3" stroke-linecap="round"><path d="m126 173 7 7 14-17M126 229l7 7 14-17M126 285l7 7 14-17"/></g>
+ <g stroke="#5a5144" stroke-opacity=".5" stroke-width="5" stroke-linecap="round"><path d="M165 174h112M165 230h136M165 286h98"/></g>
+ <rect x="391" y="175" width="85" height="112" rx="10" fill="#211e19" stroke="#c5a66e" stroke-opacity=".7"/>
+ <path d="M410 206h47M410 221h38M410 236h45" stroke="#d8c49c" stroke-opacity=".6" stroke-width="4" stroke-linecap="round"/>
+ <circle cx="433" cy="265" r="12" fill="#c9ab75" fill-opacity=".2" stroke="#d8bb7d"/>
+</g>
+</svg>
