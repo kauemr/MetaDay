@@ -14,7 +14,7 @@
 - Um arquivo `.env` antigo foi encontrado no histórico do Git e removido do estado atual em 21/12/2026. A inspeção segura do conteúdo histórico encontrou somente o endereço do projeto Supabase e a chave pública `anon`; não encontrou senha de banco, `service_role` ou chave privada. Isso não justifica rotação de chaves.
 - A varredura TruffleHog no PR encontrou 0 segredos verificados e 0 não verificados no intervalo examinado. O workflow também foi preparado para varredura recorrente do histórico completo.
 - A auditoria de dependências `npm audit --audit-level=high`, CodeQL, os 11 testes unitários, a checagem Deno, a sintaxe do service worker e o build passaram no head validado do PR. O build também verifica automaticamente a presença da CSP no HTML gerado.
-- O PR #6 contém endurecimento do CSP, CORS, da função de notificações, varredura de segredos, CodeQL, Dependabot e remoção de dependência não utilizada. As alterações desse PR ainda não são produção enquanto não forem mescladas e publicadas.
+- O PR #6 foi mesclado em 24/12/2026. O workflow `Deploy MetaDay` #211 concluiu com sucesso e publicou o build que contém a CSP. A função `send-push` foi implantada no Supabase como versão 13, com `verify_jwt=true`.
 
 ## Revisão dos 27 controles
 
@@ -66,3 +66,16 @@
 - remoção da dependência não utilizada `framer-motion`.
 
 **Importante:** até o merge e o deploy confirmado da Edge Function, essas alterações são propostas no PR, não controles já ativos na produção. Não foram alterados dados, tabelas, políticas RLS, migrações ou secrets de produção nesta auditoria.
+
+
+## Confirmação de publicação
+
+- **GitHub PR #6:** mesclado por squash.
+- **GitHub Pages:** workflow de deploy #211 concluído com sucesso, incluindo build, CSP, preparação e publicação.
+- **Supabase Edge Function `send-push`:** versão 13 ativa, `verify_jwt=true`; retorna somente a chave pública VAPID ao usuário autenticado. Não recebe nem usa a chave `service_role`.
+- **Supabase Edge Function `daily-reminders`:** mantida na versão 13, com validação própria do segredo de cron.
+- **Varredura completa do histórico do Git no push após o merge:** TruffleHog examinou 37 blocos / 24.089 bytes e retornou 0 segredos verificados e 0 não verificados.
+- **CI validado antes do merge:** 11 testes unitários, sintaxe do service worker, Deno check das duas Edge Functions, build de produção com verificação da CSP, `npm audit --audit-level=high` e CodeQL concluídos com sucesso.
+- **Banco de produção:** nenhuma tabela, linha, política RLS, migração, senha ou secret foi alterado durante esta auditoria.
+
+O endereço publicado permanece: https://kauemr.github.io/MetaDay/
