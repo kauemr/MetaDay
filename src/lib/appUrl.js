@@ -24,6 +24,7 @@ export function resolveAppUrl(value) {
     throw new Error('VITE_APP_URL não pode conter credenciais, query string ou fragmento.');
   }
 
-  const path = parsed.pathname.replace(/\\/+$/, '');
+  let path = parsed.pathname;
+  while (path.endsWith('/')) path = path.slice(0, -1);
   return `${parsed.origin}${path}/`;
 }
