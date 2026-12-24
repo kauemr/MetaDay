@@ -2,10 +2,10 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
 const html = await readFile(new URL('../dist/index.html', import.meta.url), 'utf8');
-const cspMatch = html.match(/<meta\\s+http-equiv="Content-Security-Policy"\\s+content="([^"]+)">/i);
+const cspTag = html.match(/<meta http-equiv="Content-Security-Policy" content="([^"]+)">/i);
 
-assert.ok(cspMatch, 'Production build must contain a Content-Security-Policy meta tag.');
-const csp = cspMatch[1];
+assert.ok(cspTag, 'Production build must contain a Content-Security-Policy meta tag.');
+const csp = cspTag[1];
 
 for (const directive of [
   "default-src 'self'",
@@ -21,7 +21,7 @@ for (const directive of [
 
 assert.ok(!csp.includes("'unsafe-eval'"), 'Production CSP must not allow unsafe-eval.');
 assert.ok(
-  /<meta\\s+name="referrer"\\s+content="strict-origin-when-cross-origin">/i.test(html),
+  html.includes('<meta name="referrer" content="strict-origin-when-cross-origin">'),
   'Production build must contain a Referrer Policy meta tag.',
 );
 
