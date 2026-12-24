@@ -1,6 +1,6 @@
 # Supabase — manutenção do MetaDay
 
-## Estado conhecido em 23/12/2026
+## Estado verificado em 23/12/2026
 
 Projeto: `bzxzntkyjsvwgoyjtwym`.
 
@@ -8,8 +8,8 @@ Edge Functions ativas:
 
 | Função | Versão observada | Verificação JWT |
 |---|---:|---|
-| `send-push` | 9 | Ativada |
-| `daily-reminders` | 11 | Desativada; a função valida `METADAY_CRON_SECRET` no próprio código |
+| `send-push` | 11 | Ativada |
+| `daily-reminders` | 12 | Desativada; a função valida `METADAY_CRON_SECRET` no próprio código |
 
 Os códigos-fonte consultados no projeto ativo foram guardados em:
 
@@ -72,3 +72,16 @@ A função `send-push` restringe CORS às origens abaixo por padrão:
 - `http://127.0.0.1:5173` (Vite local)
 
 Se o aplicativo passar a usar um domínio próprio, configure o secret `METADAY_ALLOWED_ORIGINS` na Edge Function com a lista de origens exatas separadas por vírgula (incluindo protocolo e porta quando aplicável). Não inclua caminhos como `/MetaDay/`. A atualização do arquivo da função no GitHub não publica automaticamente a função ativa; faça o deploy da Edge Function somente após validar o ambiente e as origens autorizadas.
+
+## Resultado da verificação de segurança do banco
+
+Verificação somente de leitura realizada no projeto ativo em 23/12/2026:
+
+- As 12 tabelas do schema `public` estão com RLS habilitado.
+- A role `anon` não possui privilégios de SELECT, INSERT, UPDATE ou DELETE em nenhuma dessas 12 tabelas.
+- A tabela `profiles` permite leitura do próprio perfil, mas não concede UPDATE à role `authenticated`; as colunas `is_admin`, `plan` e `subscription_status` não podem ser alteradas diretamente pelo cliente autenticado.
+- `delete_my_account()` e `get_admin_stats()` são SECURITY DEFINER e executáveis por usuários autenticados. Os corpos atuais verificam, respectivamente, `auth.uid()` e `is_current_user_admin()`. O alerta genérico do linter deve ser acompanhado, mas essas funções não devem ser alteradas sem preservar essas verificações e testar a substituição.
+- A proteção de senhas vazadas do Supabase Auth está desativada. Ative-a em Authentication → Settings → Password Security no Dashboard quando estiver disponível para o projeto.
+- O linter reportou sete índices sem uso observado. Não os remova automaticamente: uso baixo em um período curto não prova que sejam dispensáveis.
+
+A Edge Function `send-push` foi atualizada para a versão 11 e agora restringe CORS ao domínio publicado e às origens locais documentadas. `daily-reminders` permanece na versão 12. O código da função agendada não foi alterado.
