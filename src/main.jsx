@@ -5,12 +5,13 @@ import './style.css';
 import { supabase } from './lib/supabase.js';
 import { resolveAppUrl } from './lib/appUrl.js';
 
-const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 import { dateKey, today, dateOffset, lastSevenDays } from './lib/date.js';
 import { loadHabitHistory } from './services/habitHistory.js';
 import { urlBase64ToUint8Array } from './lib/push.js';
 import { MIN_LOGIN_PASSWORD_LENGTH, MIN_NEW_PASSWORD_LENGTH, isNewPasswordValid } from './lib/authPolicy.js';
 import { starter } from './lib/demoData.js';
+
+const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 
 function readDemo() {
   try {
