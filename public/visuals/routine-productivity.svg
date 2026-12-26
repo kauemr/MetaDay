@@ -1,17 +1,52 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
-<defs><linearGradient id="card" x1="72" y1="45" x2="432" y2="280" gradientUnits="userSpaceOnUse"><stop stop-color="#554832"/><stop offset="1" stop-color="#171719"/></linearGradient></defs>
-<rect x="18" y="18" width="484" height="284" rx="24" fill="#171719" stroke="#d8bb7d" stroke-opacity=".3"/>
-<g transform="translate(65 48)">
- <rect x="0" y="0" width="270" height="205" rx="16" fill="url(#card)" stroke="#c9aa73" stroke-opacity=".65" stroke-width="2"/>
- <text x="23" y="35" fill="#e5d3ad" font-family="Arial,sans-serif" font-size="12" letter-spacing="2">PRIORIDADES</text>
- <g stroke="#d8bb7d" stroke-width="2"><rect x="22" y="56" width="18" height="18" rx="5"/><rect x="22" y="98" width="18" height="18" rx="5"/><rect x="22" y="140" width="18" height="18" rx="5"/></g>
- <path d="m26 64 5 5 8-11" stroke="#f0dba9" stroke-width="2" stroke-linecap="round"/>
- <g stroke="#d8c8a8" stroke-opacity=".6" stroke-width="5" stroke-linecap="round"><path d="M56 65h175M56 107h140M56 149h160"/></g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" fill="none">
+<defs>
+ <linearGradient id="desk" x1="70" y1="40" x2="650" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#4d4030"/><stop offset=".5" stop-color="#27221c"/><stop offset="1" stop-color="#111214"/></linearGradient>
+ <linearGradient id="clock" x1="365" y1="70" x2="520" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#f4e6c7"/><stop offset=".22" stop-color="#bca477"/><stop offset=".62" stop-color="#51432e"/><stop offset="1" stop-color="#171719"/></linearGradient>
+ <linearGradient id="card" x1="100" y1="150" x2="330" y2="370" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ead7"/><stop offset="1" stop-color="#a99a7f"/></linearGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<style>
+.obj{transform-box:fill-box;transform-origin:center}
+@keyframes hand{to{transform:rotate(360deg)}}
+@keyframes check{0%,100%{transform:scale(.88);opacity:.6}50%{transform:scale(1.12);opacity:1}}
+@keyframes pencil{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-7px) rotate(2deg)}}
+@keyframes orbit{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+svg:hover .clock-hand{animation:hand 8s linear infinite}
+svg:hover .checkmark{animation:check 1.4s ease-in-out infinite}
+svg:hover .pencil{animation:pencil 2s ease-in-out infinite}
+svg:hover .floating{animation:orbit 2.5s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){svg:hover *{animation:none!important;transition:none!important}}</style>
+<rect x="18" y="18" width="684" height="404" rx="28" fill="#171719" stroke="#d8bb7d" stroke-opacity=".25"/>
+<rect x="34" y="34" width="652" height="372" rx="20" fill="url(#desk)"/>
+<ellipse cx="365" cy="369" rx="250" ry="25" fill="#000" fill-opacity=".5" filter="url(#shadow)"/>
+<g class="obj planner">
+ <path d="m83 160 202-37 72 193-213 42-61-198Z" fill="#151517" stroke="#b08f5a" stroke-opacity=".75" stroke-width="3"/>
+ <path d="m100 164 181-33 56 173-188 37-49-177Z" fill="url(#card)"/>
+ <path d="m282 131 55 173" stroke="#786548" stroke-opacity=".7" stroke-width="3"/>
+ <path d="m124 190 118-22M131 214l132-24M140 239l83-15" stroke="#8d7b60" stroke-opacity=".45" stroke-width="3" stroke-linecap="round"/>
+ <g class="checkmark" stroke="#8b7044" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m127 271 10 10 20-25"/><path d="m127 306 10 10 20-25"/></g>
+ <path d="m102 164 179-33 56 173" stroke="#fff" stroke-opacity=".3" stroke-width="2"/>
 </g>
-<g transform="translate(350 89)">
- <circle cx="66" cy="66" r="61" fill="#211e19" stroke="#d8bb7d" stroke-width="2"/>
- <circle cx="66" cy="66" r="47" stroke="#d8bb7d" stroke-opacity=".24" stroke-width="2"/>
- <path d="M66 31v36l26 16" stroke="#e7d5af" stroke-width="5" stroke-linecap="round"/>
- <circle cx="66" cy="66" r="5" fill="#e7d5af"/>
+<g class="obj clock">
+ <ellipse cx="474" cy="315" rx="111" ry="19" fill="#000" fill-opacity=".4" filter="url(#shadow)"/>
+ <circle cx="474" cy="187" r="112" fill="url(#clock)" stroke="#e6d4ad" stroke-opacity=".75" stroke-width="4"/>
+ <circle cx="474" cy="187" r="94" fill="#171719" stroke="#d8bb7d" stroke-opacity=".65" stroke-width="3"/>
+ <circle cx="474" cy="187" r="83" fill="#25231f" stroke="#c7a975" stroke-opacity=".45" stroke-width="2"/>
+ <g stroke="#e9d8b4" stroke-opacity=".8" stroke-width="3" stroke-linecap="round">
+ <path d="M474 112v12M474 250v12M399 187h12M537 187h12M421 134l8 8M519 232l8 8M527 134l-8 8M429 232l-8 8"/>
+ </g>
+ <g class="clock-hand" stroke="#f1dfba" stroke-width="4" stroke-linecap="round"><path d="M474 187v-49"/><path d="M474 187l40 23"/></g>
+ <circle cx="474" cy="187" r="8" fill="#e8d5ae" stroke="#8d7045" stroke-width="2"/>
+ <path d="M448 78c15-8 35-9 51-2" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g class="obj pencil">
+ <path d="m565 292 14-10 74 91-15 12-73-93Z" fill="#a88750" stroke="#ead5aa" stroke-opacity=".7" stroke-width="2"/>
+ <path d="m565 292 14-10 10 12-14 10-10-12Z" fill="#ead9b7"/>
+ <path d="m638 373 15 0-7 12-8-12Z" fill="#e3d2b2"/>
+</g>
+<g class="obj floating">
+ <rect x="502" y="53" width="100" height="40" rx="11" fill="#28231d" stroke="#d8bb7d" stroke-opacity=".65"/>
+ <path d="m519 73 8 8 17-19" stroke="#e8d5ad" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M552 74h31" stroke="#d9c59d" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/>
 </g>
 </svg>
