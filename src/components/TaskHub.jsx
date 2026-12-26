@@ -1,0 +1,498 @@
+import React, { useEffect, useMemo, useState } from 'react';
+import { CalendarDays, Check, Clock3, Inbox, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { getTaskBucket, getTasksForView } from '../lib/taskPlanning.js';
+
+const DEMO_TASKS_KEY = 'metaday-demo-tasks-v1';
+const EMPTY_DRAFT = {
+  title: '',
+  due_date: '',
+  scheduled_time: '',
+  estimated_minutes: '',
+  priority: 'medium',
+  toInbox: false
+};
+
+function readDemoTasks() {
+  try {
+    const stored = JSON.parse(localStorage.getItem(DEMO_TASKS_KEY) || '[]');
+    return Array.isArray(stored) ? stored : [];
+  } catch {
+    return [];
+  }
+}
+
+function shiftDate(date, amount) {
+  const value = new Date(date + 'T12:00:00');
+  value.setDate(value.getDate() + amount);
+  return [
+    value.getFullYear(),
+    String(value.getMonth() + 1).padStart(2, '0'),
+    String(value.getDate()).padStart(2, '0')
+  ].join('-');
+}
+
+function formatDate(date) {
+  if (!date) return 'Caixa de entrada';
+  return new Date(date + 'T12:00:00').toLocaleDateString('pt-BR', {
+    day: '2-digit',
+    month: 'short'
+  }).replace('.', '');
+}
+
+const PRIORITY_LABELS = {
+  high: 'Alta',
+  medium: 'Média',
+  low: 'Baixa'
+};
+
+export default function TaskHub({ supabase, user, mode, dayStamp }) {
+  const [tasks, setTasks] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [busyTaskId, setBusyTaskId] = useState('');
+  const [title, setTitle] = useState('');
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [draft, setDraft] = useState({ ...EMPTY_DRAFT, due_date: dayStamp });
+  const [filter, setFilter] = useState('today');
+  const [editingTask, setEditingTask] = useState(null);
+  const [editDraft, setEditDraft] = useState(null);
+  const [error, setError] = useState('');
+  const [message, setMessage] = useState('');
+
+  const cloudMode = mode === 'cloud' && Boolean(user?.id) && Boolean(supabase);
+
+  useEffect(() => {
+    setDraft(current => current.toInbox ? current : { ...current, due_date: dayStamp });
+  }, [dayStamp]);
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadTasks() {
+      setLoading(true);
+      setError('');
+      if (cloudMode) {
+        const { data, error: loadError } = await supabase
+          .from('tasks')
+          .select('*')
+          .eq('user_id', user.id)
+          .order('created_at', { ascending: false });
+
+        if (!active) return;
+        if (loadError) {
+          setTasks([]);
+          setError('Não foi possível carregar suas tarefas. Confira se a atualização de tarefas do MetaDay já foi aplicada ao banco.');
+        } else {
+          setTasks(data || []);
+        }
+      } else if (mode === 'demo') {
+        setTasks(readDemoTasks());
+      } else {
+        setTasks([]);
+      }
+      if (active) setLoading(false);
+    }
+
+    loadTasks();
+    return () => { active = false; };
+  }, [cloudMode, mode, supabase, user?.id]);
+
+  const openToday = useMemo(
+    () => tasks.filter(task => task.status === 'open' && task.due_date && task.due_date <= dayStamp).length,
+    [tasks, dayStamp]
+  );
+  const inboxCount = useMemo(
+    () => tasks.filter(task => task.status === 'open' && !task.due_date).length,
+    [tasks]
+  );
+  const upcomingCount = useMemo(
+    () => tasks.filter(task => task.status === 'open' && task.due_date > dayStamp).length,
+    [tasks, dayStamp]
+  );
+  const completedCount = useMemo(
+    () => tasks.filter(task => task.status === 'completed').length,
+    [tasks]
+  );
+  const visibleTasks = useMemo(
+    () => getTasksForView(tasks, filter, dayStamp),
+    [tasks, filter, dayStamp]
+  );
+
+  function saveDemo(nextTasks) {
+    setTasks(nextTasks);
+    if (mode === 'demo') {
+      try {
+        localStorage.setItem(DEMO_TASKS_KEY, JSON.stringify(nextTasks));
+      } catch {
+        setError('Não foi possível salvar esta tarefa neste dispositivo.');
+      }
+    }
+  }
+
+  async function createTask(event) {
+    event.preventDefault();
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      setError('Digite o nome da tarefa para continuar.');
+      return;
+    }
+
+    setSaving(true);
+    setError('');
+    setMessage('');
+    const payload = {
+      title: cleanTitle,
+      due_date: draft.toInbox ? null : (draft.due_date || dayStamp),
+      scheduled_time: draft.toInbox ? null : (draft.scheduled_time || null),
+      estimated_minutes: draft.estimated_minutes ? Number(draft.estimated_minutes) : null,
+      priority: draft.priority,
+      status: 'open'
+    };
+
+    if (cloudMode) {
+      const { data: created, error: createError } = await supabase
+        .from('tasks')
+        .insert({ ...payload, user_id: user.id })
+        .select('*')
+        .single();
+
+      if (createError) {
+        setError('Não foi possível salvar a tarefa. Tente novamente.');
+        setSaving(false);
+        return;
+      }
+      setTasks(current => [created, ...current]);
+    } else {
+      const created = {
+        ...payload,
+        id: crypto.randomUUID(),
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString(),
+        completed_at: null
+      };
+      saveDemo([created, ...tasks]);
+    }
+
+    setTitle('');
+    setDraft({ ...EMPTY_DRAFT, due_date: dayStamp });
+    setDetailsOpen(false);
+    setFilter(payload.due_date ? 'today' : 'inbox');
+    setMessage(payload.due_date ? 'Tarefa adicionada ao seu dia.' : 'Tarefa guardada na caixa de entrada.');
+    setSaving(false);
+  }
+
+  async function updateTask(task, changes) {
+    setBusyTaskId(task.id);
+    setError('');
+    setMessage('');
+    const payload = { ...changes, updated_at: new Date().toISOString() };
+
+    if (cloudMode) {
+      const { data: updated, error: updateError } = await supabase
+        .from('tasks')
+        .update(payload)
+        .eq('id', task.id)
+        .eq('user_id', user.id)
+        .select('*')
+        .single();
+
+      if (updateError) {
+        setError('Não foi possível atualizar esta tarefa. Tente novamente.');
+        setBusyTaskId('');
+        return false;
+      }
+      setTasks(current => current.map(item => item.id === task.id ? updated : item));
+    } else {
+      const updated = { ...task, ...payload };
+      saveDemo(tasks.map(item => item.id === task.id ? updated : item));
+    }
+
+    setBusyTaskId('');
+    setMessage('Tarefa atualizada.');
+    return true;
+  }
+
+  async function toggleCompleted(task) {
+    const completing = task.status !== 'completed';
+    const success = await updateTask(task, {
+      status: completing ? 'completed' : 'open',
+      completed_at: completing ? new Date().toISOString() : null
+    });
+    if (success && completing) setFilter('today');
+  }
+
+  async function moveTask(task) {
+    const bucket = getTaskBucket(task, dayStamp);
+    const nextDate = !task.due_date
+      ? dayStamp
+      : bucket === 'upcoming'
+        ? shiftDate(task.due_date, 1)
+        : shiftDate(dayStamp, 1);
+    const success = await updateTask(task, {
+      due_date: nextDate,
+      scheduled_time: task.scheduled_time || null
+    });
+    if (success) setFilter(nextDate === dayStamp ? 'today' : 'upcoming');
+  }
+
+  async function removeTask(task) {
+    setBusyTaskId(task.id);
+    setError('');
+    if (cloudMode) {
+      const { error: deleteError } = await supabase
+        .from('tasks')
+        .delete()
+        .eq('id', task.id)
+        .eq('user_id', user.id);
+
+      if (deleteError) {
+        setError('Não foi possível excluir esta tarefa. Tente novamente.');
+        setBusyTaskId('');
+        return;
+      }
+    }
+    const next = tasks.filter(item => item.id !== task.id);
+    saveDemo(next);
+    setBusyTaskId('');
+    setMessage('Tarefa removida.');
+  }
+
+  function beginEdit(task) {
+    setEditingTask(task.id);
+    setEditDraft({
+      title: task.title,
+      due_date: task.due_date || '',
+      scheduled_time: task.scheduled_time ? String(task.scheduled_time).slice(0, 5) : '',
+      estimated_minutes: task.estimated_minutes ? String(task.estimated_minutes) : '',
+      priority: task.priority || 'medium'
+    });
+    setError('');
+    setMessage('');
+  }
+
+  async function saveEdit(event, task) {
+    event.preventDefault();
+    const cleanTitle = editDraft?.title?.trim();
+    if (!cleanTitle) {
+      setError('O nome da tarefa não pode ficar vazio.');
+      return;
+    }
+    const success = await updateTask(task, {
+      title: cleanTitle,
+      due_date: editDraft.due_date || null,
+      scheduled_time: editDraft.due_date ? (editDraft.scheduled_time || null) : null,
+      estimated_minutes: editDraft.estimated_minutes ? Number(editDraft.estimated_minutes) : null,
+      priority: editDraft.priority
+    });
+    if (success) {
+      setEditingTask(null);
+      setEditDraft(null);
+    }
+  }
+
+  return (
+    <section className="task-hub" aria-label="Organização de tarefas">
+      <div className="task-hub-heading">
+        <div>
+          <p className="eyebrow">ORGANIZAÇÃO SEM COMPLICAÇÃO</p>
+          <h3>Tarefas do seu dia</h3>
+          <p>Anote rapidamente. Depois, ajuste a data e a prioridade quando precisar.</p>
+        </div>
+        <div className="task-hub-total">
+          <strong>{openToday}</strong>
+          <span>no dia</span>
+        </div>
+      </div>
+
+      <form className="task-compose" onSubmit={createTask}>
+        <div className="task-compose-main">
+          <input
+            value={title}
+            onChange={event => setTitle(event.target.value)}
+            maxLength={140}
+            placeholder="O que você precisa fazer?"
+            aria-label="Nome da nova tarefa"
+            required
+          />
+          <button className="task-add-button" type="submit" disabled={saving}>
+            <Plus size={17}/><span>{saving ? 'Salvando...' : 'Adicionar'}</span>
+          </button>
+        </div>
+
+        <div className="task-compose-tools">
+          <button type="button" className="task-detail-toggle" onClick={() => setDetailsOpen(open => !open)}>
+            {detailsOpen ? <X size={14}/> : <Clock3 size={14}/>}
+            {detailsOpen ? 'Fechar detalhes' : 'Adicionar data, duração e prioridade'}
+          </button>
+          <label className="task-inbox-check">
+            <input
+              type="checkbox"
+              checked={draft.toInbox}
+              onChange={event => setDraft(current => ({ ...current, toInbox: event.target.checked }))}
+            />
+            <span>Guardar na caixa de entrada</span>
+          </label>
+        </div>
+
+        {detailsOpen && (
+          <div className="task-compose-details">
+            <label>Data
+              <input
+                type="date"
+                value={draft.due_date}
+                disabled={draft.toInbox}
+                onChange={event => setDraft(current => ({ ...current, due_date: event.target.value }))}
+              />
+            </label>
+            <label>Horário
+              <input
+                type="time"
+                value={draft.scheduled_time}
+                disabled={draft.toInbox}
+                onChange={event => setDraft(current => ({ ...current, scheduled_time: event.target.value }))}
+              />
+            </label>
+            <label>Duração
+              <select
+                value={draft.estimated_minutes}
+                onChange={event => setDraft(current => ({ ...current, estimated_minutes: event.target.value }))}
+              >
+                <option value="">Não definida</option>
+                {[5, 10, 15, 20, 25, 30, 45, 60, 90, 120].map(value => <option key={value} value={value}>{value} min</option>)}
+              </select>
+            </label>
+            <label>Prioridade
+              <select
+                value={draft.priority}
+                onChange={event => setDraft(current => ({ ...current, priority: event.target.value }))}
+              >
+                <option value="low">Baixa</option>
+                <option value="medium">Média</option>
+                <option value="high">Alta</option>
+              </select>
+            </label>
+          </div>
+        )}
+      </form>
+
+      <div className="task-hub-toolbar">
+        <div className="task-filter-tabs" role="tablist" aria-label="Filtrar tarefas">
+          {[
+            { id: 'today', label: 'Hoje', count: openToday },
+            { id: 'inbox', label: 'Caixa de entrada', count: inboxCount },
+            { id: 'upcoming', label: 'Próximas', count: upcomingCount },
+            { id: 'completed', label: 'Concluídas', count: completedCount }
+          ].map(tab => (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={filter === tab.id}
+              className={filter === tab.id ? 'active' : ''}
+              onClick={() => setFilter(tab.id)}
+            >
+              {tab.label}<span>{tab.count}</span>
+            </button>
+          ))}
+        </div>
+        <span className="task-hub-storage">{cloudMode ? 'Sincronizado na sua conta' : 'Salvo neste dispositivo'}</span>
+      </div>
+
+      {error && <p className="task-hub-feedback error" role="alert">{error}</p>}
+      {message && !error && <p className="task-hub-feedback success" role="status">{message}</p>}
+
+      {loading ? (
+        <div className="task-hub-empty">Carregando suas tarefas...</div>
+      ) : visibleTasks.length ? (
+        <div className="task-list">
+          {visibleTasks.map(task => {
+            const bucket = getTaskBucket(task, dayStamp);
+            const dateLabel = bucket === 'overdue' ? 'Atrasada · ' + formatDate(task.due_date) : formatDate(task.due_date);
+            return (
+              <article className={'task-card' + (task.status === 'completed' ? ' is-complete' : '')} key={task.id}>
+                {editingTask === task.id ? (
+                  <form className="task-edit-form" onSubmit={event => saveEdit(event, task)}>
+                    <input
+                      className="task-edit-title"
+                      value={editDraft.title}
+                      maxLength={140}
+                      onChange={event => setEditDraft(current => ({ ...current, title: event.target.value }))}
+                      aria-label="Nome da tarefa"
+                      required
+                    />
+                    <div className="task-edit-fields">
+                      <label>Data
+                        <input type="date" value={editDraft.due_date} onChange={event => setEditDraft(current => ({ ...current, due_date: event.target.value }))}/>
+                      </label>
+                      <label>Horário
+                        <input type="time" value={editDraft.scheduled_time} onChange={event => setEditDraft(current => ({ ...current, scheduled_time: event.target.value }))}/>
+                      </label>
+                      <label>Duração
+                        <select value={editDraft.estimated_minutes} onChange={event => setEditDraft(current => ({ ...current, estimated_minutes: event.target.value }))}>
+                          <option value="">Não definida</option>
+                          {[5, 10, 15, 20, 25, 30, 45, 60, 90, 120].map(value => <option key={value} value={value}>{value} min</option>)}
+                        </select>
+                      </label>
+                      <label>Prioridade
+                        <select value={editDraft.priority} onChange={event => setEditDraft(current => ({ ...current, priority: event.target.value }))}>
+                          <option value="low">Baixa</option><option value="medium">Média</option><option value="high">Alta</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div className="task-edit-actions">
+                      <button type="submit" className="task-edit-save">Salvar alterações</button>
+                      <button type="button" className="task-edit-cancel" onClick={() => { setEditingTask(null); setEditDraft(null); }}>Cancelar</button>
+                    </div>
+                  </form>
+                ) : (
+                  <>
+                    <button
+                      type="button"
+                      className="task-check-button"
+                      onClick={() => toggleCompleted(task)}
+                      disabled={busyTaskId === task.id}
+                      aria-label={task.status === 'completed' ? 'Reabrir tarefa' : 'Concluir tarefa'}
+                    >
+                      {task.status === 'completed' && <Check size={15}/>}
+                    </button>
+                    <div className="task-card-content">
+                      <strong>{task.title}</strong>
+                      <div className="task-card-meta">
+                        <span className={'task-date-tag' + (bucket === 'overdue' ? ' overdue' : '')}>
+                          <CalendarDays size={12}/>{dateLabel}
+                        </span>
+                        {task.scheduled_time && <span><Clock3 size={12}/>{String(task.scheduled_time).slice(0,5)}</span>}
+                        {task.estimated_minutes && <span>{task.estimated_minutes} min</span>}
+                        <span className={'task-priority-tag ' + (task.priority || 'medium')}>{PRIORITY_LABELS[task.priority] || 'Média'}</span>
+                      </div>
+                    </div>
+                    <div className="task-card-actions">
+                      {task.status === 'open' && (
+                        <button type="button" onClick={() => moveTask(task)} disabled={busyTaskId === task.id} aria-label={task.due_date ? 'Adiar um dia' : 'Planejar para hoje'} title={task.due_date ? 'Adiar um dia' : 'Planejar para hoje'}>
+                          <RotateCcw size={14}/><span>{task.due_date ? 'Adiar' : 'Planejar'}</span>
+                        </button>
+                      )}
+                      <button type="button" onClick={() => beginEdit(task)} disabled={busyTaskId === task.id} aria-label="Editar tarefa" title="Editar tarefa"><Pencil size={14}/></button>
+                      <button type="button" className="task-delete-button" onClick={() => removeTask(task)} disabled={busyTaskId === task.id} aria-label="Excluir tarefa" title="Excluir tarefa"><Trash2 size={14}/></button>
+                    </div>
+                  </>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      ) : (
+        <div className="task-hub-empty">
+          <span className="task-empty-icon">{filter === 'inbox' ? <Inbox size={20}/> : <CalendarDays size={20}/>}</span>
+          <strong>
+            {filter === 'today' ? 'Seu dia está livre de tarefas.' : filter === 'inbox' ? 'Sua caixa de entrada está vazia.' : filter === 'upcoming' ? 'Nenhuma tarefa futura por enquanto.' : 'Ainda não há tarefas concluídas.'}
+          </strong>
+          <p>
+            {filter === 'today' ? 'Adicione uma tarefa ou escolha algo da sua caixa de entrada para planejar.' : filter === 'inbox' ? 'Anote aqui algo que precisa fazer, mesmo sem decidir a data.' : filter === 'upcoming' ? 'Tarefas com data futura aparecerão nesta área.' : 'Quando concluir uma tarefa, ela ficará registrada aqui.'}
+          </p>
+          {filter === 'inbox' && inboxCount > 0 && <button type="button" onClick={() => setFilter('today')}>Ver tarefas de hoje</button>}
+        </div>
+      )}
+    </section>
+  );
+}
