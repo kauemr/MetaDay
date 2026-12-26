@@ -36,3 +36,9 @@ jobs:
         run: npm test
       - name: Build application
         run: npm run build
+
+      - name: Validate isolated Supabase test build
+        run: |
+          cp .env.test.example .env.test
+          npx vite build --mode test
+          node scripts/check-security-build.js
