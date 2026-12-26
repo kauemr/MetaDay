@@ -7,8 +7,8 @@ Este procedimento usa o projeto Supabase isolado **MetaDay Task Inbox Test**. N�
 1. Abra a pasta do repositório no computador e mude para a branch `feature/task-inbox-first-delivery`.
 2. Instale as dependências com `npm ci`.
 3. Copie `.env.test.example` para `.env.test.local`.
-4. Inicie o app com `npm run dev -- --mode test`.
-5. Abra `http://localhost:5173/MetaDay/`.
+4. Inicie o app com `npm run dev -- --mode test --port 3000`.
+5. Abra `http://localhost:3000/MetaDay/`.
 
 No PowerShell, a cópia pode ser feita com:
 
@@ -18,9 +18,11 @@ Copy-Item .env.test.example .env.test.local
 
 O arquivo `.env.test.local` já está coberto pelo `.gitignore`; não o envie ao GitHub.
 
-## Acesso de teste
+## Criar uma conta exclusiva de teste
 
-Use somente a conta de teste descrita no relatório da tarefa. Não cadastre dados pessoais nem use sua conta real do MetaDay neste projeto.
+Na tela de login, use **Criar conta** e cadastre uma conta exclusiva para este ambiente, com um e-mail que você consiga confirmar e uma senha diferente das suas senhas pessoais. Não use os dados da conta de produção.
+
+Caso o Supabase recuse o endereço de retorno, no projeto **MetaDay Task Inbox Test**, abra Authentication → URL Configuration e adicione `http://localhost:3000/MetaDay/` à lista de Redirect URLs. Depois tente o cadastro novamente.
 
 ## O que verificar na tela “Meu dia”
 
