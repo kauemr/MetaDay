@@ -17,7 +17,7 @@ svg:hover .lamp-head{animation:lamp 2.5s ease-in-out infinite}
 svg:hover .book{animation:page 2.8s ease-in-out infinite}
 svg:hover .pen{animation:pen 1.9s ease-in-out infinite}
 svg:hover .light{animation:glow 1.8s ease-in-out infinite}
-</style>
+@media(prefers-reduced-motion:reduce){svg:hover *{animation:none!important;transition:none!important}}</style>
 <rect x="18" y="18" width="684" height="404" rx="28" fill="#171719" stroke="#d8bb7d" stroke-opacity=".25"/>
 <rect x="34" y="34" width="652" height="372" rx="20" fill="url(#base)"/>
 <ellipse cx="367" cy="371" rx="250" ry="25" fill="#000" fill-opacity=".5" filter="url(#shadow)"/>
