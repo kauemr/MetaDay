@@ -4,6 +4,7 @@ import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, Sparkles, Flam
 import './style.css';
 import Ambient3D from './Ambient3D.jsx';
 import MetaDayScene from './MetaDayScene.jsx';
+import TaskHub from './components/TaskHub.jsx';
 import { supabase } from './lib/supabase.js';
 import { dateKey, today, dateOffset, lastSevenDays } from './lib/date.js';
 import { loadHabitHistory } from './services/habitHistory.js';
@@ -1290,6 +1291,7 @@ function App() {
       <div className="daily-plan-focus"><span className="daily-plan-focus-icon"><Sparkles size={18}/></span><div><small>FOCO PRINCIPAL</small><strong>{dailyPlanFocus}</strong><p>{dailyPlanAdvice}</p></div></div>
       <div className="daily-plan-summary"><div><small>PRÓXIMA PRIORIDADE</small><strong>{dailyPlanNextTask ? dailyPlanNextTask.title : "Tudo em dia"}</strong><span>{dailyPlanNextTask ? "Comece por esta atividade e avance no seu ritmo." : "Você concluiu as atividades previstas."}</span></div><div><small>TEMPO PLANEJADO</small><strong>{dailyPlanEstimatedMinutes} min</strong><span>de {onboardingAnswers.dailyTime || "10 minutos"} disponíveis</span></div></div>
       <div className="daily-plan-learning"><span>APRENDIZADO DA ROTINA</span><p>{dailyPlanLearningNote}</p></div>
+      <TaskHub supabase={supabase} user={user} mode={mode} dayStamp={dayStamp} />
       {dailyPlanRecoveryCandidates.length > 0 && <div className="daily-plan-recovery"><div className="daily-plan-recovery-heading"><span>RETOMADA INTELIGENTE</span><small>ONTEM</small></div><p>Estas atividades ficaram sem registro de conclusão ontem. Escolha no máximo duas para dar continuidade hoje.</p>{dailyPlanRecoveryCandidates.map(habit => <div className="daily-plan-recovery-item" key={habit.id}><span>{habit.title}</span><button type="button" onClick={()=>prioritizeRecoveryHabit(habit.id)}>Priorizar hoje</button></div>)}</div>}
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
