@@ -18,7 +18,7 @@ svg:hover .steam-two{animation:steam 2.5s .5s ease-out infinite}
 svg:hover .plant-leaf{animation:leaf 2.4s ease-in-out infinite}
 svg:hover .candle-glow{animation:glow 1.5s ease-in-out infinite}
 svg:hover .teacup{animation:cup 2.6s ease-in-out infinite}
-</style>
+@media(prefers-reduced-motion:reduce){svg:hover *{animation:none!important;transition:none!important}}</style>
 <rect x="18" y="18" width="684" height="404" rx="28" fill="#171719" stroke="#d8bb7d" stroke-opacity=".25"/>
 <rect x="34" y="34" width="652" height="372" rx="20" fill="url(#room)"/>
 <ellipse cx="360" cy="368" rx="240" ry="25" fill="#000" fill-opacity=".48" filter="url(#shadow)"/>
