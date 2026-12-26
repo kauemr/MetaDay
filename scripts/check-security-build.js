@@ -13,11 +13,17 @@ for (const directive of [
   "object-src 'none'",
   "script-src 'self'",
   "form-action 'self'",
-  'https://bzxzntkyjsvwgoyjtwym.supabase.co',
   'upgrade-insecure-requests',
 ]) {
   assert.ok(csp.includes(directive), `CSP is missing required directive: ${directive}`);
 }
+
+const supabaseHost = csp.match(/https:\/\/([a-z0-9-]+\.supabase\.co)/)?.[1];
+assert.ok(supabaseHost, 'CSP must allow a Supabase project HTTPS origin.');
+assert.ok(
+  csp.includes(`wss://${supabaseHost}`),
+  'CSP must allow the matching Supabase WebSocket origin.',
+);
 
 assert.ok(!csp.includes("'unsafe-eval'"), 'Production CSP must not allow unsafe-eval.');
 assert.ok(
