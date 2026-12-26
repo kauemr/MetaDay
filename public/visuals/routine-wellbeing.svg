@@ -1,11 +1,50 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 320" fill="none">
-<defs><radialGradient id="glow"><stop stop-color="#d8bb7d" stop-opacity=".3"/><stop offset="1" stop-color="#d8bb7d" stop-opacity="0"/></radialGradient><linearGradient id="bowl" x1="110" y1="145" x2="414" y2="250" gradientUnits="userSpaceOnUse"><stop stop-color="#d4c19a" stop-opacity=".3"/><stop offset="1" stop-color="#60523b" stop-opacity=".08"/></linearGradient></defs>
-<rect x="18" y="18" width="484" height="284" rx="24" fill="#191819" stroke="#d8bb7d" stroke-opacity=".3"/>
-<circle cx="360" cy="111" r="105" fill="url(#glow)"/>
-<circle cx="360" cy="111" r="47" stroke="#d8bb7d" stroke-opacity=".65" stroke-width="2"/>
-<path d="M360 80v31l21 14" stroke="#ead9b4" stroke-width="4" stroke-linecap="round"/>
-<path d="M86 165c37 62 100 93 172 93s135-31 172-93H86Z" fill="url(#bowl)" stroke="#d8bb7d" stroke-opacity=".65" stroke-width="2"/>
-<path d="M120 181c43 27 88 39 138 39s95-12 138-39" stroke="#e8d9bb" stroke-opacity=".32" stroke-width="2"/>
-<path d="M257 102c-30 31-42 57-36 78 7 22 36 26 51 8 15-19 6-45-15-86Z" fill="#a78d60" fill-opacity=".25" stroke="#d8bb7d" stroke-opacity=".7" stroke-width="2"/>
-<path d="M258 119c-14 20-21 38-17 50" stroke="#e3d0a6" stroke-opacity=".6" stroke-width="2" stroke-linecap="round"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" fill="none">
+<defs>
+ <linearGradient id="room" x1="80" y1="30" x2="650" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#4a4032"/><stop offset=".5" stop-color="#24211e"/><stop offset="1" stop-color="#111214"/></linearGradient>
+ <linearGradient id="cup" x1="245" y1="170" x2="460" y2="355" gradientUnits="userSpaceOnUse"><stop stop-color="#f2e5c9"/><stop offset=".25" stop-color="#b7a17a"/><stop offset=".65" stop-color="#554632"/><stop offset="1" stop-color="#201d1a"/></linearGradient>
+ <linearGradient id="tea" x1="280" y1="230" x2="420" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#b77b3d"/><stop offset="1" stop-color="#5a3b23"/></linearGradient>
+ <linearGradient id="pot" x1="500" y1="250" x2="640" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#d5c39e"/><stop offset="1" stop-color="#66563d"/></linearGradient>
+ <radialGradient id="candle"><stop stop-color="#f4d49a" stop-opacity=".4"/><stop offset="1" stop-color="#d5a968" stop-opacity="0"/></radialGradient>
+ <filter id="shadow"><feGaussianBlur stdDeviation="14"/></filter>
+</defs>
+<style>
+.obj{transform-box:fill-box;transform-origin:center}
+@keyframes steam{0%{transform:translateY(7px) scaleX(.8);opacity:0}35%{opacity:.7}100%{transform:translateY(-28px) scaleX(1.2);opacity:0}}
+@keyframes leaf{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(5deg)}}
+@keyframes glow{0%,100%{opacity:.25}50%{opacity:.75}}
+@keyframes cup{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+svg:hover .steam-one{animation:steam 2.1s ease-out infinite}
+svg:hover .steam-two{animation:steam 2.5s .5s ease-out infinite}
+svg:hover .plant-leaf{animation:leaf 2.4s ease-in-out infinite}
+svg:hover .candle-glow{animation:glow 1.5s ease-in-out infinite}
+svg:hover .teacup{animation:cup 2.6s ease-in-out infinite}
+@media(prefers-reduced-motion:reduce){svg:hover *{animation:none!important;transition:none!important}}</style>
+<rect x="18" y="18" width="684" height="404" rx="28" fill="#171719" stroke="#d8bb7d" stroke-opacity=".25"/>
+<rect x="34" y="34" width="652" height="372" rx="20" fill="url(#room)"/>
+<ellipse cx="360" cy="368" rx="240" ry="25" fill="#000" fill-opacity=".48" filter="url(#shadow)"/>
+<circle class="candle-glow" cx="152" cy="148" r="110" fill="url(#candle)"/>
+<g class="obj candle">
+ <rect x="105" y="218" width="91" height="127" rx="15" fill="#b6a17e" stroke="#ead8b6" stroke-opacity=".7" stroke-width="2"/>
+ <path d="M105 244c25 10 64 10 91 0" stroke="#f5e7c9" stroke-opacity=".35" stroke-width="2"/>
+ <path d="M150 217c-7-13-2-27 2-34 9 12 11 24 2 34Z" fill="#e5b66d"/>
+ <path d="M150 218v-10" stroke="#5d4730" stroke-width="3" stroke-linecap="round"/>
+ <ellipse cx="150" cy="345" rx="46" ry="8" fill="#000" fill-opacity=".2"/>
+</g>
+<g class="obj teacup">
+ <ellipse cx="356" cy="348" rx="115" ry="17" fill="#000" fill-opacity=".35" filter="url(#shadow)"/>
+ <path d="M251 220h190l-15 104c-4 25-25 42-50 42h-60c-25 0-46-17-50-42l-15-104Z" fill="url(#cup)" stroke="#f1e2c2" stroke-opacity=".68" stroke-width="3"/>
+ <ellipse cx="346" cy="220" rx="95" ry="20" fill="#e9dcc1" fill-opacity=".18" stroke="#f6e8ce" stroke-opacity=".85" stroke-width="3"/>
+ <ellipse cx="346" cy="223" rx="77" ry="13" fill="url(#tea)" stroke="#f0d4a3" stroke-opacity=".55" stroke-width="2"/>
+ <path d="M436 245c72-22 84 66 18 75" stroke="#d9c49a" stroke-width="17" stroke-linecap="round"/>
+ <path d="M438 245c55-13 64 52 17 62" stroke="#f2e5c8" stroke-opacity=".55" stroke-width="5" stroke-linecap="round"/>
+ <path d="M279 245c9 62 14 83 33 101" stroke="#fff" stroke-opacity=".28" stroke-width="7" stroke-linecap="round"/>
+</g>
+<g class="obj steam-one" stroke="#eadcc0" stroke-opacity=".62" stroke-width="4" stroke-linecap="round"><path d="M313 192c-17-20 14-26 0-48"/></g>
+<g class="obj steam-two" stroke="#eadcc0" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"><path d="M363 184c-14-21 16-28 2-52"/></g>
+<g class="obj plant">
+ <path d="M568 325c-2-71 24-127 76-161" stroke="#9a9b70" stroke-width="5" stroke-linecap="round"/>
+ <g class="plant-leaf" fill="#687a5b" stroke="#aab08a" stroke-opacity=".72" stroke-width="2"><path d="M624 185c-52-9-74-41-70-80 48 9 72 38 70 80Z"/><path d="M594 232c-54 6-85-17-97-55 48-9 82 11 97 55Z"/><path d="M627 216c-8-52 13-83 49-99 14 46-1 80-49 99Z"/></g>
+ <path d="M529 310h94l-13 60h-68l-13-60Z" fill="url(#pot)" stroke="#ead8b6" stroke-opacity=".7" stroke-width="2"/>
+ <ellipse cx="576" cy="310" rx="47" ry="11" fill="#302a21" stroke="#d9c49d" stroke-opacity=".5" stroke-width="2"/>
+</g>
 </svg>
