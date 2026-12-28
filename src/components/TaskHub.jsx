@@ -2,7 +2,6 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Check, Clock3, Inbox, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { getTaskBucket, getTasksForView } from '../lib/taskPlanning.js';
 
-const DEMO_TASKS_KEY = 'metaday-demo-tasks-v1';
 const EMPTY_DRAFT = {
   title: '',
   due_date: '',
@@ -11,15 +10,6 @@ const EMPTY_DRAFT = {
   priority: 'medium',
   toInbox: false
 };
-
-function readDemoTasks() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(DEMO_TASKS_KEY) || '[]');
-    return Array.isArray(stored) ? stored : [];
-  } catch {
-    return [];
-  }
-}
 
 function shiftDate(date, amount) {
   const value = new Date(date + 'T12:00:00');
@@ -86,8 +76,6 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
         } else {
           setTasks(data || []);
         }
-      } else if (mode === 'demo') {
-        setTasks(readDemoTasks());
       } else {
         setTasks([]);
       }
@@ -120,14 +108,8 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
   );
 
   function saveDemo(nextTasks) {
+    // A demonstração é temporária: mantém tarefas apenas no estado React desta sessão.
     setTasks(nextTasks);
-    if (mode === 'demo') {
-      try {
-        localStorage.setItem(DEMO_TASKS_KEY, JSON.stringify(nextTasks));
-      } catch {
-        setError('Não foi possível salvar esta tarefa neste dispositivo.');
-      }
-    }
   }
 
   async function createTask(event) {
@@ -397,7 +379,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
             </button>
           ))}
         </div>
-        <span className="task-hub-storage">{cloudMode ? 'Sincronizado na sua conta' : 'Salvo neste dispositivo'}</span>
+        <span className="task-hub-storage">{cloudMode ? 'Sincronizado na sua conta' : mode === 'demo' ? 'Somente nesta sessão' : 'Salvo neste dispositivo'}</span>
       </div>
 
       {error && <p className="task-hub-feedback error" role="alert">{error}</p>}
