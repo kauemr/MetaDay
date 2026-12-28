@@ -4,7 +4,7 @@ import { getSuggestedStarterHabit } from '../src/lib/onboarding.js';
 
 test('sugere um primeiro hábito coerente com o objetivo escolhido', () => {
   assert.equal(getSuggestedStarterHabit('Melhorar nos estudos'), 'Revisar um assunto por 5 minutos');
-  assert.equal(getSuggestedStarterHabit('Organizar minha rotina'), 'Escolher três prioridades para hoje');
+  assert.equal(getSuggestedStarterHabit('Organizar minha rotina'), 'Anotar uma prioridade para hoje');
 });
 
 test('usa uma sugestão neutra quando o objetivo ainda não foi escolhido', () => {
