@@ -20,7 +20,7 @@ Como a pergunta registra apenas o limite de 12 anos, ela não distingue adolesce
 | Campos de texto e onboarding | Usuário escrever endereço, dados familiares, conflitos, informações médicas ou dados de terceiros sem necessidade | Coleta excessiva e exposição de informações pessoais ou potencialmente sensíveis. |
 | Hidratação e recursos de bem-estar | Registros combinados ou interpretados fora de seu propósito | Possibilidade de inferências relacionadas à saúde; o app não deve transformar esses registros em diagnóstico ou orientação médica. |
 | Sequências, percentuais, histórico e notificações | Mecânicas que incentivem consultas repetitivas, culpa por não cumprir metas ou lembretes excessivos | Pressão, frustração ou uso problemático/compulsivo. É um risco de design a testar, não um dano comprovado. |
-| Modo demonstração | Criança insere informações reais em navegador/perfil compartilhado | Outra pessoa que use o mesmo perfil do navegador pode encontrar os dados salvos localmente. |
+| Modo demonstração | Criança insere informações reais ou dados legados de versões antigas permanecem no navegador | Uma pessoa que use o mesmo perfil pode encontrar dados antigos ainda não removidos. |
 | Conta em nuvem e fornecedores | Acesso indevido, retenção indefinida ou transferência internacional sem documentação adequada | Perda de controle sobre dados, dificuldade de exercer direitos e exposição além do contexto esperado. |
 
 Não há evidência neste trabalho de que esses efeitos já tenham acontecido. São cenários de risco derivados dos dados e funcionalidades existentes e precisam ser avaliados quanto à probabilidade, gravidade e mitigação.
@@ -41,22 +41,22 @@ Como o MetaDay foi planejado para público geral, incluindo menores, a possibili
 - O aviso explica, em linguagem simples, riscos possíveis ligados à exposição da rotina e ao uso frequente, sem afirmar que dano já ocorreu.
 - A Política de Privacidade de cadastro descreve categorias de dados, cenários de risco, limitações e proteções ainda ausentes.
 - O aviso do modo sem conta esclarece que os dados da sessão atual ficam apenas na memória da página, não são sincronizados nem gravados no navegador, e recomenda não inserir informações privadas.
-- O cadastro envia a declaração 12+ e as versões atualizadas dos Termos 1.4 e da Política de Privacidade 2.4. O rascunho SQL registra esses dados por conta, com data gerada no banco.
-- O rascunho SQL em docs/sql-drafts/signup-age-and-legal-acceptance.sql registra as versões legais e a declaração mínima. Ele não é uma migration oficial nem foi aplicado ao banco de produção.
+- O cadastro envia a declaração 12+ e as versões atualizadas dos Termos 1.4 e da Política de Privacidade 2.4. A migration grava um registro por conta com data gerada no banco e exclusão em cascata.
+- A migration oficial está em `supabase/migrations/20261228183305_record_minimum_age_12_plus_declaration.sql`. Ela foi aplicada e testada somente no projeto Supabase isolado de testes; não foi aplicada em produção.
 
 ## Limitações técnicas atuais
 
 1. **Autodeclaração não é verificação independente.** O sistema registra a resposta 12+, mas não consegue impedir que alguém informe uma idade falsa. Não armazena documentos nem data completa de nascimento.
-2. **A validação no servidor exige que a declaração 12+ e os aceites legais estejam presentes também em chamadas diretas ao Supabase Auth.** Isso impede omitir a declaração, mas não comprova a idade real. A migration precisa ser testada e aplicada antes de considerar o controle ativo em produção.
+2. **A validação no servidor exige a declaração 12+ e os aceites legais também em chamadas diretas ao Supabase Auth.** Isso impede omitir a declaração, mas não comprova a idade real. A migration passou por teste positivo (12+) e negativo (declaração abaixo de 12) em banco isolado; ainda não está aplicada em produção.
 3. **O modo sem conta não é um modo infantil.** A sessão atual usa memória da página; dados antigos de versões anteriores podem permanecer no navegador até serem removidos pela função de limpeza legada.
 4. **Não existe fluxo validado de responsável.** Faltam confirmação independente, gestão de autorizações, revogação, controles familiares e atendimento dos direitos da criança/adolescente.
 5. **Não foi feita avaliação formal de risco e do melhor interesse por faixa etária e funcionalidade.**
 6. **A identidade completa do controlador e um canal externo de privacidade continuam pendentes.**
 7. **Bases legais por finalidade, retenção, backups, fornecedores, suboperadores e transferência internacional precisam ser documentados e validados.**
 8. **Não foram criados limites de uso, controles de tempo ou ajustes de lembretes próprios para menores.** O efeito das sequências, percentuais e notificações precisa ser testado e, se necessário, redesenhado.
-9. **O rascunho SQL não foi aplicado ao Supabase.** A divergência histórica de migrações precisa ser reconciliada antes de gerar a migração pela CLI. Não executar DDL em produção nesta etapa.
+9. **A migration foi aplicada somente no projeto isolado de testes.** Não alteramos tabelas, contas ou dados do Supabase de produção. Antes do deploy, a história de migrações do projeto principal ainda precisa ser reconciliada e a migration revisada.
 
-## Proteções necessárias antes de liberar crianças e adolescentes
+## Proteções necessárias antes de declarar o MetaDay pronto para adolescentes (12 a 17 anos)
 
 - Definir formalmente o controlador e a pessoa adulta responsável pela operação.
 - Fazer avaliação documentada do melhor interesse e dos riscos por recurso e por faixa etária, inclusive os cenários da tabela acima.
@@ -91,7 +91,7 @@ Como o MetaDay foi planejado para público geral, incluindo menores, a possibili
 - Procedimento documentado para solicitações de titulares e incidentes.
 - Avaliação de risco e melhor interesse, controles parentais e limites de uso adequados à faixa etária.
 
-**Regra de publicação:** não anunciar o MetaDay como pronto para todas as idades nem habilitar contas de menores até que os itens aplicáveis tenham sido validados, implementados e testados. A autodeclaração 18+ é apenas uma barreira provisória de interface, não uma garantia de idade.
+**Regra de publicação:** não anunciar o MetaDay como pronto para todas as idades. O fluxo proposto permite apenas que pessoas declarem ter 12 anos ou mais e bloqueia a opção abaixo de 12; a autodeclaração não garante a idade real. Não distinguir adolescentes de adultos exige proteções mais restritivas para todas as contas. A abertura pública ampla continua condicionada à avaliação técnica e jurídica dos itens aplicáveis.
 
 ## Fontes oficiais consultadas
 
