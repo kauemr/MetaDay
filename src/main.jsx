@@ -147,7 +147,7 @@ function App() {
       window.removeEventListener('resize', scheduleUpdate);
       if (frame) window.cancelAnimationFrame(frame);
     };
-  }, [activePage]);
+  }, [activePage, mode]);
 
   // Reveal section artwork once it enters the viewport; page changes re-observe hidden sections.
   useEffect(() => {
