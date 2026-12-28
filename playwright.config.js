@@ -13,6 +13,9 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173/MetaDay/',
     browserName: 'chromium',
+    // Use the regular Chromium build in its modern headless mode.
+    // This avoids requiring the separate chromium_headless_shell download.
+    channel: 'chromium',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
@@ -24,7 +27,7 @@ export default defineConfig({
     {
       name: 'desktop-chromium',
       use: { ...devices['Desktop Chrome'] },
-  },
+    },
     {
       name: 'mobile-chromium',
       use: { ...devices['Pixel 7'] },
