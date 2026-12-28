@@ -1,11 +1,15 @@
 -- MetaDay: exige declaração etária e aceite explícito das versões legais no cadastro.
 -- A faixa etária é uma autodeclaração de 18+; isto NÃO verifica a idade real.
--- Não aplicar automaticamente em produção: revisar e testar em ambiente isolado primeiro.
+-- IMPORTANTE: esta tabela registra somente declarações/aceites enviados pelo cliente.
+-- raw_user_meta_data é editável pelo usuário; este trigger NÃO verifica idade nem
+-- comprova consentimento/autorização de responsável. Não é controle de acesso etário.
+-- O cadastro em nuvem está pausado na interface. Não aplicar em produção.
+-- Atualizar e testar em ambiente isolado após reconciliação das migrações.
 
 create table if not exists public.account_signup_acceptances (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  terms_version text not null check (terms_version = '1.2'),
-  privacy_version text not null check (privacy_version = '2.2'),
+  terms_version text not null check (terms_version = '1.3'),
+  privacy_version text not null check (privacy_version = '2.3'),
   privacy_acknowledged boolean not null check (privacy_acknowledged is true),
   age_declaration text not null check (age_declaration = '18_plus_self_declaration_v1'),
   accepted_at timestamptz not null default now()
@@ -27,9 +31,9 @@ declare
   v_meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
 begin
   if v_meta ->> 'terms_accepted' is distinct from 'true'
-     or v_meta ->> 'terms_version' is distinct from '1.2'
+     or v_meta ->> 'terms_version' is distinct from '1.3'
      or v_meta ->> 'privacy_acknowledged' is distinct from 'true'
-     or v_meta ->> 'privacy_version' is distinct from '2.2'
+     or v_meta ->> 'privacy_version' is distinct from '2.3'
      or v_meta ->> 'age_declaration' is distinct from '18_plus_self_declaration_v1' then
     raise exception 'Cadastro não concluído: declaração etária e documentos legais obrigatórios não foram confirmados.';
   end if;
@@ -42,8 +46,8 @@ begin
     age_declaration
   ) values (
     new.id,
-    '1.2',
-    '2.2',
+    '1.3',
+    '2.3',
     true,
     '18_plus_self_declaration_v1'
   );
