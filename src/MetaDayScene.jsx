@@ -39,7 +39,7 @@ const material=(T,color,roughness=.45,metalness=0)=>{
     envMapIntensity: 1.15
   });
 };
-function add(T,parent,geometry,mat,pos,scale){const o=new T.Mesh(geometry,mat);if(pos)o.position.set(...pos);if(scale)o.scale.set(...scale);o.castShadow=false;o.receiveShadow=false;parent.add(o);return o}
+function add(T,parent,geometry,mat,pos,scale){const o=new T.Mesh(geometry,mat);if(pos)o.position.set(...pos);if(scale)o.scale.set(...scale);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
 function box(T,p,m,pos,size){return add(T,p,new T.BoxGeometry(...size),m,pos)}
 function rod(T,p,m,a,b,r=.05){const A=new T.Vector3(...a),B=new T.Vector3(...b),d=B.clone().sub(A),o=add(T,p,new T.CylinderGeometry(r,r,d.length(),24),m);o.position.copy(A).add(B).multiplyScalar(.5);o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),d.normalize());return o}
 function build(T,type,root,a){
