@@ -14,6 +14,7 @@ import { starter } from './lib/demoData.js';
 import { resolveAppUrl } from './lib/appUrl.js';
 import { MINIMUM_AGE_12_PLUS_DECLARATION, METADAY_PRIVACY_VERSION, METADAY_TERMS_VERSION, getSignupAgeEligibility } from './lib/agePolicy.js';
 import { clearLegacyGuestStorage, createGuestSessionData } from './lib/guestSession.js';
+import { getSuggestedStarterHabit } from './lib/onboarding.js';
 
 const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 const MetaDayScene = lazy(() => import('./MetaDayScene.jsx'));
@@ -235,6 +236,7 @@ function App() {
             ? 'Prefira uma versão pequena e possível do hábito. Regularidade vale mais que intensidade.'
             : 'Distribua suas atividades no período em que costuma ter mais disponibilidade.';
   const dailyPlanFocus = onboardingAnswers.mainGoal || 'Construir uma rotina mais consistente';
+  const suggestedStarterHabit = getSuggestedStarterHabit(onboardingAnswers.mainGoal);
 
   const weekDays = lastSevenDays(dayStamp);
   const dailyCounts = weekDays.map(day => ({ day, count: historyRows.filter(row => row.completed_on === day).length }));
@@ -1453,7 +1455,7 @@ function App() {
       {dailyPlanRecoveryCandidates.length > 0 && <div className="daily-plan-recovery"><div className="daily-plan-recovery-heading"><span>RETOMADA INTELIGENTE</span><small>ONTEM</small></div><p>Estas atividades ficaram sem registro de conclusão ontem. Escolha no máximo duas para dar continuidade hoje.</p>{dailyPlanRecoveryCandidates.map(habit => <div className="daily-plan-recovery-item" key={habit.id}><span>{habit.title}</span><button type="button" onClick={()=>prioritizeRecoveryHabit(habit.id)}>Priorizar hoje</button></div>)}</div>}
       <div className="daily-plan-progress"><div><span>Seu progresso de hoje</span><strong>{dailyPlanProgress}%</strong></div><div className="daily-plan-track"><i style={{width:dailyPlanProgress+'%'}}/></div></div>
       <div className="daily-plan-list">
-        {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Adicione um hábito para receber um roteiro que combine com sua rotina.</p><button type="button" className="secondary" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Adicionar primeiro hábito</button></div>
+        {data.habits.length === 0 ? <div className="daily-plan-empty"><strong>Vamos montar seu primeiro dia.</strong><p>Comece com uma ação pequena, alinhada ao que você quer desenvolver. Você poderá editar ou remover depois.</p><div className="daily-plan-starter"><span>SUGESTÃO PARA COMEÇAR</span><strong>{suggestedStarterHabit}</strong><button type="button" className="daily-plan-starter-apply" onClick={()=>addItem('habits',suggestedStarterHabit)}>Adicionar esta sugestão</button></div><button type="button" className="daily-plan-starter-custom" onClick={()=>document.getElementById('habits')?.scrollIntoView({behavior:'smooth',block:'center'})}>Prefiro criar meu próprio hábito</button></div>
         : dailyPlanSlots.length ? dailyPlanSlots.map((habit,index)=><div className="daily-plan-task" key={habit.id}><span className="daily-plan-number">{String(index+1).padStart(2,'0')}</span><div className="daily-plan-task-info"><small className="daily-plan-task-role">{habit.planRole}</small><label className="daily-plan-time-editor">HORÁRIO<input type="time" value={habit.slotTime} onChange={e=>setHabitReminders(current=>({...current,[habit.id]:{...current[habit.id],reminder_time:e.target.value,saved:false}}))}/></label><span className="daily-plan-task-title">{habit.title}</span><small className="daily-plan-reminder-hint">Aviso 5 min antes</small></div><button type="button" className="daily-plan-save-time" onClick={()=>saveHabitReminder(habit.id,habitReminders[habit.id]?.reminder_time || habit.slotTime)} disabled={Boolean(reminderSaving[habit.id]) || (habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime)}>{reminderSaving[habit.id]?'Salvando...':habitReminders[habit.id]?.saved && habitReminders[habit.id]?.reminder_time===habit.slotTime?'Salvo':'Salvar hora'}</button><button type="button" className="daily-plan-defer" onClick={()=>deferPlanHabit(habit.id)} aria-label={'Adiar '+habit.title}>Adiar</button><button type="button" className="daily-plan-complete" onClick={()=>toggleItem('habits',habit)} aria-label={'Concluir '+habit.title}>Concluir</button></div>)
         : dailyPlanDeferredHabits.length ? <div className="daily-plan-complete-state"><Clock3 size={18}/><span>Seu plano está em pausa. Você pode retomar uma atividade abaixo quando quiser.</span></div> : <div className="daily-plan-complete-state"><Check size={18}/><span>Você concluiu todos os hábitos cadastrados para hoje. Excelente progresso.</span></div>}
       </div>
@@ -1581,68 +1583,46 @@ function App() {
     </div>}
     {onboardingOpen && <div className="modal-overlay onboarding-overlay">
       <section className="onboarding-modal onboarding-questionnaire" role="dialog" aria-modal="true" aria-labelledby="onboarding-title">
-        <div className="onboarding-progress"><i style={{width: ((onboardingStep + 1) / 9 * 100) + '%'}}/></div>
-        <p className="eyebrow">CONFIGURAÇÃO INICIAL · {onboardingStep + 1}/9</p>
+        <div className="onboarding-progress"><i style={{width: ((onboardingStep + 1) / 4 * 100) + '%'}}/></div>
+        <p className="eyebrow">CONFIGURAÇÃO INICIAL · {onboardingStep + 1}/4</p>
         {onboardingStep===0 && <>
           <div className="onboarding-icon"><Target size={25}/></div>
           <h2 id="onboarding-title">Bem-vindo ao MetaDay!</h2>
-          <p className="onboarding-description">Vamos conhecer seus objetivos para deixar sua experiência mais útil. São algumas perguntas rápidas e você pode pular quando quiser.</p>
+          <p className="onboarding-description">Em poucos passos, vamos ajustar seu dia. Você pode pular esta configuração e mudar suas escolhas depois.</p>
         </>}
         {onboardingStep===1 && <>
           <div className="onboarding-icon"><Target size={25}/></div>
-          <h2 id="onboarding-title">Qual é seu principal objetivo?</h2>
-          <p className="onboarding-description">Escolha o que você mais quer desenvolver neste momento.</p>
+          <h2 id="onboarding-title">O que você quer melhorar primeiro?</h2>
+          <p className="onboarding-description">Escolha um foco para receber uma sugestão simples de começo.</p>
           <div className="onboarding-options">{['Organizar minha rotina','Ter mais foco e concentração','Melhorar nos estudos','Criar hábitos saudáveis','Melhorar meu condicionamento e disposição','Dormir melhor','Desenvolvimento pessoal'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.mainGoal===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,mainGoal:option}))}>{option}<span>{onboardingAnswers.mainGoal===option?'✓':''}</span></button>)}</div>
         </>}
         {onboardingStep===2 && <>
-          <div className="onboarding-icon"><Check size={25}/></div>
-          <h2 id="onboarding-title">O que você quer melhorar?</h2>
-          <p className="onboarding-description">Pode escolher mais de uma opção.</p>
-          <div className="onboarding-options">{['Planejamento diário','Disciplina e constância','Leitura','Estudos','Atividade física','Hidratação','Sono e descanso','Organização pessoal'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.interests.includes(option)?'selected':'')} onClick={()=>toggleOnboardingInterest(option)}>{option}<span>{onboardingAnswers.interests.includes(option)?'✓':'+'}</span></button>)}</div>
-        </>}
-        {onboardingStep===3 && <>
           <div className="onboarding-icon"><Activity size={25}/></div>
-          <h2 id="onboarding-title">O que mais dificulta sua rotina?</h2>
-          <p className="onboarding-description">Isso nos ajuda a sugerir um começo mais realista.</p>
+          <h2 id="onboarding-title">O que costuma atrapalhar sua rotina?</h2>
+          <p className="onboarding-description">Vamos considerar isso ao sugerir suas próximas prioridades.</p>
           <div className="onboarding-options">{['Procrastinação','Distrações','Falta de planejamento','Esqueço o que preciso fazer','Tenho dificuldade em manter a constância','Ainda estou descobrindo'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.challenge===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,challenge:option}))}>{option}<span>{onboardingAnswers.challenge===option?'✓':''}</span></button>)}</div>
         </>}
-        {onboardingStep===4 && <>
+        {onboardingStep===3 && <>
           <div className="onboarding-icon"><CalendarDays size={25}/></div>
-          <h2 id="onboarding-title">Quanto tempo por dia você tem?</h2>
-          <p className="onboarding-description">Começar com pouco tempo também é progresso.</p>
-          <div className="onboarding-options">{['5 minutos','10 minutos','15 minutos','20 minutos ou mais'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.dailyTime===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,dailyTime:option}))}>{option}<span>{onboardingAnswers.dailyTime===option?'✓':''}</span></button>)}</div>
-        </>}
-        {onboardingStep===5 && <>
-          <div className="onboarding-icon"><Activity size={25}/></div>
-          <h2 id="onboarding-title">Qual período funciona melhor?</h2>
-          <p className="onboarding-description">Escolha quando costuma ter mais disponibilidade.</p>
-          <div className="onboarding-options">{['Manhã','Tarde','Noite','Varia conforme o dia'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.period===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,period:option}))}>{option}<span>{onboardingAnswers.period===option?'✓':''}</span></button>)}</div>
-        </>}
-        {onboardingStep===6 && <>
-          <div className="onboarding-icon"><CalendarDays size={25}/></div>
-          <h2 id="onboarding-title">Quantos dias por semana?</h2>
-          <p className="onboarding-description">Defina uma frequência que combine com sua rotina.</p>
-          <div className="onboarding-options">{['3 dias','5 dias','Todos os 7 dias'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.days===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,days:option}))}>{option}<span>{onboardingAnswers.days===option?'✓':''}</span></button>)}</div>
-        </>}
-        {onboardingStep===7 && <>
-          <div className="onboarding-icon"><Check size={25}/></div>
-          <h2 id="onboarding-title">Agora, crie seus hábitos.</h2>
-          <p className="onboarding-description">Adicione atividades que deseja praticar. Quando concluir uma atividade no dia, marque o círculo ao lado dela. Comece com passos pequenos e possíveis.</p>
-        </>}
-        {onboardingStep===8 && <>
-          <div className="onboarding-icon"><Droplets size={25}/></div>
-          <h2 id="onboarding-title">Acompanhe seu progresso.</h2>
-          <p className="onboarding-description">Registre sua água, defina metas pessoais e consulte os gráficos, o histórico e o calendário para visualizar sua evolução.</p>
+          <h2 id="onboarding-title">Monte um plano que caiba no seu dia</h2>
+          <p className="onboarding-description">Escolha uma disponibilidade realista. Você pode ajustar isso mais tarde.</p>
+          <div className="onboarding-compact-group">
+            <strong>Quanto tempo você tem?</strong>
+            <div className="onboarding-options">{['5 minutos','10 minutos','15 minutos','20 minutos ou mais'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.dailyTime===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,dailyTime:option}))}>{option}<span>{onboardingAnswers.dailyTime===option?'✓':''}</span></button>)}</div>
+          </div>
+          <div className="onboarding-compact-group">
+            <strong>Qual período costuma funcionar melhor?</strong>
+            <div className="onboarding-options">{['Manhã','Tarde','Noite','Varia conforme o dia'].map(option=><button type="button" key={option} className={'onboarding-option '+(onboardingAnswers.period===option?'selected':'')} onClick={()=>setOnboardingAnswers(current=>({...current,period:option}))}>{option}<span>{onboardingAnswers.period===option?'✓':''}</span></button>)}</div>
+          </div>
         </>}
         {onboardingError && <p className="form-error" role="alert">{onboardingError}</p>}
         <div className="onboarding-actions">
           <button type="button" className="text-button onboarding-skip" onClick={finishOnboarding} disabled={onboardingSaving}>{onboardingSaving?'Salvando...':'Pular'}</button>
           <div>
             {onboardingStep>0&&<button type="button" className="secondary" onClick={()=>setOnboardingStep(step=>step-1)}>Voltar</button>}
-            <button type="button" className="primary" disabled={onboardingSaving} onClick={()=>onboardingStep===8?finishOnboarding():setOnboardingStep(step=>step+1)}>{onboardingSaving?'Salvando...':onboardingStep===8?'Começar a usar':'Continuar'}</button>
+            <button type="button" className="primary" disabled={onboardingSaving} onClick={()=>onboardingStep===3?finishOnboarding():setOnboardingStep(step=>step+1)}>{onboardingSaving?'Salvando...':onboardingStep===3?'Montar meu dia':'Continuar'}</button>
           </div>
-        </div>
-      </section>
+        </div></section>
     </div>}
     <footer>MetaDay <span>•</span> Seu dia sob controle.</footer>
     {mode==='demo'&&<div className="demo-note" role="note"><span><strong>Modo sem conta · sessão temporária.</strong> Seus hábitos e metas ficam somente na memória desta página. Nada é sincronizado ou salvo no navegador; ao recarregar ou fechar, os registros são descartados. Não escreva nome completo, escola, endereço, dados de saúde ou informações privadas.</span><button type="button" className="text-button muted" onClick={clearLegacyDemoData}>Apagar dados antigos da demonstração neste navegador</button></div>}
