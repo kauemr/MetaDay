@@ -2268,7 +2268,8 @@ html {
   --md-surface:#151416;
   --md-line:rgba(216,187,125,.17);
 }
-.app-shell{perspective:1600px}
+.app-shell{perspective:none}
+.app-shell > .welcome,.app-shell > section,.app-shell > .content-grid,.app-shell > .plan-banner{perspective:1600px}
 .stat-card,.panel,.routine-card,.insight-item,.daily-plan-summary>div,
 .calendar-month-summary>div,.premium-site-benefit-grid article,
 .weekly-report-stats>div,.weekly-report-highlight,.water-reminder-locked{
