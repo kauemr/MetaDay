@@ -352,7 +352,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{ou
 .onboarding-modal h2 { margin: 8px 0 12px; font-size: clamp(23px, 5vw, 29px); line-height: 1.18; }
 .onboarding-description { min-height: 76px; margin: 0; color: #aab5ae; line-height: 1.65; }
 .onboarding-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 28px; }
-.onboarding-actions > div { display: flex; gap: 9px; }
+.onboarding-actions > .onboarding-skip { width: auto; flex: 0 0 auto; }
+.onboarding-actions > div { display: flex; flex: 0 0 auto; gap: 9px; }
 .onboarding-actions button { min-height: 42px; }
 .onboarding-skip { padding: 8px 0; }
 @media (max-width: 480px) { .onboarding-modal { padding: 24px 20px; } .onboarding-actions { align-items: stretch; flex-direction: column-reverse; } .onboarding-actions > div { justify-content: flex-end; } .onboarding-skip { align-self: flex-start; } }

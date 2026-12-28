@@ -1,5 +1,21 @@
 import { test, expect } from '@playwright/test';
 
+async function startDemo(page) {
+  // Keep browser checks deterministic and avoid testing transition timing here.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
+  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+
+  // The first-run questionnaire is expected product behavior. Dismiss it so
+  // layout and navigation checks interact with the actual application shell.
+  const onboarding = page.getByRole('dialog', { name: 'Bem-vindo ao MetaDay!' });
+  if (await onboarding.isVisible().catch(() => false)) {
+    await onboarding.getByRole('button', { name: 'Pular' }).click();
+    await expect(onboarding).toBeHidden();
+  }
+}
+
 test('aplicativo inicia e permite abrir a demonstração sem configurar contas reais', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -20,37 +36,85 @@ test('aplicativo inicia e permite abrir a demonstração sem configurar contas r
 });
 
 test('layout não cria rolagem horizontal no viewport atual', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+  await startDemo(page);
 
   const overflow = await page.evaluate(() => {
     const viewportWidth = document.documentElement.clientWidth;
-    return [...document.querySelectorAll('body *')]
-      .map(element => {
-        const rect = element.getBoundingClientRect();
-        const style = getComputedStyle(element);
-        return {
-          tag: element.tagName.toLowerCase(),
-          id: element.id,
-          className: typeof element.className === 'string' ? element.className : '',
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-          width: Math.round(rect.width),
-          scrollWidth: element.scrollWidth,
-          overflowX: style.overflowX,
-        };
-      })
+    const describe = element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        tag: element.tagName.toLowerCase(),
+        id: element.id,
+        className: typeof element.className === 'string' ? element.className : '',
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        overflowX: style.overflowX,
+      };
+    };
+    const elements = [...document.querySelectorAll('body *')]
+      .map(element => ({ element, ...describe(element) }))
       .filter(item => item.width > 0 && (item.left < -1 || item.right > viewportWidth + 1))
       .sort((a, b) => b.right - a.right)
-      .slice(0, 15);
+      .slice(0, 15)
+      .map(item => {
+        const ancestors = [];
+        let parent = item.element.parentElement;
+        while (parent && ancestors.length < 5) {
+          ancestors.push(describe(parent));
+          parent = parent.parentElement;
+        }
+        return { ...item, element: undefined, ancestors };
+      });
+    return {
+      viewportWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      quickNav: document.querySelector('.quick-nav') ? describe(document.querySelector('.quick-nav')) : null,
+      elements,
+    };
   });
 
-  if (overflow.length) console.log('Elementos que ultrapassam a largura da tela:', JSON.stringify(overflow, null, 2));
+  if (overflow.documentWidth > overflow.viewportWidth + 1) {
+    console.log('Diagnóstico de largura horizontal:', JSON.stringify(overflow, null, 2));
+  }
 
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
   );
 
   expect(hasHorizontalOverflow).toBe(false);
+});
+
+test('navegação principal abre todas as seções no desktop e no celular', async ({ page }, testInfo) => {
+  await startDemo(page);
+
+  for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Bem-estar', 'Rotinas', 'Evolução', 'Premium', 'Início']) {
+    const navigationButton = page.getByRole('button', { name: label, exact: true }).first();
+    await navigationButton.click();
+    await expect(navigationButton).toHaveClass(/active/);
+    await expect(navigationButton).toHaveAttribute('aria-current', 'page');
+  }
+
+  // Capture only the visible viewport after visiting every section. Full-page
+  // captures can become very large when the 3D scene is mounted.
+  const screenshot = await page.screenshot({ fullPage: false, animations: 'disabled', timeout: 10000 });
+  await testInfo.attach('preview-secao-inicio', {
+    body: screenshot,
+    contentType: 'image/png',
+  });
+});
+
+test('ilustração principal do Premium estática é servida pelo build', async ({ page }) => {
+  await page.goto('./');
+  const assetUrl = new URL('visuals/metaday-premium-stilllife.webp', page.url());
+  const response = await page.request.get(assetUrl.toString());
+
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('image/');
+  const imageBytes = await response.body();
+  expect(imageBytes.length).toBeGreaterThan(1000);
 });

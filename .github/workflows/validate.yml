@@ -2,7 +2,7 @@ name: Validate MetaDay
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/pbr-illustrations]
   push:
     branches-ignore: [main]
 
@@ -36,6 +36,8 @@ jobs:
         run: npm test
       - name: Build application
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://ziidkygggufxkxjydqel.supabase.co
       - name: Install Playwright without changing project dependencies
         run: npm install --no-save --package-lock=false @playwright/test@1.57.0
       - name: Install Chromium for browser tests
