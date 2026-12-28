@@ -36,3 +36,19 @@ jobs:
         run: npm test
       - name: Build application
         run: npm run build
+      - name: Install Playwright without changing project dependencies
+        run: npm install --no-save --package-lock=false @playwright/test@1.57.0
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests (desktop and mobile)
+        run: npx playwright test
+      - name: Upload browser test report and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: metaday-playwright-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
