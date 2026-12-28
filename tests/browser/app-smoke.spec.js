@@ -178,3 +178,28 @@ test('caixa de tarefas cria, conclui, reabre, edita, exclui e mantém itens da c
   await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
   await expect(page.getByText('Ligar para confirmar compromisso')).toBeVisible();
 });
+
+
+test('cadastro exige documentos legais e bloqueia a criação de conta por menores', async ({ page }) => {
+  await page.goto('./');
+  const signupLink = page.getByRole('button', { name: 'Não tem uma conta? Criar conta' });
+  if (!(await signupLink.isVisible().catch(() => false))) {
+    test.skip(true, 'Supabase Auth não está configurado neste ambiente de teste.');
+  }
+
+  await signupLink.click();
+  const ageBand = page.getByLabel('Faixa etária');
+  const createAccount = page.getByRole('button', { name: 'Criar conta', exact: true });
+
+  await expect(ageBand).toBeVisible();
+  await expect(createAccount).toBeDisabled();
+
+  await ageBand.selectOption('minor');
+  await expect(page.getByRole('alert')).toContainText('menores de 18 anos');
+  await expect(createAccount).toBeDisabled();
+
+  await ageBand.selectOption('adult');
+  await page.getByRole('checkbox', { name: /Li e aceito os Termos de uso/ }).check();
+  await page.getByRole('checkbox', { name: /Li a Política de Privacidade/ }).check();
+  await expect(createAccount).toBeEnabled();
+});
