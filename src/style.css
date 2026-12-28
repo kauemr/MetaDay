@@ -4297,3 +4297,51 @@ footer span{color:var(--md-accent)}
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
   .welcome-progress-value{transition:none}
 }
+
+
+/* Final polish for the editorial visual system. */
+.brand-mark{
+  display:grid;
+  place-items:center;
+  font:400 25px/1 'Instrument Serif',Georgia,serif;
+  letter-spacing:-1px;
+}
+.welcome .welcome-copy{z-index:1}
+.active-section-label{color:var(--md-accent)!important}
+.metaday-area-art{
+  border:1px solid var(--md-border-soft)!important;
+  border-radius:11px;
+  background:#191713!important;
+  box-shadow:none!important;
+}
+.metaday-area-art:hover{
+  border-color:#51483a!important;
+  background:#1d1a15!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.metaday-area-art::before,.metaday-area-art::after,
+.hydration-scene::before,.hydration-scene::after,
+.evolution-art::before,.evolution-art::after{
+  display:none!important;
+  content:none!important;
+  animation:none!important;
+}
+.hydration-liquid{
+  background:linear-gradient(180deg,rgba(197,168,117,.12),rgba(197,168,117,.03))!important;
+}
+.hydration-scene .md-scene-light,.md-scene-light{
+  background:radial-gradient(ellipse,rgba(197,168,117,.10),rgba(197,168,117,.025) 50%,transparent 74%)!important;
+  animation:none!important;
+}
+.md-scene-fallback{color:var(--md-accent-strong)!important}
+.focus-orb,.daily-plan-focus-icon,.onboarding-icon,.water-reminder-lock-icon{
+  border:1px solid rgba(197,168,117,.24)!important;
+  background:rgba(197,168,117,.08)!important;
+  color:var(--md-accent-strong)!important;
+  box-shadow:none!important;
+}
+.plan-banner,.premium-showcase,.focus-panel{background:#1b1915!important}
+.routine-library-count,.routine-card-category,.routine-card-meta{color:var(--md-muted)!important}
+.routine-card li:before{background:var(--md-accent)!important;box-shadow:none!important}
+::selection{background:rgba(197,168,117,.25);color:#f5eee2}
