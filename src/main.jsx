@@ -12,6 +12,7 @@ import { urlBase64ToUint8Array } from './lib/push.js';
 import { MIN_LOGIN_PASSWORD_LENGTH, MIN_NEW_PASSWORD_LENGTH, isNewPasswordValid } from './lib/authPolicy.js';
 import { starter } from './lib/demoData.js';
 import { resolveAppUrl } from './lib/appUrl.js';
+import { ADULT_AGE_DECLARATION, METADAY_PRIVACY_VERSION, METADAY_TERMS_VERSION, getSignupAgeEligibility } from './lib/agePolicy.js';
 
 const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 const MetaDayScene = lazy(() => import('./MetaDayScene.jsx'));
@@ -52,6 +53,8 @@ function App() {
   const [authError, setAuthError] = useState('');
   const [authSuccess, setAuthSuccess] = useState('');
   const [termsAccepted, setTermsAccepted] = useState(false);
+  const [privacyAcknowledged, setPrivacyAcknowledged] = useState(false);
+  const [ageBand, setAgeBand] = useState('');
   const [busy, setBusy] = useState(false);
   const [data, setData] = useState(readDemo);
   const [waterGoalInput, setWaterGoalInput] = useState(String(readDemo().target || 2000));
@@ -676,7 +679,11 @@ function App() {
 
   async function authenticate(e) {
     e.preventDefault(); setAuthError(''); setAuthSuccess('');
-    if (authMode === 'signup' && !termsAccepted) { setAuthError('Para criar sua conta, você precisa ler e aceitar os Termos de uso.'); return; }
+    if (authMode === 'signup') {
+      const ageEligibility = getSignupAgeEligibility(ageBand);
+      if (!ageEligibility.eligible) { setAuthError(ageEligibility.message); return; }
+      if (!termsAccepted || !privacyAcknowledged) { setAuthError('Leia e confirme os Termos de uso e a Política de Privacidade antes de criar a conta.'); return; }
+    }
     if (authMode === 'signup' && !isNewPasswordValid(password)) {
       setAuthError(`A senha precisa ter pelo menos ${MIN_NEW_PASSWORD_LENGTH} caracteres.`);
       return;
@@ -686,7 +693,7 @@ function App() {
       const normalizedEmail = email.trim().toLowerCase();
       const result = authMode === 'login'
         ? await supabase.auth.signInWithPassword({ email: normalizedEmail, password })
-        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: APP_URL, data: { terms_accepted: true, terms_version: '1.0', terms_accepted_at: new Date().toISOString() } } });
+        : await supabase.auth.signUp({ email: normalizedEmail, password, options: { emailRedirectTo: APP_URL, data: { terms_accepted: true, terms_version: METADAY_TERMS_VERSION, privacy_acknowledged: true, privacy_version: METADAY_PRIVACY_VERSION, age_declaration: ADULT_AGE_DECLARATION, terms_accepted_at: new Date().toISOString() } } });
       if (result.error) throw result.error;
       if (authMode === 'signup') {
         // Com a proteção contra enumeração de usuários ativada, o Supabase
@@ -1175,7 +1182,38 @@ function App() {
 
   if (!supabase && mode === 'config-error') return <main className="auth-page"><div className="auth-card config-error-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">METADAY</p><h1>Estamos preparando seu acesso.</h1><p className="muted">Não foi possível conectar o serviço de contas. Seus dados pessoais não serão carregados neste modo. Tente atualizar a página ou use a demonstração para conhecer o aplicativo.</p><button className="primary full" onClick={()=>window.location.reload()}>Tentar novamente</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
-  if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength={authMode==='signup'?MIN_NEW_PASSWORD_LENGTH:MIN_LOGIN_PASSWORD_LENGTH} autoComplete={authMode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder={authMode==='signup'?`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`:'Sua senha'}/></label>{authMode==='signup'&&<div className="terms-accept"><label className="terms-checkbox"><input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)}/><span>Li e aceito os <a href="#signup-terms" onClick={e=>{e.preventDefault();document.getElementById('signup-terms')?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('signup-terms')?.toggleAttribute('open')}}>Termos de uso</a> do MetaDay.</span></label><details id="signup-terms"><summary>Ler os termos antes de aceitar</summary><div className="signup-terms-copy"><p><strong>1. Conta e acesso.</strong> Informe dados verdadeiros, mantenha sua senha em segurança e use sua conta pessoalmente.</p><p><strong>2. Uso do aplicativo.</strong> O MetaDay ajuda a organizar hábitos, metas e rotina. As informações são gerais e não substituem orientação profissional especializada.</p><p><strong>3. Dados e privacidade.</strong> Os dados informados e registros criados são usados para oferecer e manter os recursos do aplicativo, conforme a Central de Privacidade e Segurança.</p><p><strong>4. Disponibilidade e responsabilidade.</strong> O serviço pode receber atualizações ou ficar temporariamente indisponível. Não use o aplicativo para atividades ilegais, abusivas ou que prejudiquem outras pessoas.</p><p><strong>5. Plano Premium.</strong> Recursos pagos e cobrança ainda não estão disponíveis. Se forem lançados, preço, condições e cancelamento serão informados antes da contratação.</p><p><strong>6. Encerramento e atualizações.</strong> Você pode solicitar a exclusão da conta nas configurações. Estes termos podem ser atualizados; mudanças relevantes serão comunicadas no aplicativo.</p><p>Ao marcar a caixa, você confirma que leu e aceita estes Termos de uso.</p></div></details></div>}<button className="primary full" disabled={busy || (authMode==='signup' && !termsAccepted)}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
+  if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength={authMode==='signup'?MIN_NEW_PASSWORD_LENGTH:MIN_LOGIN_PASSWORD_LENGTH} autoComplete={authMode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder={authMode==='signup'?`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`:'Sua senha'}/></label>{authMode==='signup'&&<div className="terms-accept">
+  <div className="signup-age-gate">
+    <label htmlFor="signup-age-band">Faixa etária</label>
+    <select id="signup-age-band" required value={ageBand} onChange={e=>{setAgeBand(e.target.value);setAuthError('')}}>
+      <option value="">Selecione sua faixa etária</option>
+      <option value="adult">18 anos ou mais</option>
+      <option value="minor">Menor de 18 anos</option>
+    </select>
+    {ageBand==='adult'&&<p className="signup-age-note">Esta é uma autodeclaração; o MetaDay não verifica sua idade por documento. Não informe uma faixa etária falsa.</p>}
+    {ageBand==='minor'&&<p className="signup-age-block" role="alert">O cadastro de menores de 18 anos ainda não está disponível. Estamos preparando um processo seguro com participação e autorização de responsáveis. Não crie uma conta adulta em nome de outra pessoa.</p>}
+  </div>
+  <label className="terms-checkbox"><input type="checkbox" checked={termsAccepted} onChange={e=>setTermsAccepted(e.target.checked)}/><span>Li e aceito os <a href="#signup-terms" onClick={e=>{e.preventDefault();document.getElementById('signup-terms')?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('signup-terms')?.toggleAttribute('open')}}>Termos de uso</a> (versão 1.1).</span></label>
+  <details id="signup-terms"><summary>Ler os Termos de uso antes de aceitar</summary><div className="signup-terms-copy">
+    <p><strong>1. Conta e acesso.</strong> Informe dados verdadeiros, mantenha sua senha em segurança e use sua conta pessoalmente.</p>
+    <p><strong>2. Uso do aplicativo.</strong> O MetaDay ajuda a organizar hábitos, metas e rotina. As informações são gerais e não substituem orientação profissional especializada.</p>
+    <p><strong>3. Dados e privacidade.</strong> Os dados informados e registros criados são usados para oferecer e manter os recursos do aplicativo, conforme a Política de Privacidade.</p>
+    <p><strong>4. Disponibilidade e responsabilidade.</strong> O serviço pode receber atualizações ou ficar temporariamente indisponível. Não use o aplicativo para atividades ilegais, abusivas ou que prejudiquem outras pessoas.</p>
+    <p><strong>5. Plano Premium.</strong> Recursos pagos e cobrança ainda não estão disponíveis. Se forem lançados, preço, condições e cancelamento serão informados antes da contratação.</p>
+    <p><strong>6. Encerramento e atualizações.</strong> Você pode solicitar a exclusão da conta nas configurações. Mudanças relevantes serão comunicadas no aplicativo.</p>
+    <p><strong>7. Faixa etária.</strong> No momento, o cadastro de contas sincronizadas está disponível apenas para pessoas que declarem ter 18 anos ou mais. A autodeclaração não é verificação independente de idade. Menores devem aguardar a disponibilização de um fluxo específico e validado para responsáveis.</p>
+    <p>Ao marcar a caixa, você confirma que leu e aceita estes Termos de uso.</p>
+  </div></details>
+  <label className="terms-checkbox"><input type="checkbox" checked={privacyAcknowledged} onChange={e=>setPrivacyAcknowledged(e.target.checked)}/><span>Li a <a href="#signup-privacy" onClick={e=>{e.preventDefault();document.getElementById('signup-privacy')?.scrollIntoView({behavior:'smooth',block:'nearest'});document.getElementById('signup-privacy')?.toggleAttribute('open')}}>Política de Privacidade</a> (versão 2.1).</span></label>
+  <details id="signup-privacy"><summary>Ler a Política de Privacidade antes de continuar</summary><div className="signup-terms-copy">
+    <p><strong>Dados.</strong> O MetaDay pode tratar e-mail, nome de exibição, hábitos, metas, registros de conclusão, preferências, hidratação, respostas de configuração inicial, chamados de suporte, dados técnicos de notificações e registros mínimos de versões legais aceitas e autodeclaração etária.</p>
+    <p><strong>Finalidades.</strong> Esses dados são usados para autenticação, sincronização dos recursos solicitados, histórico pessoal, suporte, segurança e envio de notificações quando ativadas pelo usuário.</p>
+    <p><strong>Fornecedores e transferências.</strong> A infraestrutura Supabase do projeto está configurada na região us-west-2, nos Estados Unidos. O mecanismo jurídico aplicável à transferência internacional e a lista final de suboperadores precisam ser confirmados antes do lançamento público.</p>
+    <p><strong>Retenção e direitos.</strong> A exclusão da conta solicita a remoção dos dados associados, observadas obrigações legais e ciclos técnicos de backup. Prazos detalhados ainda precisam ser definidos. Solicitações podem ser encaminhadas pela Central de Suporte do aplicativo.</p>
+    <p><strong>Menores.</strong> O cadastro de contas sincronizadas para menores de 18 anos está temporariamente indisponível. Não existe ainda fluxo validado de autorização de responsáveis. A autodeclaração 18+ não comprova idade.</p>
+    <p><strong>Transparência.</strong> A identificação completa do controlador, o canal externo de privacidade, as bases legais por finalidade e os prazos de retenção ainda precisam ser validados antes da abertura pública ampla.</p>
+  </div></details>
+</div>}<button className="primary full" disabled={busy || (authMode==='signup' && (!termsAccepted || !privacyAcknowledged || ageBand !== 'adult'))}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setPrivacyAcknowledged(false);setAgeBand('');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
 
   return <main className={`app-shell page-${activePage}`}>
     
@@ -1323,30 +1361,32 @@ function App() {
           <button type="button" className={legalTab==='terms'?'active':''} onClick={()=>setLegalTab('terms')}>Termos de uso</button>
         </div>
         {legalTab==='privacy' ? <div className="legal-copy">
-          <p className="legal-updated">Política de Privacidade · versão 2.0 · dezembro de 2026</p>
+          <p className="legal-updated">Política de Privacidade · versão 2.1 · dezembro de 2026</p>
           <h3>1. Responsável pelo tratamento</h3>
-          <p>O MetaDay é operado inicialmente por uma pessoa física, responsável pelas decisões sobre o tratamento de dados no contexto do aplicativo. A identificação completa do responsável e um canal externo de contato deverão ser informados nesta política antes da disponibilização pública ampla. Até lá, solicitações podem ser encaminhadas pela Central de Suporte do aplicativo.</p>
+          <p>O controlador e a pessoa adulta responsável pela operação do MetaDay devem ser identificados de forma completa nesta política, com canal de contato de privacidade válido. Essas informações ainda não foram preenchidas; por isso, esta política permanece em revisão e o serviço não deve ser divulgado como pronto para lançamento público amplo. Enquanto isso, solicitações podem ser encaminhadas pela Central de Suporte do aplicativo, sem substituir a identificação obrigatória do controlador.</p>
           <h3>2. Dados utilizados</h3>
-          <p>Podemos tratar dados de cadastro (como e-mail e nome de exibição), hábitos, metas, registros de conclusão, preferências, registros de hidratação, respostas à configuração inicial e mensagens enviadas ao suporte.</p>
+          <p>Podemos tratar dados de cadastro (como e-mail e nome de exibição), hábitos, metas, registros de conclusão, preferências, registros de hidratação, respostas à configuração inicial, mensagens enviadas ao suporte e dados técnicos de notificações ativadas. No cadastro, também registramos a versão dos documentos legais e uma autodeclaração de faixa etária 18+, sem coletar data de nascimento.</p>
           <p>Se você ativar notificações, serão tratados dados técnicos da assinatura deste dispositivo, necessários para enviar os lembretes solicitados.</p>
           <h3>3. Finalidades e bases legais</h3>
-          <p>Usamos os dados para criar e manter sua conta, fornecer e sincronizar recursos, exibir seu progresso, personalizar a experiência, responder ao suporte e proteger o serviço. O tratamento deverá observar as bases legais aplicáveis da LGPD, conforme cada finalidade, como execução de contrato ou procedimentos preliminares, cumprimento de obrigação legal, exercício regular de direitos e, quando cabível, consentimento ou legítimo interesse devidamente avaliado.</p>
+          <p>Usamos os dados para criar e manter a conta, fornecer e sincronizar recursos solicitados, exibir o progresso, responder ao suporte, proteger o serviço e enviar notificações quando ativadas. A base legal adequada deve ser documentada separadamente para cada finalidade pelo controlador; a lista genérica de hipóteses legais não substitui essa análise. As bases legais finais ainda precisam ser validadas antes da abertura pública ampla.</p>
           <h3>4. Cookies e armazenamento no navegador</h3>
           <p>O MetaDay não utiliza, no momento, cookies próprios para publicidade ou criação de perfis de navegação. O aplicativo utiliza armazenamento local do navegador (localStorage) para alguns dados da demonstração e preferências. A autenticação do Supabase utiliza armazenamento no navegador para manter a sessão, e o PWA pode usar cache técnico do service worker. Limpar esses dados pode encerrar sua sessão ou exigir que partes do aplicativo sejam carregadas novamente; isso não apaga automaticamente os dados sincronizados na conta.</p>
           <p>Esses recursos técnicos são usados para fornecer funções solicitadas, não para rastrear sua navegação em outros sites. Se forem adicionadas ferramentas opcionais de análise, publicidade ou marketing, esta política deverá ser atualizada e os controles adequados disponibilizados antes do uso.</p>
           <h3>5. Armazenamento, fornecedores e transferências</h3>
-          <p>Os dados da conta são armazenados e processados na infraestrutura do Supabase, que fornece banco de dados e autenticação ao MetaDay. O projeto está configurado na região us-west-2 (Oeste dos Estados Unidos); portanto, pode ocorrer tratamento ou armazenamento de dados fora do Brasil. O navegador e os serviços de entrega de notificações também participam do envio dos avisos que você ativar. Não comercializamos dados pessoais. O acesso é limitado por autenticação e regras de permissão, sem prejuízo dos acessos técnicos necessários dos fornecedores para operar seus serviços.</p>
+          <p>Os dados da conta são armazenados e processados na infraestrutura do Supabase, que fornece banco de dados e autenticação ao MetaDay. O projeto está configurado na região us-west-2 (Oeste dos Estados Unidos), portanto pode ocorrer tratamento ou armazenamento fora do Brasil. O navegador e os serviços de entrega de notificações também participam do envio dos avisos ativados. Não comercializamos dados pessoais. A lista final de suboperadores, os contratos aplicáveis e o mecanismo jurídico de transferência internacional precisam ser confirmados antes do lançamento público.</p>
           <h3>6. Retenção e exclusão</h3>
-          <p>Mantemos os dados enquanto forem necessários para fornecer o aplicativo e cumprir as finalidades informadas. Quando a conta é excluída, o aplicativo solicita a remoção dos dados associados; informações poderão ser mantidas pelo período necessário para cumprir obrigações legais, resolver disputas ou exercer direitos, quando aplicável. Cópias técnicas de segurança podem permanecer temporariamente conforme os ciclos de retenção dos fornecedores. Os prazos específicos deverão ser confirmados antes do lançamento público.</p>
+          <p>Mantemos os dados enquanto forem necessários para fornecer o aplicativo e cumprir as finalidades informadas. Quando a conta é excluída, o aplicativo solicita a remoção dos dados associados; informações poderão ser mantidas pelo período necessário para cumprir obrigações legais, resolver disputas ou exercer direitos, quando aplicável. Cópias técnicas de segurança podem permanecer temporariamente conforme os ciclos de retenção dos fornecedores. Os prazos de retenção por categoria, inclusive backups e logs, ainda não foram confirmados; esta pendência deve ser resolvida antes do lançamento público.</p>
           <h3>7. Direitos previstos na LGPD</h3>
           <p>Você pode solicitar, conforme a lei e as condições aplicáveis: confirmação da existência de tratamento; acesso aos dados; correção de dados incompletos, inexatos ou desatualizados; anonimização, bloqueio ou eliminação de dados desnecessários, excessivos ou tratados em desconformidade; portabilidade, quando regulamentada e aplicável; informação sobre compartilhamentos; informação sobre a possibilidade de não consentir e suas consequências; e revogação do consentimento, quando essa for a base utilizada.</p>
           <p>Para exercer esses direitos, envie uma solicitação pela Central de Suporte do aplicativo, informando o pedido desejado. Poderemos solicitar confirmação de identidade para proteger sua conta. As solicitações serão avaliadas e respondidas nos prazos previstos na legislação aplicável.</p>
           <h3>8. Controles e segurança</h3>
           <p>Você pode atualizar informações de perfil, alterar sua senha, desativar notificações neste dispositivo e solicitar a exclusão da conta na área Minha conta. Também pode apagar dados locais pelas configurações do navegador. Adotamos controles técnicos como autenticação e regras de acesso ao banco, mas nenhum serviço conectado à internet pode prometer segurança absoluta.</p>
           <h3>9. Atualizações e contato</h3>
-          <p>Esta política poderá ser atualizada quando os recursos, fornecedores ou práticas de tratamento mudarem. Mudanças relevantes deverão ser comunicadas de forma adequada. Para dúvidas ou solicitações relacionadas à privacidade, use a Central de Suporte dentro do aplicativo. Antes do lançamento público, o responsável deverá completar sua identificação e confirmar os prazos de retenção e os detalhes dos fornecedores envolvidos.</p>
+          <p>Esta política poderá ser atualizada quando os recursos, fornecedores ou práticas mudarem. Para dúvidas e exercício de direitos, use a Central de Suporte dentro do aplicativo. Antes do lançamento público, o controlador deverá preencher sua identificação e contato de privacidade, documentar as bases legais, confirmar os prazos de retenção, validar os fornecedores e o mecanismo de transferência internacional. Esta versão não representa confirmação de conformidade jurídica.</p>
+          <h3>10. Crianças e adolescentes</h3>
+          <p>O cadastro de contas sincronizadas para pessoas menores de 18 anos está temporariamente indisponível. O MetaDay ainda não possui um fluxo validado de avaliação do melhor interesse, confirmação de responsáveis e gestão de autorizações. A declaração de 18 anos ou mais é autodeclarada e não comprova a idade real. Não forneça dados pessoais de crianças ou adolescentes por meio de uma conta adulta.</p>
         </div> : <div className="legal-copy">
-          <p className="legal-updated">Informações gerais · versão inicial</p>
+          <p className="legal-updated">Termos de uso · versão 1.1 · dezembro de 2026</p>
           <h3>1. Uso responsável</h3>
           <p>Ao utilizar o aplicativo, você concorda em usar os recursos de forma lícita e respeitosa, sem tentar acessar contas, dados ou áreas administrativas de outras pessoas.</p>
           <h3>2. Sua conta</h3>
@@ -1359,7 +1399,9 @@ function App() {
           <p>Não tente explorar falhas, interferir no serviço, automatizar acessos abusivos, distribuir conteúdo ilegal ou prejudicar a experiência de outros usuários.</p>
           <h3>6. Encerramento da conta</h3>
           <p>Você pode solicitar a exclusão da conta pela área Minha conta. O acesso poderá ser suspenso quando necessário para proteger o serviço ou cumprir obrigações legais.</p>
-          <h3>7. Atualizações e suporte</h3>
+          <h3>7. Faixa etária e uso por menores</h3>
+          <p>No momento, o cadastro de contas sincronizadas está disponível apenas para pessoas que declarem ter 18 anos ou mais. O MetaDay ainda não oferece fluxo validado de autorização e participação de responsáveis para menores. Não tente criar conta adulta em nome de outra pessoa.</p>
+          <h3>8. Atualizações e suporte</h3>
           <p>Estes termos podem ser atualizados conforme o MetaDay evoluir. Dúvidas podem ser encaminhadas pela Central de Suporte no aplicativo.</p>
         </div>}
         <button type="button" className="primary full" onClick={()=>setLegalOpen(false)}>Fechar</button>
