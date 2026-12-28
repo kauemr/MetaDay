@@ -13,6 +13,7 @@ import { MIN_LOGIN_PASSWORD_LENGTH, MIN_NEW_PASSWORD_LENGTH, isNewPasswordValid 
 import { starter } from './lib/demoData.js';
 import { resolveAppUrl } from './lib/appUrl.js';
 import { ADULT_AGE_DECLARATION, METADAY_PRIVACY_VERSION, METADAY_TERMS_VERSION, getSignupAgeEligibility } from './lib/agePolicy.js';
+import { clearLegacyGuestStorage, createGuestSessionData } from './lib/guestSession.js';
 
 const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 const MetaDayScene = lazy(() => import('./MetaDayScene.jsx'));
@@ -26,22 +27,7 @@ function LazyMetaDayScene({ type, ...props }) {
 }
 
 function readDemo() {
-  try {
-    const saved = JSON.parse(localStorage.getItem('metaday-demo') || '{}');
-    const habits = saved.habits || starter.habits;
-    const habitCompletions = Array.isArray(saved.habitCompletions)
-      ? saved.habitCompletions
-      : habits.filter(habit => habit.completed).map(habit => ({ habit_id: habit.id, completed_on: today() }));
-    return {
-      ...starter,
-      ...saved,
-      habitCompletions,
-      habits: habits.map(habit => ({
-        ...habit,
-        completed: habitCompletions.some(row => row.habit_id === habit.id && row.completed_on === today())
-      }))
-    };
-  } catch { return { ...starter, habitCompletions: [] }; }
+  return createGuestSessionData(starter);
 }
 
 function App() {
@@ -473,13 +459,16 @@ function App() {
   }, [mode, user]);
 
   useEffect(() => {
-    if (mode === 'demo') localStorage.setItem('metaday-demo', JSON.stringify(data));
-  }, [data, mode]);
-
-  useEffect(() => {
-    if (mode !== 'cloud' && mode !== 'demo') return;
+    if (mode === 'demo') {
+      // Guest mode never asks onboarding questions or writes answers to browser storage.
+      setOnboardingOpen(false);
+      setOnboardingStep(0);
+      setOnboardingError('');
+      return;
+    }
+    if (mode !== 'cloud' || !user || !supabase) return;
     let active = true;
-    const key = mode === 'cloud' && user ? `metaday-onboarding-v2-${user.id}` : 'metaday-onboarding-v2-demo';
+    const key = `metaday-onboarding-v2-${user.id}`;
     (async () => {
       try {
         if (mode === 'cloud' && user && supabase) {
@@ -512,16 +501,6 @@ function App() {
             setOnboardingOpen(false);
             return;
           }
-        } else {
-          const localSaved = localStorage.getItem(key);
-          if (localSaved) {
-            const parsed = JSON.parse(localSaved);
-            if (parsed?.answers) setOnboardingAnswers(current => ({ ...current, ...parsed.answers }));
-          } else {
-            setOnboardingStep(0);
-            setOnboardingOpen(true);
-          }
-          return;
         }
         if (active) {
           setOnboardingStep(0);
@@ -553,7 +532,9 @@ function App() {
         }, { onConflict: 'user_id' });
         if (error) throw error;
       }
-      try { localStorage.setItem(key, JSON.stringify({ completed: true, answers: onboardingAnswers })); } catch {}
+      if (mode === 'cloud' && user) {
+        try { localStorage.setItem(key, JSON.stringify({ completed: true, answers: onboardingAnswers })); } catch {}
+      }
       setOnboardingOpen(false);
       setOnboardingStep(0);
     } catch (error) {
@@ -956,8 +937,7 @@ function App() {
     if (mode === 'demo' || !user || !supabase) {
       const next = { ...habitReminders, [habitId]: { ...habitReminders[habitId], reminder_time: time, timezone, enabled: true, saved: true } };
       setHabitReminders(next);
-      try { localStorage.setItem('metaday-demo-reminders', JSON.stringify(next)); } catch {}
-      setNotice('Horário salvo neste navegador. Entre na sua conta e ative as notificações para receber avisos push.');
+      setNotice('Horário válido apenas durante esta sessão. O modo sem conta não grava preferências nem envia notificações.');
       return;
     }
     setReminderSaving(current => ({ ...current, [habitId]: true }));
@@ -1172,7 +1152,16 @@ function App() {
   }
 
   function exitDemo() {
+    setData(readDemo());
+    setOnboardingAnswers({ mainGoal: '', interests: [], challenge: '', dailyTime: '10 minutos', period: 'Manhã', days: '5 dias' });
     setMode('auth'); setAuthMode('login'); setEmail(''); setPassword(''); setAuthError(''); setAuthSuccess('');
+  }
+
+  function clearLegacyDemoData() {
+    const cleared = clearLegacyGuestStorage(window.localStorage);
+    setNotice(cleared
+      ? 'Os dados antigos da demonstração foram removidos deste navegador.'
+      : 'O navegador não permitiu remover todos os dados antigos da demonstração.');
   }
   const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => editingItem?.kind === kind && editingItem?.id === item.id ? <form className="item-edit-form" key={item.id} onSubmit={saveItemEdit}><input autoFocus maxLength="80" value={editingItem.title} onChange={e => setEditingItem(current => ({ ...current, title: e.target.value }))} aria-label="Novo nome do item"/><div className="item-edit-actions"><button className="item-edit-save" type="submit">Salvar</button><button className="item-edit-cancel" type="button" onClick={() => setEditingItem(null)}>Cancelar</button></div></form> : <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button item-edit-button" onClick={() => setEditingItem({ kind, id: item.id, title: item.title })} aria-label="Editar"><Pencil size={15}/></button><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
 
@@ -1180,7 +1169,7 @@ function App() {
 
   if (authMode === 'recovery' && supabase && user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">SEGURANÇA DA CONTA</p><h1>Crie uma nova senha.</h1><p className="muted">Escolha uma senha nova para voltar a acessar sua conta MetaDay.</p><form onSubmit={updatePassword}><label>Nova senha<input type="password" required minLength={MIN_NEW_PASSWORD_LENGTH} autoComplete="new-password" value={password} onChange={e=>setPassword(e.target.value)} placeholder={`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`}/></label><button className="primary full" disabled={busy}>{busy?'Salvando...':'Atualizar senha'}</button></form>{authError && <p className="error">{authError}</p>}</div></main>;
 
-  if (!supabase && mode === 'config-error') return <main className="auth-page"><div className="auth-card config-error-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">METADAY</p><h1>Estamos preparando seu acesso.</h1><p className="muted">Não foi possível conectar o serviço de contas. Seus dados pessoais não serão carregados neste modo. Tente atualizar a página ou use a demonstração para conhecer o aplicativo.</p><button className="primary full" onClick={()=>window.location.reload()}>Tentar novamente</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
+  if (!supabase && mode === 'config-error') return <main className="auth-page"><div className="auth-card config-error-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">METADAY</p><h1>Estamos preparando seu acesso.</h1><p className="muted">Não foi possível conectar o serviço de contas. Seus dados pessoais não serão carregados neste modo. Tente atualizar a página ou use a demonstração para conhecer o aplicativo.</p><button className="primary full" onClick={()=>window.location.reload()}>Tentar novamente</button><button className="text-button muted" onClick={()=>setMode('demo')}>Usar sem conta (sessão temporária)</button></div></main>;
 
   if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength={authMode==='signup'?MIN_NEW_PASSWORD_LENGTH:MIN_LOGIN_PASSWORD_LENGTH} autoComplete={authMode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder={authMode==='signup'?`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`:'Sua senha'}/></label>{authMode==='signup'&&<div className="terms-accept">
   <div className="signup-age-gate">
@@ -1220,7 +1209,7 @@ function App() {
     <p><strong>ECA Digital.</strong> A Lei nº 15.211/2025 também deve ser avaliada porque alcança serviços digitais direcionados a crianças e adolescentes ou de acesso provável por esse público. Ela prevê medidas proporcionais de prevenção de riscos, privacidade, segurança e prevenção do uso compulsivo. A classificação de risco e as medidas concretas do MetaDay ainda precisam ser documentadas por análise específica.</p>
     <p><strong>Transparência.</strong> A identificação completa do controlador, o canal externo de privacidade, as bases legais por finalidade e os prazos de retenção ainda precisam ser validados antes da abertura pública ampla.</p>
   </div></details>
-</div>}<button className="primary full" disabled={busy || (authMode==='signup' && (!termsAccepted || !privacyAcknowledged || ageBand !== 'adult'))}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setPrivacyAcknowledged(false);setAgeBand('');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Experimentar modo demonstração</button></div></main>;
+</div>}<button className="primary full" disabled={busy || (authMode==='signup' && (!termsAccepted || !privacyAcknowledged || ageBand !== 'adult'))}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setPrivacyAcknowledged(false);setAgeBand('');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Usar sem conta (sessão temporária)</button></div></main>;
 
   return <main className={`app-shell page-${activePage}`}>
     
@@ -1377,7 +1366,7 @@ function App() {
           <h3>3. Finalidades e bases legais</h3>
           <p>Usamos os dados para criar e manter a conta, fornecer e sincronizar recursos solicitados, exibir o progresso, responder ao suporte, proteger o serviço e enviar notificações quando ativadas. A base legal adequada deve ser documentada separadamente para cada finalidade pelo controlador; a lista genérica de hipóteses legais não substitui essa análise. As bases legais finais ainda precisam ser validadas antes da abertura pública ampla.</p>
           <h3>4. Cookies e armazenamento no navegador</h3>
-          <p>O MetaDay não utiliza, no momento, cookies próprios para publicidade ou criação de perfis de navegação. O aplicativo utiliza armazenamento local do navegador (localStorage) para alguns dados da demonstração e preferências. A autenticação do Supabase utiliza armazenamento no navegador para manter a sessão, e o PWA pode usar cache técnico do service worker. Limpar esses dados pode encerrar sua sessão ou exigir que partes do aplicativo sejam carregadas novamente; isso não apaga automaticamente os dados sincronizados na conta.</p>
+          <p>O modo sem conta mantém os registros apenas na memória desta sessão: eles não são enviados ao Supabase nem gravados em armazenamento local e desaparecem ao fechar ou recarregar a página. Versões anteriores do MetaDay podiam guardar dados de demonstração e lembretes no navegador; a tela do modo sem conta oferece uma ação para remover essas chaves antigas. Nas contas sincronizadas, a autenticação do Supabase utiliza armazenamento do navegador para manter a sessão, e o PWA pode usar cache técnico do service worker. Limpar esses dados pode encerrar a sessão ou exigir que partes do aplicativo sejam carregadas novamente; isso não apaga automaticamente os dados sincronizados na conta.</p>
           <p>Esses recursos técnicos são usados para fornecer funções solicitadas, não para rastrear sua navegação em outros sites. Se forem adicionadas ferramentas opcionais de análise, publicidade ou marketing, esta política deverá ser atualizada e os controles adequados disponibilizados antes do uso.</p>
           <h3>5. Armazenamento, fornecedores e transferências</h3>
           <p>Os dados da conta são armazenados e processados na infraestrutura do Supabase, que fornece banco de dados e autenticação ao MetaDay. O projeto está configurado na região us-west-2 (Oeste dos Estados Unidos), portanto pode ocorrer tratamento ou armazenamento fora do Brasil. O navegador e os serviços de entrega de notificações também participam do envio dos avisos ativados. Não comercializamos dados pessoais. A lista final de suboperadores, os contratos aplicáveis e o mecanismo jurídico de transferência internacional precisam ser confirmados antes do lançamento público.</p>
@@ -1658,7 +1647,7 @@ function App() {
       </section>
     </div>}
     <footer>MetaDay <span>•</span> Seu dia sob controle.</footer>
-    {mode==='demo'&&<div className="demo-note">Modo demonstração: os dados ficam salvos neste navegador e aparelho. Evite inserir informações reais ou privadas, principalmente em dispositivos compartilhados.</div>}
+    {mode==='demo'&&<div className="demo-note" role="note"><span><strong>Modo sem conta · sessão temporária.</strong> Seus hábitos e metas ficam somente na memória desta página. Nada é sincronizado ou salvo no navegador; ao recarregar ou fechar, os registros são descartados. Não escreva nome completo, escola, endereço, dados de saúde ou informações privadas.</span><button type="button" className="text-button muted" onClick={clearLegacyDemoData}>Apagar dados antigos da demonstração neste navegador</button></div>}
   </main>;
 }
 
