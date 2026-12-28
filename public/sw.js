@@ -1,4 +1,4 @@
-const CACHE = 'metaday-shell-v5';
+const CACHE = 'metaday-shell-v6';
 const APP_SHELL = new URL('./', self.registration.scope).href;
 
 self.addEventListener('install', event => {
