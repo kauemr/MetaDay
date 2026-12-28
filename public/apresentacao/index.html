@@ -5,16 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10120f">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
-  <meta name="description" content="MetaDay — um espaço simples e cuidadoso para organizar hábitos, metas e rotina.">
+  <meta name="description" content="MetaDay — tarefas, hábitos e metas organizados em um plano diário simples.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="pt_BR">
   <meta property="og:site_name" content="MetaDay">
   <meta property="og:title" content="MetaDay — Faça espaço para o que importa">
-  <meta property="og:description" content="Metas, hábitos e rotina em um só lugar. Menos esforço para se organizar. Mais clareza para seguir em frente.">
+  <meta property="og:description" content="Capture tarefas, escolha uma prioridade, acompanhe seus hábitos e revise seu progresso em um só lugar.">
   <meta property="og:url" content="https://kauemr.github.io/MetaDay/apresentacao/">
   <meta name="twitter:card" content="summary">
   <meta name="twitter:title" content="MetaDay — Faça espaço para o que importa">
-  <meta name="twitter:description" content="Metas, hábitos e rotina em um só lugar. Menos esforço para se organizar. Mais clareza para seguir em frente.">
+  <meta name="twitter:description" content="O MetaDay reúne tarefas, hábitos e metas em um plano diário simples. Escolha o que cabe hoje, registre o que avançou e reorganize o restante sem culpa.">
   <title>MetaDay — Faça espaço para o que importa</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -33,6 +33,15 @@
     @media(max-width:900px){.hero{grid-template-columns:1fr;gap:30px;padding-top:70px}.hero-copy{max-width:650px}.visual{min-height:480px}.section-heading{grid-template-columns:1fr;gap:17px}.section-heading p{max-width:600px}.feature-list{grid-template-columns:repeat(2,1fr)}.statement-inner{align-items:flex-start;flex-direction:column;gap:8px}}
     @media(max-width:580px){.shell{width:calc(100% - 38px)}.header{height:72px}.nav{gap:0}.nav a:not(.nav-button){display:none}.nav-button{font-size:10px;padding:9px 11px}.hero{padding:62px 0 55px;min-height:0;gap:20px}h1{font-size:55px;letter-spacing:-2px;margin:22px 0}.intro{font-size:14px;line-height:1.8}.hero-actions{align-items:flex-start;flex-direction:column;gap:18px}.primary{padding:14px 16px}.visual{min-height:390px;margin:0 -8px}.orbit{width:320px;height:320px}.dashboard{padding:17px 16px;width:100%;max-width:380px}.dash-greeting h2{font-size:23px}.dash-stat{padding:11px}.dash-stat strong{font-size:23px}.statement{padding:22px 0}.statement p{font-size:19px}.section{padding:78px 0}.section-heading{margin-bottom:34px}.section-heading h2{font-size:40px}.feature-list{grid-template-columns:1fr}.feature{min-height:0;padding:22px}.feature-number{margin-bottom:20px}.feature h3{font-size:21px}.closing{padding-bottom:70px}.closing-panel{padding:29px 23px;align-items:flex-start;flex-direction:column;gap:25px}.closing-panel h2{font-size:36px}.footer{align-items:flex-start;flex-direction:column;gap:13px}.footer span:nth-child(2){max-width:220px}}
     @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*:before,*:after{transition:none!important}}
+  
+    .workflow-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--rule);border-left:1px solid var(--rule)}
+    .workflow-step{min-height:205px;padding:25px 23px;border-right:1px solid var(--rule);border-bottom:1px solid var(--rule)}
+    .workflow-step-number{display:inline-block;margin-bottom:27px;color:var(--gold);font:500 14px var(--serif)}
+    .workflow-step h3{margin:0 0 10px;color:#e8e4d8;font:500 20px var(--serif)}
+    .workflow-step p{margin:0;color:#9da295;font-size:12px;line-height:1.8}
+    @media(max-width:900px){.workflow-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:580px){.workflow-grid{grid-template-columns:1fr}.workflow-step{min-height:0;padding:21px}.workflow-step-number{margin-bottom:14px}}
+
   </style>
 </head>
 <body>
@@ -40,6 +49,7 @@
     <a class="wordmark" href="#inicio" aria-label="MetaDay, início"><span class="symbol"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg></span><span class="wordmark-name">Meta<span>Day</span></span></a>
     <nav class="nav" aria-label="Navegação principal">
       <a href="#experiencia">A experiência</a>
+      <a href="#como-funciona">Como funciona</a>
       <a href="#recursos">Recursos</a>
       <a href="planos.html">Planos</a>
       <a class="nav-button" href="../">Entrar no MetaDay&nbsp; ↗</a>
@@ -48,11 +58,11 @@
   <main id="inicio">
     <section class="hero shell">
       <div class="hero-copy">
-        <div class="kicker">Um jeito mais consciente de organizar seus dias</div>
-        <h1>Faça espaço<br>para o que <em>importa.</em></h1>
+        <div class="kicker">Tarefas, hábitos e metas conectados ao seu dia</div>
+        <h1>Saia da intenção.<br>Encontre seu <em>próximo passo.</em></h1>
         <p class="intro">Metas, hábitos e rotina em um só lugar. Menos esforço para se organizar. Mais clareza para seguir em frente.</p>
         <div class="hero-actions">
-          <a class="primary" href="../">Conhecer o MetaDay <span class="arrow">↗</span></a>
+          <a class="primary" href="../">Começar gratuitamente <span class="arrow">↗</span></a>
           <a class="text-link" href="#recursos">Descubra o que você pode fazer</a>
         </div>
         <p class="note">Seu ritmo. Suas prioridades. Um dia de cada vez.</p>
@@ -61,43 +71,54 @@
         <div class="orbit"><span class="orbit-dot"></span></div>
         <div class="dashboard">
           <div class="dash-top"><span class="dash-brand">MetaDay</span><span class="dash-date">Meu dia &nbsp; / &nbsp; Hoje</span></div>
-          <div class="dash-greeting"><span>Seu espaço</span><h2>Vamos fazer acontecer.</h2><p>Pequenos passos também constroem grandes mudanças.</p></div>
+          <div class="dash-greeting"><span>Seu espaço de hoje</span><h2>Um passo possível por vez.</h2><p>Organize o essencial e comece pelo que importa agora.</p></div>
           <div class="dash-stats">
-            <div class="dash-stat"><label>Hábitos concluídos</label><strong>03 <small>/ 05</small></strong></div>
+            <div class="dash-stat"><label>Hábitos concluídos</label><strong>02 <small>/ 04</small></strong></div>
             <div class="dash-stat"><label>Progresso de hoje</label><strong>60<small>%</small></strong></div>
           </div>
           <div class="dash-list">
-            <div class="list-head"><b>Minha rotina</b><span>VISÃO DO DIA</span></div>
-            <div class="habit"><span class="tick">✓</span> Planejar o dia</div>
-            <div class="habit"><span class="tick">✓</span> Fazer uma pausa</div>
-            <div class="habit"><span class="tick">✓</span> Registrar minhas metas</div>
-            <div class="habit wait"><span class="tick"></span> Ler por alguns minutos</div>
-            <div class="habit wait"><span class="tick"></span> Revisar o dia</div>
+            <div class="list-head"><b>Prioridades de hoje</b><span>PRÓXIMOS PASSOS</span></div>
+            <div class="habit"><span class="tick">✓</span> Organizar minhas tarefas</div>
+            <div class="habit"><span class="tick">✓</span> Registrar uma pequena conquista</div>
+            <div class="habit wait"><span class="tick"></span> Avançar na prioridade principal</div>
+            <div class="habit wait"><span class="tick"></span> Revisar o que fica para depois</div>
           </div>
-          <div class="dash-bottom"><div class="bar"><i></i></div><span>3 de 5 concluídos</span></div>
+          <div class="dash-bottom"><div class="bar"><i style="width:50%"></i></div><span>2 de 4 hábitos</span></div>
         </div>
       </div>
     </section>
     <section class="statement" id="experiencia">
-      <div class="shell statement-inner"><p>Organização não precisa ser complicada.<br><em>Precisa fazer sentido para você.</em></p><small>MetaDay · Sua rotina em perspectiva</small></div>
+      <div class="shell statement-inner"><p>Não precisa resolver tudo hoje.<br><em>Precisa saber qual é o próximo passo.</em></p><small>MetaDay · Sua rotina em perspectiva</small></div>
+    </section>
+    <section class="section shell" id="como-funciona">
+      <div class="section-heading">
+        <div><span class="section-label">Um fluxo que acompanha a vida real</span><h2>Da ideia ao<br><em>próximo passo.</em></h2></div>
+        <p>Em vez de espalhar suas intenções por várias listas, o MetaDay ajuda a organizar o que precisa ser feito agora e o que pode esperar.</p>
+      </div>
+      <div class="workflow-grid">
+        <article class="workflow-step"><span class="workflow-step-number">01</span><h3>Descarregue a cabeça</h3><p>Anote tarefas na caixa de entrada sem precisar decidir tudo na hora.</p></article>
+        <article class="workflow-step"><span class="workflow-step-number">02</span><h3>Escolha o que cabe hoje</h3><p>Defina prioridades e use seu tempo disponível como referência para o plano diário.</p></article>
+        <article class="workflow-step"><span class="workflow-step-number">03</span><h3>Acompanhe pequenas ações</h3><p>Registre hábitos e tarefas concluídas, sem precisar transformar cada dia em uma competição.</p></article>
+        <article class="workflow-step"><span class="workflow-step-number">04</span><h3>Revise e reorganize</h3><p>Veja seu resumo semanal, perceba o que funcionou e ajuste o plano seguinte.</p></article>
+      </div>
     </section>
     <section class="section shell" id="recursos">
       <div class="section-heading">
-        <div><span class="section-label">Uma visão mais simples</span><h2>O essencial para<br>seguir em movimento.</h2></div>
-        <p>O MetaDay reúne ferramentas para acompanhar o que você quer fazer, cuidar dos seus compromissos pessoais e perceber sua evolução com o passar do tempo.</p>
+        <div><span class="section-label">Tudo conectado ao seu dia</span><h2>Menos troca de telas.<br>Mais clareza.</h2></div>
+        <p>Use uma caixa de entrada para capturar tarefas, um plano diário para escolher prioridades e um acompanhamento simples para hábitos, metas e evolução semanal.</p>
       </div>
       <div class="feature-list">
-        <article class="feature"><span class="feature-number">01 / DIA A DIA</span><h3>Hábitos</h3><p>Registre seus hábitos, acompanhe o que concluiu e construa consistência sem complicar sua rotina.</p></article>
-        <article class="feature"><span class="feature-number">02 / OBJETIVOS</span><h3>Metas pessoais</h3><p>Organize seus objetivos e acompanhe o progresso de cada um em um só espaço.</p></article>
-        <article class="feature"><span class="feature-number">03 / PLANEJAMENTO</span><h3>Meu dia</h3><p>Tenha uma visão das suas prioridades e decida com mais clareza por onde começar.</p></article>
-        <article class="feature"><span class="feature-number">04 / CUIDADO</span><h3>Água e lembretes</h3><p>Registre sua hidratação e configure lembretes para apoiar seus cuidados diários.</p></article>
-        <article class="feature"><span class="feature-number">05 / PROGRESSO</span><h3>Evolução</h3><p>Consulte seu histórico e acompanhe um resumo semanal da sua atividade.</p></article>
-        <article class="feature"><span class="feature-number">06 / ORGANIZAÇÃO</span><h3>Rotinas</h3><p>Explore sugestões de hábitos e monte uma rotina que combine com seus objetivos.</p></article>
+        <article class="feature"><span class="feature-number">01 / CAPTURA</span><h3>Tarefas em um só lugar</h3><p>Anote o que precisa fazer e organize depois por data, horário e prioridade.</p></article>
+        <article class="feature"><span class="feature-number">02 / PLANEJAMENTO</span><h3>Plano do dia</h3><p>Tenha uma visão das prioridades e distribua as atividades de acordo com o tempo disponível.</p></article>
+        <article class="feature"><span class="feature-number">03 / CONSISTÊNCIA</span><h3>Hábitos e metas</h3><p>Acompanhe os pequenos compromissos e mantenha seus objetivos visíveis ao longo da rotina.</p></article>
+        <article class="feature"><span class="feature-number">04 / ROTINAS</span><h3>Começos guiados</h3><p>Use sugestões de rotina como ponto de partida e edite os hábitos para combinar com sua vida.</p></article>
+        <article class="feature"><span class="feature-number">05 / REVISÃO</span><h3>Evolução semanal</h3><p>Consulte seu histórico e perceba tendências sem depender apenas de uma sequência diária.</p></article>
+        <article class="feature"><span class="feature-number">06 / BEM-ESTAR</span><h3>Hidratação e lembretes</h3><p>Registre a água ao longo do dia e escolha se deseja ativar lembretes.</p></article>
       </div>
     </section>
     <section class="closing shell">
       <div class="closing-panel">
-        <div><span class="section-label">Comece pelo hoje</span><h2>Um espaço para organizar o que vem pela frente.</h2><p>Conheça o MetaDay e descubra uma forma mais clara de acompanhar seus dias.</p></div>
+        <div><span class="section-label">Comece com uma ação</span><h2>Você não precisa planejar a vida inteira para começar.</h2><p>Escolha uma prioridade, registre o primeiro passo e ajuste o restante conforme seu dia acontece.</p></div>
         <a class="primary" href="../">Acessar o aplicativo <span class="arrow">↗</span></a>
       </div>
     </section>
