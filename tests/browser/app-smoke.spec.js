@@ -4,8 +4,8 @@ async function startDemo(page) {
   // Keep browser checks deterministic and avoid testing transition timing here.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+  await page.getByRole('button', { name: 'Usar sem conta (sessão temporária)' }).click();
+  await expect(page.getByText('Modo sem conta · sessão temporária. Seus hábitos e metas ficam somente na memória desta página. Nada é sincronizado ou salvo no navegador; ao recarregar ou fechar, os registros são descartados. Não escreva nome completo, escola, endereço, dados de saúde ou informações privadas.')).toBeVisible();
 
   // The first-run questionnaire is expected product behavior. Dismiss it so
   // layout and navigation checks interact with the actual application shell.
@@ -26,10 +26,10 @@ test('aplicativo inicia e permite abrir a demonstração sem configurar contas r
   await expect(page.locator('#root')).toBeVisible();
   // With a configured Supabase URL the app starts on the normal auth screen;
   // without it, it starts on the configuration-error screen. Both expose demo mode.
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Usar sem conta (sessão temporária)' }).waitFor({ state: 'visible' });
 
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+  await page.getByRole('button', { name: 'Usar sem conta (sessão temporária)' }).click();
+  await expect(page.getByText('Modo sem conta · sessão temporária. Seus hábitos e metas ficam somente na memória desta página. Nada é sincronizado ou salvo no navegador; ao recarregar ou fechar, os registros são descartados. Não escreva nome completo, escola, endereço, dados de saúde ou informações privadas.')).toBeVisible();
   await expect(page.locator('main')).toBeVisible();
 
   expect(pageErrors).toEqual([]);
@@ -108,7 +108,7 @@ test('navegação principal abre todas as seções no desktop e no celular', asy
   await startDemo(page);
 
   const navigation = page.getByRole('navigation', { name: 'Seções do aplicativo' });
-  for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Bem-estar', 'Rotinas', 'Evolução', 'Premium', 'Início']) {
+  for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Rotinas', 'Evolução', 'Início']) {
     const navigationButton = navigation.getByRole('button', { name: label, exact: true });
     await navigationButton.click({ timeout: 20000 });
     await expect(navigationButton).toHaveClass(/active/, { timeout: 10000 });
@@ -177,4 +177,34 @@ test('caixa de tarefas cria, conclui, reabre, edita, exclui e mantém itens da c
   await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
   await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
   await expect(page.getByText('Ligar para confirmar compromisso')).toBeVisible();
+});
+
+
+test('cadastro exige autodeclaração mínima de 12 anos, não pede documentos e bloqueia menores de 12', async ({ page }) => {
+  await page.goto('./');
+  const signupLink = page.getByRole('button', { name: 'Não tem uma conta? Criar conta' });
+  if (!(await signupLink.isVisible().catch(() => false))) {
+    test.skip(true, 'Supabase Auth não está configurado neste ambiente de teste.');
+  }
+
+  await signupLink.click();
+  const ageChoice = page.getByLabel('Confirmação de idade mínima');
+  const createAccount = page.getByRole('button', { name: 'Criar conta', exact: true });
+
+  await expect(ageChoice).toBeVisible();
+  await expect(createAccount).toBeDisabled();
+
+  await ageChoice.selectOption('under_12');
+  await expect(page.getByRole('alert')).toContainText('pelo menos 12 anos');
+  await expect(createAccount).toBeDisabled();
+
+  await ageChoice.selectOption('12_plus');
+  await expect(page.getByText(/autodeclaração e não uma comprovação independente/i)).toBeVisible();
+  await expect(page.getByText(/não pedimos documento, selfie, CPF ou data completa/i)).toBeVisible();
+
+  await page.getByRole('checkbox', { name: /Li e aceito os Termos de uso/ }).check();
+  await page.getByRole('checkbox', { name: /Li a Política de Privacidade/ }).check();
+  await expect(createAccount).toBeEnabled();
+
+  await expect(page.locator('input[type="date"], input[type="file"]')).toHaveCount(0);
 });
