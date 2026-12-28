@@ -38,15 +38,15 @@ Como o MetaDay foi planejado para público geral, incluindo menores, a possibili
 - A interface diferencia criança (menos de 12 anos) e adolescente (12 a 17 anos) e bloqueia ambas as faixas enquanto não houver processo validado.
 - O aviso explica, em linguagem simples, riscos possíveis ligados à exposição da rotina e ao uso frequente, sem afirmar que dano já ocorreu.
 - A Política de Privacidade de cadastro descreve categorias de dados, cenários de risco, limitações e proteções ainda ausentes.
-- O aviso do modo demonstração esclarece que dados ficam no navegador/aparelho e recomenda não inserir informações reais ou privadas.
-- Para adultos, a interface registra autodeclaração de 18+, aceite dos Termos 1.2 e ciência da Política de Privacidade 2.2.
+- O aviso do modo sem conta esclarece que os dados da sessão atual ficam apenas na memória da página, não são sincronizados nem gravados no navegador, e recomenda não inserir informações privadas.
+- Para adultos, a interface registra autodeclaração de 18+, aceite dos Termos 1.3 e ciência da Política de Privacidade 2.3.
 - O rascunho SQL em docs/sql-drafts/signup-age-and-legal-acceptance.sql registra versões legais e autodeclaração. Ainda não foi convertido em migração oficial pela CLI nem aplicado a qualquer banco.
 
 ## Limitações técnicas atuais
 
 1. **Autodeclaração não é verificação de idade.** Pode ser falsificada na interface ou por chamada direta à API. Não comprova idade.
 2. **O bloqueio atual de menores é uma barreira de interface.** A proteção no servidor ainda não foi implementada nem validada. O SQL disponível é apenas um rascunho.
-3. **O modo demonstração continua acessível sem conta e grava dados localmente no navegador.** O aviso foi ampliado, mas ainda não há modo infantil, controles parentais ou política específica de retenção local.
+3. **O modo sem conta continua acessível sem conta e grava dados localmente no navegador.** O aviso foi ampliado, mas ainda não há modo infantil, controles parentais ou política específica de retenção local.
 4. **Não existe fluxo validado de responsável.** Faltam confirmação independente, gestão de autorizações, revogação, controles familiares e atendimento dos direitos da criança/adolescente.
 5. **Não foi feita avaliação formal de risco e do melhor interesse por faixa etária e funcionalidade.**
 6. **A identidade completa do controlador e um canal externo de privacidade continuam pendentes.**
