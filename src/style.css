@@ -4345,3 +4345,18 @@ footer span{color:var(--md-accent)}
 .routine-library-count,.routine-card-category,.routine-card-meta{color:var(--md-muted)!important}
 .routine-card li:before{background:var(--md-accent)!important;box-shadow:none!important}
 ::selection{background:rgba(197,168,117,.25);color:#f5eee2}
+
+/* Align legacy plan and premium price labels with the current brass identity. */
+.plan-banner{
+  border-color:var(--md-border)!important;
+  background:#1b1915!important;
+  box-shadow:none!important;
+}
+.plan-banner::after{display:none!important}
+.plan-price strong{
+  color:var(--md-accent-strong)!important;
+  font:600 19px 'DM Sans',sans-serif!important;
+}
+.plan-price small{color:var(--md-muted)!important}
+.premium-status{color:var(--md-accent-strong)!important}
+.premium-status i{background:var(--md-accent)!important;box-shadow:none!important}
