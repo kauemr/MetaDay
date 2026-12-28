@@ -36,6 +36,7 @@ test('legacy cleanup removes only known MetaDay demo keys', () => {
   assert.equal(clearLegacyGuestStorage(storage), true);
   assert.deepEqual(removed, [...LEGACY_GUEST_STORAGE_KEYS]);
   assert.equal(removed.includes('supabase.auth.token'), false);
+  assert.equal(removed.includes('metaday-demo-tasks-v1'), true);
 });
 
 test('legacy cleanup reports unavailable or blocked browser storage', () => {

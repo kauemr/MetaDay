@@ -1,6 +1,7 @@
 export const LEGACY_GUEST_STORAGE_KEYS = Object.freeze([
   'metaday-demo',
   'metaday-demo-reminders',
+  'metaday-demo-tasks-v1',
   'metaday-onboarding-v2-demo'
 ]);
 
