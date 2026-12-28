@@ -317,7 +317,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
             aria-label="Nome da nova tarefa"
             required
           />
-          <button className="task-add-button" type="submit" disabled={saving}>
+          <button className="task-add-button" type="submit" aria-label="Adicionar tarefa" disabled={saving}>
             <Plus size={17}/><span>{saving ? 'Salvando...' : 'Adicionar'}</span>
           </button>
         </div>
