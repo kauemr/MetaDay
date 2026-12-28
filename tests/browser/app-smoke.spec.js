@@ -118,3 +118,29 @@ test('ilustração principal do Premium estática é servida pelo build', async 
   const imageBytes = await response.body();
   expect(imageBytes.length).toBeGreaterThan(1000);
 });
+
+test('caixa de tarefas cria, conclui e mantém itens da caixa de entrada no modo demonstração', async ({ page }) => {
+  await startDemo(page);
+  await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
+
+  const taskInput = page.getByRole('textbox', { name: 'Nome da nova tarefa' });
+  await taskInput.fill('Revisar planejamento semanal');
+  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Concluir tarefa' }).click();
+  await page.getByRole('tab', { name: /Concluídas/ }).click();
+  await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
+
+  await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
+  await page.getByLabel('Guardar na caixa de entrada').check();
+  await taskInput.fill('Ligar para confirmar compromisso');
+  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await expect(page.getByText('Ligar para confirmar compromisso')).toBeVisible();
+
+  await page.reload();
+  await startDemo(page);
+  await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
+  await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
+  await expect(page.getByText('Ligar para confirmar compromisso')).toBeVisible();
+});
