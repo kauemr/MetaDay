@@ -42,19 +42,19 @@ Como o MetaDay foi planejado para público geral, incluindo menores, a possibili
 - A Política de Privacidade de cadastro descreve categorias de dados, cenários de risco, limitações e proteções ainda ausentes.
 - O aviso do modo sem conta esclarece que os dados da sessão atual ficam apenas na memória da página, não são sincronizados nem gravados no navegador, e recomenda não inserir informações privadas.
 - O cadastro envia a declaração 12+ e as versões atualizadas dos Termos 1.4 e da Política de Privacidade 2.4. A migration grava um registro por conta com data gerada no banco e exclusão em cascata.
-- A migration oficial está em `supabase/migrations/20261228183305_record_minimum_age_12_plus_declaration.sql`. Ela foi aplicada e testada somente no projeto Supabase isolado de testes; não foi aplicada em produção.
+- A migration oficial está em `supabase/migrations/20261228184252_record_minimum_age_12_plus_declaration.sql`. Ela foi testada no projeto isolado e aplicada em produção sob a versão remota `20261228184252`. A aplicação criou somente a estrutura de registro; não inseriu nem alterou dados das contas existentes.
 
 ## Limitações técnicas atuais
 
 1. **Autodeclaração não é verificação independente.** O sistema registra a resposta 12+, mas não consegue impedir que alguém informe uma idade falsa. Não armazena documentos nem data completa de nascimento.
-2. **A validação no servidor exige a declaração 12+ e os aceites legais também em chamadas diretas ao Supabase Auth.** Isso impede omitir a declaração, mas não comprova a idade real. A migration passou por teste positivo (12+) e negativo (declaração abaixo de 12) em banco isolado; ainda não está aplicada em produção.
+2. **A validação no servidor exige a declaração 12+ e os aceites legais também em chamadas diretas ao Supabase Auth.** Isso impede omitir a declaração, mas não comprova a idade real. A migration passou por teste positivo (12+) e negativo (declaração abaixo de 12) no banco isolado, e a estrutura e as permissões foram verificadas em produção. O teste de criação positiva/negativa não foi repetido com uma conta real em produção.
 3. **O modo sem conta não é um modo infantil.** A sessão atual usa memória da página; dados antigos de versões anteriores podem permanecer no navegador até serem removidos pela função de limpeza legada.
 4. **Não existe fluxo validado de responsável.** Faltam confirmação independente, gestão de autorizações, revogação, controles familiares e atendimento dos direitos da criança/adolescente.
 5. **Não foi feita avaliação formal de risco e do melhor interesse por faixa etária e funcionalidade.**
 6. **A identidade completa do controlador e um canal externo de privacidade continuam pendentes.**
 7. **Bases legais por finalidade, retenção, backups, fornecedores, suboperadores e transferência internacional precisam ser documentados e validados.**
 8. **Não foram criados limites de uso, controles de tempo ou ajustes de lembretes próprios para menores.** O efeito das sequências, percentuais e notificações precisa ser testado e, se necessário, redesenhado.
-9. **A migration foi aplicada somente no projeto isolado de testes.** Não alteramos tabelas, contas ou dados do Supabase de produção. Antes do deploy, a história de migrações do projeto principal ainda precisa ser reconciliada e a migration revisada.
+9. **A migration 12+ foi aplicada em produção e registrada na versão `20261228184252`.** Ela criou uma tabela privada sem registros, sem alterar contas, perfis ou dados existentes. O histórico de migrations antigas continua com divergências documentais; não reaplicar arquivos antigos nem executar `db push` até concluir um baseline completo.
 
 ## Proteções necessárias antes de declarar o MetaDay pronto para adolescentes (12 a 17 anos)
 
