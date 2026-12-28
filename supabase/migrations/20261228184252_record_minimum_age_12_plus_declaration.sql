@@ -4,7 +4,7 @@
 -- O trigger exige a declaração também em chamadas diretas ao Supabase Auth,
 -- para que a interface não seja a única barreira. Ele NÃO impede uma declaração falsa
 -- nem substitui avaliação de risco ou proteções apropriadas a adolescentes.
--- Migration testada em projeto Supabase isolado; não aplicada ao projeto de produção.
+-- Migration testada em projeto Supabase isolado e aplicada em produção como versão 20261228184252.
 
 create table if not exists public.account_signup_acceptances (
   user_id uuid primary key references auth.users(id) on delete cascade,
