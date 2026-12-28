@@ -228,16 +228,12 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
 
   async function moveTask(task) {
     const bucket = getTaskBucket(task, dayStamp);
-    const nextDate = !task.due_date
-      ? dayStamp
-      : bucket === 'upcoming'
-        ? shiftDate(task.due_date, 1)
-        : shiftDate(dayStamp, 1);
+    const nextDate = task.due_date ? shiftDate(task.due_date, 1) : dayStamp;
     const success = await updateTask(task, {
       due_date: nextDate,
       scheduled_time: task.scheduled_time || null
     });
-    if (success) setFilter(nextDate === dayStamp ? 'today' : 'upcoming');
+    if (success) setFilter(nextDate > dayStamp ? 'upcoming' : 'today');
   }
 
   async function removeTask(task) {
