@@ -13,12 +13,16 @@ for (const directive of [
   "object-src 'none'",
   "script-src 'self'",
   "form-action 'self'",
-  'https://bzxzntkyjsvwgoyjtwym.supabase.co',
   'upgrade-insecure-requests',
 ]) {
   assert.ok(csp.includes(directive), `CSP is missing required directive: ${directive}`);
 }
 
+const connectSrc = csp.split(';').find(directive => directive.trim().startsWith('connect-src ')) || '';
+const supabaseOrigin = connectSrc.match(/https:\/\/[a-z0-9-]+\.supabase\.co/)?.[0];
+assert.ok(supabaseOrigin, 'CSP connect-src must allow exactly a Supabase HTTPS project origin.');
+assert.ok(connectSrc.includes(supabaseOrigin.replace(/^https:/, 'wss:')), 'CSP connect-src must allow the matching Supabase WebSocket origin.');
+assert.equal((connectSrc.match(/https:\/\/[a-z0-9-]+\.supabase\.co/g) || []).length, 1, 'CSP must allow only one Supabase project origin.');
 assert.ok(!csp.includes("'unsafe-eval'"), 'Production CSP must not allow unsafe-eval.');
 assert.ok(
   html.includes('<meta name="referrer" content="strict-origin-when-cross-origin">'),

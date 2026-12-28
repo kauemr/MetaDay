@@ -2,7 +2,7 @@ name: Validate MetaDay
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/pbr-illustrations]
   push:
     branches-ignore: [main]
 
@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Checkout
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -36,3 +36,28 @@ jobs:
         run: npm test
       - name: Build application
         run: npm run build
+        env:
+          VITE_SUPABASE_URL: https://ziidkygggufxkxjydqel.supabase.co
+      - name: Install Playwright without changing project dependencies
+        run: npm install --no-save --package-lock=false @playwright/test@1.57.0
+      - name: Install Chromium for browser tests
+        run: npx playwright install --with-deps chromium
+      - name: Run browser tests (desktop and mobile)
+        run: npx playwright test
+
+      - name: Validate isolated Supabase test build
+        run: |
+          cp .env.test.example .env.test
+          npx vite build --mode test
+          node scripts/check-security-build.js
+
+      - name: Upload browser test report and failure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: metaday-playwright-results
+          path: |
+            playwright-report/
+            test-results/
+          if-no-files-found: ignore
+          retention-days: 7
