@@ -21,7 +21,7 @@
 /* Responsive layout: desktop, tablet and mobile */
 html{scroll-behavior:smooth;scroll-padding-top:20px}
 body{overflow-x:hidden}
-#root{min-height:100vh}
+#root{position:relative;z-index:1;min-height:100vh}
 .app-shell{width:min(100%,1240px);padding-left:clamp(16px,3vw,36px);padding-right:clamp(16px,3vw,36px)}
 .topbar{gap:14px}
 .top-actions{flex-shrink:0}
@@ -3131,7 +3131,7 @@ body::after{
   position:fixed;inset:0;width:100vw;height:100vh;
   display:block;z-index:0;pointer-events:none;
   opacity:.68;mix-blend-mode:screen;
-  contain:strict;z-index:-1;
+  contain:strict;z-index:0;
 }
 .app-shell .welcome,.app-shell .stats-grid,.app-shell .content-grid,
 .app-shell .panel,.app-shell .stat-card{isolation:isolate}
