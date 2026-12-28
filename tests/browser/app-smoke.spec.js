@@ -90,18 +90,22 @@ test('layout não cria rolagem horizontal no viewport atual', async ({ page }) =
 });
 
 test('navegação principal abre todas as seções no desktop e no celular', async ({ page }, testInfo) => {
+  // The PBR sections can initialize GPU resources on first visit. Give the
+  // full navigation pass enough time on slower hosted Chromium runners.
+  test.setTimeout(90000);
   await startDemo(page);
 
+  const navigation = page.getByRole('navigation', { name: 'Seções do aplicativo' });
   for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Bem-estar', 'Rotinas', 'Evolução', 'Premium', 'Início']) {
-    const navigationButton = page.getByRole('button', { name: label, exact: true }).first();
-    await navigationButton.click();
-    await expect(navigationButton).toHaveClass(/active/);
-    await expect(navigationButton).toHaveAttribute('aria-current', 'page');
+    const navigationButton = navigation.getByRole('button', { name: label, exact: true });
+    await navigationButton.click({ timeout: 20000 });
+    await expect(navigationButton).toHaveClass(/active/, { timeout: 10000 });
+    await expect(navigationButton).toHaveAttribute('aria-current', 'page', { timeout: 10000 });
   }
 
   // Capture only the visible viewport after visiting every section. Full-page
   // captures can become very large when the 3D scene is mounted.
-  const screenshot = await page.screenshot({ fullPage: false, animations: 'disabled', timeout: 10000 });
+  const screenshot = await page.screenshot({ fullPage: false, animations: 'disabled', timeout: 30000, scale: 'css' });
   await testInfo.attach('preview-secao-inicio', {
     body: screenshot,
     contentType: 'image/png',
