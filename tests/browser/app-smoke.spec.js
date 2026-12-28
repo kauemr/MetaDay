@@ -180,7 +180,7 @@ test('caixa de tarefas cria, conclui, reabre, edita, exclui e mantém itens da c
 });
 
 
-test('cadastro diferencia crianças e adolescentes, explica riscos e exige documentos legais', async ({ page }) => {
+test('cadastro exige autodeclaração mínima de 12 anos, não pede documentos e bloqueia menores de 12', async ({ page }) => {
   await page.goto('./');
   const signupLink = page.getByRole('button', { name: 'Não tem uma conta? Criar conta' });
   if (!(await signupLink.isVisible().catch(() => false))) {
@@ -188,26 +188,23 @@ test('cadastro diferencia crianças e adolescentes, explica riscos e exige docum
   }
 
   await signupLink.click();
-  const ageBand = page.getByLabel('Faixa etária');
-  const createAccount = page.getByRole('button', { name: 'Cadastro pausado', exact: true });
+  const ageChoice = page.getByLabel('Confirmação de idade mínima');
+  const createAccount = page.getByRole('button', { name: 'Criar conta', exact: true });
 
-  await expect(ageBand).toBeVisible();
+  await expect(ageChoice).toBeVisible();
   await expect(createAccount).toBeDisabled();
 
-  await ageBand.selectOption('child');
-  const childNotice = page.getByRole('alert');
-  await expect(childNotice).toContainText('menos de 12 anos');
-  await expect(childNotice).toContainText('riscos possíveis');
-  await expect(childNotice).toContainText('horários');
+  await ageChoice.selectOption('under_12');
+  await expect(page.getByRole('alert')).toContainText('pelo menos 12 anos');
   await expect(createAccount).toBeDisabled();
 
-  await ageBand.selectOption('adolescent');
-  await expect(page.getByRole('alert')).toContainText('12 a 17 anos');
-  await expect(createAccount).toBeDisabled();
+  await ageChoice.selectOption('12_plus');
+  await expect(page.getByText(/autodeclaração e não uma comprovação independente/i)).toBeVisible();
+  await expect(page.getByText(/não pedimos documento, selfie, CPF ou data completa/i)).toBeVisible();
 
-  await ageBand.selectOption('adult');
   await page.getByRole('checkbox', { name: /Li e aceito os Termos de uso/ }).check();
   await page.getByRole('checkbox', { name: /Li a Política de Privacidade/ }).check();
-  await expect(page.getByText(/Novos cadastros em nuvem estão temporariamente pausados/)).toBeVisible();
-  await expect(createAccount).toBeDisabled();
+  await expect(createAccount).toBeEnabled();
+
+  await expect(page.locator('input[type="date"], input[type="file"]')).toHaveCount(0);
 });
