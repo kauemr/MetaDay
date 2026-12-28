@@ -403,8 +403,7 @@ export type Database = {
           user_id?: string
         }
         Relationships: []
-      }
-    }
+      },
       tasks: {
         Row: {
           completed_at: string | null
@@ -448,6 +447,7 @@ export type Database = {
         }
         Relationships: []
       }
+    },
     Views: {
       [_ in never]: never
     }
