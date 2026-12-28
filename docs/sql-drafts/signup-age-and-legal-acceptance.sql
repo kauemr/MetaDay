@@ -1,8 +1,8 @@
 -- Cópia de referência mantida para rastreabilidade.
 -- NÃO executar este arquivo separadamente.
 -- A migration canônica está em:
--- supabase/migrations/20261228183305_record_minimum_age_12_plus_declaration.sql
--- Ela foi aplicada somente no projeto Supabase isolado de testes, nunca em produção.
+-- supabase/migrations/20261228184252_record_minimum_age_12_plus_declaration.sql
+-- Aplicada em produção como versão remota 20261228184252 e testada em projeto isolado.
 
 create table if not exists public.account_signup_acceptances (
   user_id uuid primary key references auth.users(id) on delete cascade,
