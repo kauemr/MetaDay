@@ -227,7 +227,6 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
   }
 
   async function moveTask(task) {
-    const bucket = getTaskBucket(task, dayStamp);
     const nextDate = task.due_date ? shiftDate(task.due_date, 1) : dayStamp;
     const success = await updateTask(task, {
       due_date: nextDate,
