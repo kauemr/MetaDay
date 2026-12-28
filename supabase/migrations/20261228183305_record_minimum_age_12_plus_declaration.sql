@@ -1,11 +1,10 @@
--- MetaDay: registro mínimo da autodeclaração de idade 12+ e aceites legais.
+-- MetaDay: migration versionada para registro mínimo da autodeclaração de idade 12+ e aceites legais.
 -- Não coleta data completa de nascimento, documento, CPF ou selfie.
--- A autodeclaração não comprova idade real; ela registra o que a pessoa declarou.
+-- A autodeclaração não comprova idade real; registra somente o que a pessoa declarou.
 -- O trigger exige a declaração também em chamadas diretas ao Supabase Auth,
--- para que a interface não seja a única barreira. Ele NÃO consegue impedir uma
--- declaração falsa nem substitui avaliação de risco ou controles para adolescentes.
--- Este arquivo é um rascunho para revisão e teste isolado; não aplicar em produção
--- sem reconciliação da história de migrações e revisão técnica/jurídica.
+-- para que a interface não seja a única barreira. Ele NÃO impede uma declaração falsa
+-- nem substitui avaliação de risco ou proteções apropriadas a adolescentes.
+-- Migration testada em projeto Supabase isolado; não aplicada ao projeto de produção.
 
 create table if not exists public.account_signup_acceptances (
   user_id uuid primary key references auth.users(id) on delete cascade,
