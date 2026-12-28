@@ -2,7 +2,7 @@ name: Validate MetaDay
 
 on:
   pull_request:
-    branches: [main]
+    branches: [main, feature/pbr-illustrations]
   push:
     branches-ignore: [main]
 
