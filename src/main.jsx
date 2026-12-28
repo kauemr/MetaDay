@@ -1368,7 +1368,7 @@ function App() {
           <button type="button" className={legalTab==='terms'?'active':''} onClick={()=>setLegalTab('terms')}>Termos de uso</button>
         </div>
         {legalTab==='privacy' ? <div className="legal-copy">
-          <p className="legal-updated">Política de Privacidade · versão 2.1 · dezembro de 2026</p>
+          <p className="legal-updated">Política de Privacidade · versão 2.2 · dezembro de 2026</p>
           <h3>1. Responsável pelo tratamento</h3>
           <p>O controlador e a pessoa adulta responsável pela operação do MetaDay devem ser identificados de forma completa nesta política, com canal de contato de privacidade válido. Essas informações ainda não foram preenchidas; por isso, esta política permanece em revisão e o serviço não deve ser divulgado como pronto para lançamento público amplo. Enquanto isso, solicitações podem ser encaminhadas pela Central de Suporte do aplicativo, sem substituir a identificação obrigatória do controlador.</p>
           <h3>2. Dados utilizados</h3>
@@ -1391,9 +1391,14 @@ function App() {
           <h3>9. Atualizações e contato</h3>
           <p>Esta política poderá ser atualizada quando os recursos, fornecedores ou práticas mudarem. Para dúvidas e exercício de direitos, use a Central de Suporte dentro do aplicativo. Antes do lançamento público, o controlador deverá preencher sua identificação e contato de privacidade, documentar as bases legais, confirmar os prazos de retenção, validar os fornecedores e o mecanismo de transferência internacional. Esta versão não representa confirmação de conformidade jurídica.</p>
           <h3>10. Crianças e adolescentes</h3>
-          <p>O cadastro de contas sincronizadas para pessoas menores de 18 anos está temporariamente indisponível. O MetaDay ainda não possui um fluxo validado de avaliação do melhor interesse, confirmação de responsáveis e gestão de autorizações. A declaração de 18 anos ou mais é autodeclarada e não comprova a idade real. Não forneça dados pessoais de crianças ou adolescentes por meio de uma conta adulta.</p>
+          <p>Para fins do ECA, criança é a pessoa com menos de 12 anos; adolescente é a pessoa de 12 a 17 anos. O cadastro sincronizado para ambas as faixas está temporariamente indisponível enquanto o MetaDay prepara uma avaliação e proteções adequadas. A autodeclaração de 18 anos ou mais não comprova a idade real.</p>
+          <p>Os registros de hábitos, tarefas, metas, horários, rotinas e progresso podem revelar detalhes da vida cotidiana. Campos livres e chamados de suporte podem receber dados pessoais que não são necessários ao serviço. Registros de hidratação e bem-estar, dependendo do contexto, podem permitir inferências relacionadas à saúde. A exposição desses dados a pessoas não autorizadas pode afetar a privacidade e a segurança da criança ou do adolescente.</p>
+          <p>Sequências, percentuais de progresso e lembretes podem incentivar verificações frequentes, gerar pressão para cumprir metas ou contribuir para uso excessivo quando não há limites apropriados. Esses são cenários de risco a prevenir e avaliar; não são afirmações de que o MetaDay já tenha causado dano ou de que um dano seja inevitável.</p>
+          <p>O modo demonstração grava dados no navegador e aparelho utilizados. Em dispositivo compartilhado, outras pessoas que usem o mesmo perfil do navegador podem encontrar esses registros. Evite inserir informações reais ou privadas nesse modo.</p>
+          <p>Ainda não existem controles parentais, limites de uso específicos para menores, fluxo validado de confirmação e autorização de responsáveis ou avaliação formal do melhor interesse por faixa etária e funcionalidade. A LGPD exige que o tratamento de dados de crianças e adolescentes observe o melhor interesse; quando a base legal para dados de uma criança for consentimento, ele deve ser específico e em destaque, dado por pelo menos um dos pais ou responsável legal.</p>
+          <p>O ECA Digital (Lei nº 15.211/2025) também precisa ser considerado porque pode alcançar serviços direcionados a crianças e adolescentes ou de acesso provável por esse público. O enquadramento, a classificação de risco e as medidas proporcionais aplicáveis ao MetaDay ainda precisam de avaliação técnica e jurídica. Não forneça dados pessoais de crianças ou adolescentes por meio de uma conta adulta.</p>
         </div> : <div className="legal-copy">
-          <p className="legal-updated">Termos de uso · versão 1.1 · dezembro de 2026</p>
+          <p className="legal-updated">Termos de uso · versão 1.2 · dezembro de 2026</p>
           <h3>1. Uso responsável</h3>
           <p>Ao utilizar o aplicativo, você concorda em usar os recursos de forma lícita e respeitosa, sem tentar acessar contas, dados ou áreas administrativas de outras pessoas.</p>
           <h3>2. Sua conta</h3>
