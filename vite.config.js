@@ -20,7 +20,7 @@ function createSecurityPolicy(supabaseOrigin) {
   ].join('; ')
 }
 
-function productionSecurityPolicyPlugin(isProductionBuild) {
+function productionSecurityPolicyPlugin(isProductionBuild, securityPolicy) {
   return {
     name: 'metaday-production-security-policy',
     transformIndexHtml: {
@@ -44,13 +44,13 @@ export default defineConfig(({ command, mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const configuredSupabaseUrl = env.VITE_SUPABASE_URL || 'https://bzxzntkyjsvwgoyjtwym.supabase.co'
   const parsedSupabaseUrl = new URL(configuredSupabaseUrl)
-  if (parsedSupabaseUrl.protocol !== 'https:') {
+  if (command === 'build' && parsedSupabaseUrl.protocol !== 'https:') {
     throw new Error('VITE_SUPABASE_URL must use HTTPS for production builds.')
   }
   const securityPolicy = createSecurityPolicy(parsedSupabaseUrl.origin)
 
   return {
-  plugins: [react(), productionSecurityPolicyPlugin(command === 'build')],
-  base: '/MetaDay/'
+    plugins: [react(), productionSecurityPolicyPlugin(command === 'build', securityPolicy)],
+    base: '/MetaDay/',
   }
 })
