@@ -3488,6 +3488,8 @@ body::after{
 .signup-age-note,.signup-age-block{margin:0;font-size:11px;line-height:1.55}
 .signup-age-note{color:#9eb6a4}
 .signup-age-block{padding:10px;border-left:3px solid #c69a52;background:#241d12;color:#f0d5a1;border-radius:0 8px 8px 0}
+.signup-age-block p{margin:0 0 8px}
+.signup-age-block p:last-child{margin-bottom:0}
 .terms-accept{display:grid;gap:12px}
 .terms-checkbox{display:flex!important;grid-template-columns:auto 1fr;align-items:flex-start;gap:9px!important;font-size:11px!important;line-height:1.55;color:#b8c8bc!important}
 .terms-checkbox input{flex:0 0 16px;width:16px;height:16px;margin:2px 0 0;accent-color:#78df9b}
