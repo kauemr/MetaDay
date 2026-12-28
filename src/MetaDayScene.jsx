@@ -74,7 +74,7 @@ function build(T,type,root,a){
   const drop=add(T,root,new T.LatheGeometry(dropShape,40),dropMat,[.78,1.32,.12],[.78,.78,.78]);a.waterDrop=drop;
   const smallDrop=add(T,root,new T.LatheGeometry(dropShape,32),dropMat,[-.72,.88,-.06],[.34,.34,.34]);
   smallDrop.rotation.z=-.38;
- }}else if(type==='habits'){
+ }else if(type==='habits'){
   const book=new T.Group();root.add(book);a.book=book;box(T,book,M.dark,[0,.1,0],[2.65,.16,1.95]);box(T,book,M.green,[0,.2,.02],[2.58,.08,1.91]);box(T,book,M.paper,[0,.27,.03],[2.4,.05,1.78]);for(let i=0;i<4;i++){const z=.62-i*.39;box(T,book,M.mint,[-.82,.32,z],[.17,.035,.17]);rod(T,book,M.green,[-.87,.35,z],[-.81,.35,z-.06],.018);rod(T,book,M.green,[-.81,.35,z-.06],[-.73,.35,z+.06],.018);box(T,book,M.ink,[.08,.32,z],[1.22-i*.08,.03,.05])}const page=new T.Group();page.position.set(0,.34,0);book.add(page);box(T,page,M.white,[.62,.02,0],[1.08,.025,1.5]);a.page=page;
  }else if(type==='goals'){
   // A sequence of tangible milestones replaces the literal arrow-and-target metaphor.
