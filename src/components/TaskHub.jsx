@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { CalendarDays, Check, Clock3, Inbox, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
-import { getTaskBucket, getTasksForView } from '../lib/taskPlanning.js';
+import { getDailyReviewSummary, getTaskBucket, getTasksForView } from '../lib/taskPlanning.js';
 
 const EMPTY_DRAFT = {
   title: '',
@@ -35,7 +35,7 @@ const PRIORITY_LABELS = {
   low: 'Baixa'
 };
 
-export default function TaskHub({ supabase, user, mode, dayStamp }) {
+export default function TaskHub({ supabase, user, mode, dayStamp, completedHabits = 0, totalHabits = 0 }) {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -48,6 +48,8 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
   const [editDraft, setEditDraft] = useState(null);
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const [reviewOpen, setReviewOpen] = useState(false);
+  const [reviewBusy, setReviewBusy] = useState(false);
 
   const cloudMode = mode === 'cloud' && Boolean(user?.id) && Boolean(supabase);
 
@@ -105,6 +107,10 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
   const visibleTasks = useMemo(
     () => getTasksForView(tasks, filter, dayStamp),
     [tasks, filter, dayStamp]
+  );
+  const dailyReview = useMemo(
+    () => getDailyReviewSummary(tasks, dayStamp),
+    [tasks, dayStamp]
   );
 
   function saveDemo(nextTasks) {
@@ -215,6 +221,50 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
       scheduled_time: task.scheduled_time || null
     });
     if (success) setFilter(nextDate > dayStamp ? 'upcoming' : 'today');
+  }
+
+  async function movePendingTasksToTomorrow() {
+    const pending = dailyReview.pendingTasks;
+    if (!pending.length || reviewBusy) return;
+
+    setReviewBusy(true);
+    setError('');
+    setMessage('');
+    const tomorrow = shiftDate(dayStamp, 1);
+    const updatedAt = new Date().toISOString();
+
+    try {
+      if (cloudMode) {
+        const ids = pending.map(task => task.id);
+        const { data: updatedRows, error: updateError } = await supabase
+          .from('tasks')
+          .update({ due_date: tomorrow, updated_at: updatedAt })
+          .eq('user_id', user.id)
+          .in('id', ids)
+          .select('*');
+
+        if (updateError) throw updateError;
+        const updatedById = new Map((updatedRows || []).map(task => [task.id, task]));
+        setTasks(current => current.map(task => updatedById.get(task.id) || task));
+      } else {
+        const pendingIds = new Set(pending.map(task => task.id));
+        setTasks(current => current.map(task => pendingIds.has(task.id)
+          ? { ...task, due_date: tomorrow, updated_at: updatedAt }
+          : task));
+      }
+
+      setFilter('upcoming');
+      setMessage(
+        pending.length === 1
+          ? '1 tarefa foi organizada para amanhã. Você pode editar a data quando precisar.'
+          : `${pending.length} tarefas foram organizadas para amanhã. Você pode editar as datas quando precisar.`
+      );
+      setReviewOpen(true);
+    } catch {
+      setError('Não foi possível organizar as tarefas para amanhã. Nenhuma tarefa foi removida; tente novamente.');
+    } finally {
+      setReviewBusy(false);
+    }
   }
 
   async function removeTask(task) {
@@ -476,6 +526,66 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
           </p>
           {filter === 'inbox' && inboxCount > 0 && <button type="button" onClick={() => setFilter('today')}>Ver tarefas de hoje</button>}
         </div>
+      )}
+      {!loading && (
+        <section className="daily-review-card" aria-label="Revisão do dia">
+          <div className="daily-review-heading">
+            <div>
+              <p className="eyebrow">UM FECHAMENTO LEVE</p>
+              <h4>O que avançou hoje?</h4>
+              <p>Veja o que você concluiu e deixe o próximo dia mais organizado, sem precisar resolver tudo agora.</p>
+            </div>
+            <button
+              type="button"
+              className="daily-review-toggle"
+              aria-expanded={reviewOpen}
+              aria-controls="daily-review-panel"
+              onClick={() => setReviewOpen(open => !open)}
+            >
+              {reviewOpen ? 'Fechar revisão' : 'Revisar meu dia'}
+            </button>
+          </div>
+          {reviewOpen && (
+            <div className="daily-review-panel" id="daily-review-panel">
+              <div className="daily-review-metrics">
+                <div>
+                  <strong>{completedHabits}</strong>
+                  <span>hábitos concluídos</span>
+                  <small>{totalHabits > 0 ? `de ${totalHabits} cadastrados` : 'Nenhum hábito cadastrado'}</small>
+                </div>
+                <div>
+                  <strong>{dailyReview.completedTasksToday}</strong>
+                  <span>tarefas concluídas</span>
+                  <small>neste dia</small>
+                </div>
+                <div>
+                  <strong>{dailyReview.pendingCount}</strong>
+                  <span>tarefas pendentes</span>
+                  <small>de hoje ou atrasadas</small>
+                </div>
+              </div>
+              {dailyReview.pendingCount > 0 ? (
+                <div className="daily-review-next-step">
+                  <p>Você pode manter essas tarefas como estão ou transferir todas para amanhã. Elas não serão apagadas.</p>
+                  <button
+                    type="button"
+                    className="daily-review-plan-button"
+                    onClick={movePendingTasksToTomorrow}
+                    disabled={reviewBusy}
+                  >
+                    {reviewBusy
+                      ? 'Organizando...'
+                      : `Mover ${dailyReview.pendingCount} ${dailyReview.pendingCount === 1 ? 'tarefa' : 'tarefas'} para amanhã`}
+                  </button>
+                </div>
+              ) : (
+                <p className="daily-review-clear">
+                  Não há tarefas de hoje ou atrasadas esperando reorganização. Você pode voltar ao seu plano quando quiser.
+                </p>
+              )}
+            </div>
+          )}
+        </section>
       )}
     </section>
   );
