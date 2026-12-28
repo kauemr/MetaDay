@@ -97,12 +97,15 @@ test('navegação principal abre todas as seções no desktop e no celular', asy
     await navigationButton.click();
     await expect(navigationButton).toHaveClass(/active/);
     await expect(navigationButton).toHaveAttribute('aria-current', 'page');
-    const screenshot = await page.screenshot({ fullPage: true, animations: 'disabled' });
-    await testInfo.attach('preview-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), {
-      body: screenshot,
-      contentType: 'image/png',
-    });
   }
+
+  // Capture only the visible viewport after visiting every section. Full-page
+  // captures can become very large when the 3D scene is mounted.
+  const screenshot = await page.screenshot({ fullPage: false, animations: 'disabled', timeout: 10000 });
+  await testInfo.attach('preview-secao-inicio', {
+    body: screenshot,
+    contentType: 'image/png',
+  });
 });
 
 test('ilustração principal do Premium estática é servida pelo build', async ({ page }) => {
