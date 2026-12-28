@@ -17,7 +17,9 @@ export default defineConfig({
     channel: isCI ? 'chromium' : 'msedge',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
-    video: 'retain-on-failure',
+    // Video recording requires Playwright's separate FFmpeg download.
+    // Keep it disabled so local smoke tests can run without that dependency.
+    video: 'off',
     launchOptions: {
       args: ['--use-gl=swiftshader', '--enable-webgl'],
     },
