@@ -5,7 +5,7 @@ async function startDemo(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+  await expect(page.getByText('Modo demonstração: os dados ficam salvos neste navegador e aparelho. Evite inserir informações reais ou privadas, principalmente em dispositivos compartilhados.')).toBeVisible();
 
   // The first-run questionnaire is expected product behavior. Dismiss it so
   // layout and navigation checks interact with the actual application shell.
@@ -29,7 +29,7 @@ test('aplicativo inicia e permite abrir a demonstração sem configurar contas r
   await page.getByRole('button', { name: 'Experimentar modo demonstração' }).waitFor({ state: 'visible' });
 
   await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+  await expect(page.getByText('Modo demonstração: os dados ficam salvos neste navegador e aparelho. Evite inserir informações reais ou privadas, principalmente em dispositivos compartilhados.')).toBeVisible();
   await expect(page.locator('main')).toBeVisible();
 
   expect(pageErrors).toEqual([]);
