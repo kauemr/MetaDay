@@ -1355,7 +1355,7 @@ function App() {
           <button type="button" className={legalTab==='terms'?'active':''} onClick={()=>setLegalTab('terms')}>Termos de uso</button>
         </div>
         {legalTab==='privacy' ? <div className="legal-copy">
-          <p className="legal-updated">Política de Privacidade · versão 2.3 · dezembro de 2026</p>
+          <p className="legal-updated">Política de Privacidade · versão 2.4 · dezembro de 2026</p>
           <h3>1. Responsável pelo tratamento</h3>
           <p>O controlador e a pessoa adulta responsável pela operação do MetaDay devem ser identificados de forma completa nesta política, com canal de contato de privacidade válido. Essas informações ainda não foram preenchidas; por isso, esta política permanece em revisão e o serviço não deve ser divulgado como pronto para lançamento público amplo. Enquanto isso, solicitações podem ser encaminhadas pela Central de Suporte do aplicativo, sem substituir a identificação obrigatória do controlador.</p>
           <h3>2. Dados utilizados</h3>
@@ -1385,7 +1385,7 @@ function App() {
           <p>Ainda não existem controles parentais, limites de uso específicos para menores, fluxo validado de confirmação e autorização de responsáveis ou avaliação formal do melhor interesse por faixa etária e funcionalidade. A LGPD exige que o tratamento de dados de crianças e adolescentes observe o melhor interesse; quando a base legal para dados de uma criança for consentimento, ele deve ser específico e em destaque, dado por pelo menos um dos pais ou responsável legal.</p>
           <p>O ECA Digital (Lei nº 15.211/2025) também precisa ser considerado porque pode alcançar serviços direcionados a crianças e adolescentes ou de acesso provável por esse público. O enquadramento, a classificação de risco e as medidas proporcionais aplicáveis ao MetaDay ainda precisam de avaliação técnica e jurídica. Não forneça dados pessoais de crianças ou adolescentes por meio de uma conta adulta.</p>
         </div> : <div className="legal-copy">
-          <p className="legal-updated">Termos de uso · versão 1.3 · dezembro de 2026</p>
+          <p className="legal-updated">Termos de uso · versão 1.4 · dezembro de 2026</p>
           <h3>1. Uso responsável</h3>
           <p>Ao utilizar o aplicativo, você concorda em usar os recursos de forma lícita e respeitosa, sem tentar acessar contas, dados ou áreas administrativas de outras pessoas.</p>
           <h3>2. Sua conta</h3>
