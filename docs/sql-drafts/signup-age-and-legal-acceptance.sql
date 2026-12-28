@@ -1,17 +1,18 @@
--- MetaDay: exige declaração etária e aceite explícito das versões legais no cadastro.
--- A faixa etária é uma autodeclaração de 18+; isto NÃO verifica a idade real.
--- IMPORTANTE: esta tabela registra somente declarações/aceites enviados pelo cliente.
--- raw_user_meta_data é editável pelo usuário; este trigger NÃO verifica idade nem
--- comprova consentimento/autorização de responsável. Não é controle de acesso etário.
--- O cadastro em nuvem está pausado na interface. Não aplicar em produção.
--- Atualizar e testar em ambiente isolado após reconciliação das migrações.
+-- MetaDay: registro mínimo da autodeclaração de idade 12+ e aceites legais.
+-- Não coleta data completa de nascimento, documento, CPF ou selfie.
+-- A autodeclaração não comprova idade real; ela registra o que a pessoa declarou.
+-- O trigger exige a declaração também em chamadas diretas ao Supabase Auth,
+-- para que a interface não seja a única barreira. Ele NÃO consegue impedir uma
+-- declaração falsa nem substitui avaliação de risco ou controles para adolescentes.
+-- Este arquivo é um rascunho para revisão e teste isolado; não aplicar em produção
+-- sem reconciliação da história de migrações e revisão técnica/jurídica.
 
 create table if not exists public.account_signup_acceptances (
   user_id uuid primary key references auth.users(id) on delete cascade,
-  terms_version text not null check (terms_version = '1.3'),
-  privacy_version text not null check (privacy_version = '2.3'),
+  terms_version text not null check (terms_version = '1.4'),
+  privacy_version text not null check (privacy_version = '2.4'),
   privacy_acknowledged boolean not null check (privacy_acknowledged is true),
-  age_declaration text not null check (age_declaration = '18_plus_self_declaration_v1'),
+  age_declaration text not null check (age_declaration = '12_plus_self_declaration_v1'),
   accepted_at timestamptz not null default now()
 );
 
@@ -20,6 +21,7 @@ revoke all on table public.account_signup_acceptances from public, anon, authent
 
 create schema if not exists metaday_private;
 revoke all on schema metaday_private from public, anon, authenticated;
+grant usage on schema metaday_private to supabase_auth_admin;
 
 create or replace function metaday_private.record_metaday_signup_acceptance()
 returns trigger
@@ -31,11 +33,11 @@ declare
   v_meta jsonb := coalesce(new.raw_user_meta_data, '{}'::jsonb);
 begin
   if v_meta ->> 'terms_accepted' is distinct from 'true'
-     or v_meta ->> 'terms_version' is distinct from '1.3'
+     or v_meta ->> 'terms_version' is distinct from '1.4'
      or v_meta ->> 'privacy_acknowledged' is distinct from 'true'
-     or v_meta ->> 'privacy_version' is distinct from '2.3'
-     or v_meta ->> 'age_declaration' is distinct from '18_plus_self_declaration_v1' then
-    raise exception 'Cadastro não concluído: declaração etária e documentos legais obrigatórios não foram confirmados.';
+     or v_meta ->> 'privacy_version' is distinct from '2.4'
+     or v_meta ->> 'age_declaration' is distinct from '12_plus_self_declaration_v1' then
+    raise exception 'Cadastro não concluído: confirme que tem 12 anos ou mais e aceite os documentos legais.';
   end if;
 
   insert into public.account_signup_acceptances (
@@ -46,10 +48,10 @@ begin
     age_declaration
   ) values (
     new.id,
-    '1.3',
-    '2.3',
+    '1.4',
+    '2.4',
     true,
-    '18_plus_self_declaration_v1'
+    '12_plus_self_declaration_v1'
   );
 
   return new;
@@ -62,6 +64,7 @@ after insert on auth.users
 for each row execute function metaday_private.record_metaday_signup_acceptance();
 
 revoke all on function metaday_private.record_metaday_signup_acceptance() from public, anon, authenticated;
+grant execute on function metaday_private.record_metaday_signup_acceptance() to supabase_auth_admin;
 
 comment on table public.account_signup_acceptances is
-  'Registro mínimo de versões legais e autodeclaração etária no cadastro. Não comprova idade nem autorização parental. Excluído em cascata com a conta.';
+  'Registro mínimo por conta: versão dos documentos legais e autodeclaração 12+. Não comprova idade real. Não armazena data de nascimento nem documentos. Excluído em cascata ao excluir a conta.';
