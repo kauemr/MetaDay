@@ -125,7 +125,7 @@ test('caixa de tarefas cria, conclui e mantém itens da caixa de entrada no modo
 
   const taskInput = page.getByRole('textbox', { name: 'Nome da nova tarefa' });
   await taskInput.fill('Revisar planejamento semanal');
-  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await page.getByRole('button', { name: 'Adicionar tarefa', exact: true }).click();
   await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
 
   await page.getByRole('button', { name: 'Concluir tarefa' }).click();
@@ -135,7 +135,7 @@ test('caixa de tarefas cria, conclui e mantém itens da caixa de entrada no modo
   await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
   await page.getByLabel('Guardar na caixa de entrada').check();
   await taskInput.fill('Ligar para confirmar compromisso');
-  await page.getByRole('button', { name: 'Adicionar', exact: true }).click();
+  await page.getByRole('button', { name: 'Adicionar tarefa', exact: true }).click();
   await expect(page.getByText('Ligar para confirmar compromisso')).toBeVisible();
 
   await page.reload();
