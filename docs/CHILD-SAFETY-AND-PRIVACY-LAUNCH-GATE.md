@@ -2,13 +2,15 @@
 
 **Status: implementação parcial. Este documento não é certificação de conformidade nem parecer jurídico.**
 
-## Por que o cadastro de menores está bloqueado nesta etapa
+## Como funciona a confirmação de idade mínima
 
 O MetaDay reúne hábitos, tarefas, metas, registros de conclusão, rotinas, respostas de configuração, dados de hidratação e lembretes. Esses recursos ajudam na organização pessoal, mas também podem armazenar detalhes da vida cotidiana de quem usa o aplicativo.
 
-O bloqueio de contas sincronizadas para menores de 18 anos é uma decisão provisória de produto enquanto são avaliadas e implementadas proteções apropriadas. **Não significa que o MetaDay tenha sido considerado nocivo, que já tenha causado danos a crianças ou que todo aplicativo de organização seja juridicamente proibido para menores.** Significa que ainda não há avaliação específica e controles suficientes para declarar o serviço pronto para esse público.
+O cadastro sincronizado pede que cada pessoa declare ter 12 anos ou mais. Quem declara ter menos de 12 anos não pode criar uma conta sincronizada. O MetaDay não coleta documento, CPF, selfie nem data completa de nascimento para essa etapa. **A autodeclaração não comprova a idade real e pode ser informada incorretamente.** Ela registra a informação declarada, sem afirmar que houve verificação independente.
 
 No Brasil, o ECA considera criança a pessoa com menos de 12 anos e adolescente a pessoa de 12 a 17 anos. As duas faixas exigem consideração do melhor interesse, mas não devem ser tratadas como idênticas em desenvolvimento, compreensão e autonomia.
+
+Como a pergunta registra apenas o limite de 12 anos, ela não distingue adolescentes de adultos. O produto não deve presumir que uma conta 12+ pertence a um adulto. Até haver uma avaliação específica, as configurações mais protetivas devem valer para todas as contas.
 
 ## Riscos concretos a avaliar no MetaDay
 
@@ -34,19 +36,19 @@ Como o MetaDay foi planejado para público geral, incluindo menores, a possibili
 
 ## Controles preparados nesta entrega
 
-- O cadastro exige escolha de faixa etária, sem coletar data de nascimento.
-- A interface diferencia criança (menos de 12 anos) e adolescente (12 a 17 anos) e bloqueia ambas as faixas enquanto não houver processo validado.
+- O cadastro pede somente a confirmação de que a pessoa declara ter 12 anos ou mais; não coleta data completa de nascimento, documentos, CPF ou selfie.
+- A interface bloqueia quem seleciona menos de 12 anos e permite prosseguir após a declaração 12+ e os aceites legais. A pergunta não diferencia adolescentes de adultos.
 - O aviso explica, em linguagem simples, riscos possíveis ligados à exposição da rotina e ao uso frequente, sem afirmar que dano já ocorreu.
 - A Política de Privacidade de cadastro descreve categorias de dados, cenários de risco, limitações e proteções ainda ausentes.
 - O aviso do modo sem conta esclarece que os dados da sessão atual ficam apenas na memória da página, não são sincronizados nem gravados no navegador, e recomenda não inserir informações privadas.
-- Para adultos, a interface registra autodeclaração de 18+, aceite dos Termos 1.3 e ciência da Política de Privacidade 2.3.
-- O rascunho SQL em docs/sql-drafts/signup-age-and-legal-acceptance.sql registra versões legais e autodeclaração. Ainda não foi convertido em migração oficial pela CLI nem aplicado a qualquer banco.
+- O cadastro envia a declaração 12+ e as versões atualizadas dos Termos 1.4 e da Política de Privacidade 2.4. O rascunho SQL registra esses dados por conta, com data gerada no banco.
+- O rascunho SQL em docs/sql-drafts/signup-age-and-legal-acceptance.sql registra as versões legais e a declaração mínima. Ele não é uma migration oficial nem foi aplicado ao banco de produção.
 
 ## Limitações técnicas atuais
 
-1. **Autodeclaração não é verificação de idade.** Pode ser falsificada na interface ou por chamada direta à API. Não comprova idade.
-2. **O bloqueio atual de menores é uma barreira de interface.** A proteção no servidor ainda não foi implementada nem validada. O SQL disponível é apenas um rascunho.
-3. **O modo sem conta continua acessível sem conta e grava dados localmente no navegador.** O aviso foi ampliado, mas ainda não há modo infantil, controles parentais ou política específica de retenção local.
+1. **Autodeclaração não é verificação independente.** O sistema registra a resposta 12+, mas não consegue impedir que alguém informe uma idade falsa. Não armazena documentos nem data completa de nascimento.
+2. **A validação no servidor exige que a declaração 12+ e os aceites legais estejam presentes também em chamadas diretas ao Supabase Auth.** Isso impede omitir a declaração, mas não comprova a idade real. A migration precisa ser testada e aplicada antes de considerar o controle ativo em produção.
+3. **O modo sem conta não é um modo infantil.** A sessão atual usa memória da página; dados antigos de versões anteriores podem permanecer no navegador até serem removidos pela função de limpeza legada.
 4. **Não existe fluxo validado de responsável.** Faltam confirmação independente, gestão de autorizações, revogação, controles familiares e atendimento dos direitos da criança/adolescente.
 5. **Não foi feita avaliação formal de risco e do melhor interesse por faixa etária e funcionalidade.**
 6. **A identidade completa do controlador e um canal externo de privacidade continuam pendentes.**
@@ -78,7 +80,7 @@ Como o MetaDay foi planejado para público geral, incluindo menores, a possibili
 | Registros de hidratação | Recurso de acompanhamento pessoal | Rever retenção e evitar inferências ou orientação médica inadequada |
 | Chamados de suporte | Responder solicitações e direitos LGPD | Limitar dados livres, acesso interno, prazo de resposta e retenção |
 | Assinaturas push | Enviar lembretes solicitados | Documentar fornecedor, dados técnicos, conteúdo exibido e revogação |
-| Aceites legais e autodeclaração 18+ | Registrar versões legais e declaração | Não são prova de identidade ou idade; rever retenção e base legal |
+| Aceites legais e autodeclaração 12+ | Registrar versões legais e a declaração mínima | Não são prova de identidade ou idade; rever retenção e base legal |
 
 ## Informações que o responsável adulto precisa preencher
 
