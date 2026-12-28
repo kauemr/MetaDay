@@ -54,3 +54,26 @@ test('layout não cria rolagem horizontal no viewport atual', async ({ page }) =
 
   expect(hasHorizontalOverflow).toBe(false);
 });
+
+test('navegação principal abre todas as seções no desktop e no celular', async ({ page }) => {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
+  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+
+  for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Bem-estar', 'Rotinas', 'Evolução', 'Premium', 'Início']) {
+    const navigationButton = page.getByRole('button', { name: label, exact: true }).first();
+    await navigationButton.click();
+    await expect(navigationButton).toHaveClass(/active/);
+    await expect(navigationButton).toHaveAttribute('aria-current', 'page');
+  }
+});
+
+test('ilustração principal do Premium estática é servida pelo build', async ({ page }) => {
+  await page.goto('./');
+  const assetUrl = new URL('visuals/metaday-premium-stilllife.webp', page.url());
+  const response = await page.request.get(assetUrl.toString());
+
+  expect(response.ok()).toBe(true);
+  expect(response.headers()['content-type']).toContain('image/');
+  expect(Number(response.headers()['content-length'] || 0)).toBeGreaterThan(1000);
+});
