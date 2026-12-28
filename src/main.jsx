@@ -315,9 +315,12 @@ function App() {
   useEffect(() => {
     if (!supabase) return;
     let active = true;
+    let authStateChanged = false;
     supabase.auth.getSession()
       .then(({ data: d, error }) => {
-        if (!active) return;
+        // Do not let a late initial-session response overwrite a newer sign-in
+        // or sign-out event delivered by onAuthStateChange.
+        if (!active || authStateChanged) return;
         if (error) {
           setAuthError('Não foi possível verificar sua sessão. Atualize a página para tentar novamente.');
           return;
@@ -326,9 +329,10 @@ function App() {
         if (d.session) setMode('cloud');
       })
       .catch(() => {
-        if (active) setAuthError('Não foi possível verificar sua sessão. Confira sua conexão.');
+        if (active && !authStateChanged) setAuthError('Não foi possível verificar sua sessão. Confira sua conexão.');
       });
     const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
+      authStateChanged = true;
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setAuthMode('recovery');
       const nextMode = resolveAuthMode(event, next);
