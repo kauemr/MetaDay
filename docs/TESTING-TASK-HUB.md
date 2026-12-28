@@ -4,7 +4,7 @@ Este procedimento usa o projeto Supabase isolado **MetaDay Task Inbox Test**. N�
 
 ## Preparação
 
-1. Abra a pasta do repositório no computador e mude para a branch `feature/task-inbox-first-delivery`.
+1. Abra a pasta do repositório no computador e mude para a branch `feature/pbr-illustrations`.
 2. Instale as dependências com `npm ci`.
 3. Copie `.env.test.example` para `.env.test.local`.
 4. Inicie o app com `npm run dev -- --mode test --port 3000`.
