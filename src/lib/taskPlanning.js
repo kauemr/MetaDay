@@ -1,3 +1,5 @@
+import { dateKey } from './date.js';
+
 const PRIORITY_ORDER = { high: 0, medium: 1, low: 2 };
 
 export function getTaskBucket(task, dayStamp) {
@@ -35,4 +37,22 @@ export function getTasksForView(tasks, view, dayStamp) {
     return false;
   });
   return sortPlanningTasks(filtered);
+}
+
+export function getDailyReviewSummary(tasks, dayStamp) {
+  const safeTasks = Array.isArray(tasks) ? tasks : [];
+  const pendingTasks = safeTasks.filter(task =>
+    task.status === 'open' && Boolean(task.due_date) && task.due_date <= dayStamp
+  );
+  const completedTasksToday = safeTasks.filter(task => {
+    if (task.status !== 'completed' || !task.completed_at) return false;
+    const completedAt = new Date(task.completed_at);
+    return !Number.isNaN(completedAt.getTime()) && dateKey(completedAt) === dayStamp;
+  }).length;
+
+  return {
+    completedTasksToday,
+    pendingTasks,
+    pendingCount: pendingTasks.length
+  };
 }

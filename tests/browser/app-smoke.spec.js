@@ -183,6 +183,35 @@ test('caixa de tarefas funciona durante a demonstração e descarta os dados ao 
 });
 
 
+test('revisão diária resume conquistas e move pendências para amanhã sem apagar tarefas', async ({ page }) => {
+  test.setTimeout(90000);
+  await startDemo(page);
+  await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
+
+  const taskInput = page.getByRole('textbox', { name: 'Nome da nova tarefa' });
+  await taskInput.fill('Atividade concluída hoje');
+  await page.getByRole('button', { name: 'Adicionar tarefa', exact: true }).click();
+  await page.getByRole('button', { name: 'Concluir tarefa' }).click();
+
+  await taskInput.fill('Preparar o próximo dia');
+  await page.getByRole('button', { name: 'Adicionar tarefa', exact: true }).click();
+  await expect(page.getByText('Preparar o próximo dia')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Revisar meu dia' }).click();
+  const review = page.locator('.daily-review-card');
+  await expect(review.getByText('tarefas concluídas')).toBeVisible();
+  await expect(review.locator('.daily-review-metrics > div').nth(1).locator('strong')).toHaveText('1');
+  await expect(review.getByRole('button', { name: 'Mover 1 tarefa para amanhã' })).toBeVisible();
+
+  await review.getByRole('button', { name: 'Mover 1 tarefa para amanhã' }).click();
+  await expect(page.getByRole('status')).toContainText('1 tarefa foi organizada para amanhã');
+  await expect(page.getByRole('tab', { name: /Próximas/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Preparar o próximo dia')).toBeVisible();
+
+  await page.getByRole('tab', { name: /Concluídas/ }).click();
+  await expect(page.getByText('Atividade concluída hoje')).toBeVisible();
+});
+
 test('cadastro exige autodeclaração mínima de 12 anos, não pede documentos e bloqueia menores de 12', async ({ page }) => {
   await page.goto('./');
   const signupLink = page.getByRole('button', { name: 'Não tem uma conta? Criar conta' });
