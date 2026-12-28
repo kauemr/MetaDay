@@ -180,7 +180,7 @@ test('caixa de tarefas cria, conclui, reabre, edita, exclui e mantém itens da c
 });
 
 
-test('cadastro exige documentos legais e bloqueia a criação de conta por menores', async ({ page }) => {
+test('cadastro diferencia crianças e adolescentes, explica riscos e exige documentos legais', async ({ page }) => {
   await page.goto('./');
   const signupLink = page.getByRole('button', { name: 'Não tem uma conta? Criar conta' });
   if (!(await signupLink.isVisible().catch(() => false))) {
@@ -194,8 +194,15 @@ test('cadastro exige documentos legais e bloqueia a criação de conta por menor
   await expect(ageBand).toBeVisible();
   await expect(createAccount).toBeDisabled();
 
-  await ageBand.selectOption('minor');
-  await expect(page.getByRole('alert')).toContainText('menores de 18 anos');
+  await ageBand.selectOption('child');
+  const childNotice = page.getByRole('alert');
+  await expect(childNotice).toContainText('menos de 12 anos');
+  await expect(childNotice).toContainText('riscos possíveis');
+  await expect(childNotice).toContainText('horários');
+  await expect(createAccount).toBeDisabled();
+
+  await ageBand.selectOption('adolescent');
+  await expect(page.getByRole('alert')).toContainText('12 a 17 anos');
   await expect(createAccount).toBeDisabled();
 
   await ageBand.selectOption('adult');
