@@ -171,6 +171,7 @@ test('caixa de tarefas funciona durante a demonstração e descarta os dados ao 
   await taskInput.fill('Ligar para confirmar compromisso');
   await page.getByRole('button', { name: 'Adicionar tarefa', exact: true }).click();
   await expect(page.getByText('Ligar para confirmar compromisso')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('metaday-demo-tasks-v1'))).toBeNull();
 
   await page.reload();
   await startDemo(page);
