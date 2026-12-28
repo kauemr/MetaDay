@@ -12,11 +12,19 @@ test('permite iniciar cadastro apenas com declaração de 18 anos ou mais', () =
   assert.equal(ADULT_AGE_DECLARATION, '18_plus_self_declaration_v1');
 });
 
-test('bloqueia cadastro de menores enquanto o fluxo de responsável não existe', () => {
-  const result = getSignupAgeEligibility('minor');
+test('bloqueia crianças menores de 12 anos e informa riscos possíveis sem afirmar dano inevitável', () => {
+  const result = getSignupAgeEligibility('child');
   assert.equal(result.eligible, false);
-  assert.match(result.message, /menores de 18 anos ainda não está disponível/i);
-  assert.match(result.message, /responsáveis/i);
+  assert.match(result.message, /crianças com menos de 12 anos/i);
+  assert.match(result.message, /exposição/i);
+  assert.match(result.message, /riscos possíveis, não danos inevitáveis/i);
+});
+
+test('bloqueia adolescentes de 12 a 17 anos enquanto faltam proteções próprias', () => {
+  const result = getSignupAgeEligibility('adolescent');
+  assert.equal(result.eligible, false);
+  assert.match(result.message, /adolescentes de 12 a 17 anos/i);
+  assert.match(result.message, /responsável/i);
 });
 
 test('não permite continuar sem selecionar a faixa etária', () => {
