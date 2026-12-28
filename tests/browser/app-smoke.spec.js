@@ -135,7 +135,7 @@ test('ilustração principal do Premium estática é servida pelo build', async 
   expect(imageBytes.length).toBeGreaterThan(1000);
 });
 
-test('caixa de tarefas cria, conclui, reabre, edita, exclui e mantém itens da caixa de entrada no modo demonstração', async ({ page }) => {
+test('caixa de tarefas funciona durante a demonstração e descarta os dados ao recarregar', async ({ page }) => {
   test.setTimeout(90000);
   await startDemo(page);
   await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
@@ -176,7 +176,9 @@ test('caixa de tarefas cria, conclui, reabre, edita, exclui e mantém itens da c
   await startDemo(page);
   await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
   await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
-  await expect(page.getByText('Ligar para confirmar compromisso')).toBeVisible();
+  await expect(page.getByText('Ligar para confirmar compromisso')).toHaveCount(0);
+  await expect(page.getByText('Sua caixa de entrada está vazia.')).toBeVisible();
+  await expect(page.getByText('Somente nesta sessão')).toBeVisible();
 });
 
 
