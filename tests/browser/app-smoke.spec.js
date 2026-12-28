@@ -75,5 +75,6 @@ test('ilustração principal do Premium estática é servida pelo build', async 
 
   expect(response.ok()).toBe(true);
   expect(response.headers()['content-type']).toContain('image/');
-  expect(Number(response.headers()['content-length'] || 0)).toBeGreaterThan(1000);
+  const imageBytes = await response.body();
+  expect(imageBytes.length).toBeGreaterThan(1000);
 });
