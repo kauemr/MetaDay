@@ -31,3 +31,32 @@ test('ordena prioridades altas antes das médias e baixas', () => {
   ]);
   assert.deepEqual(ordered.map(task => task.id), ['high', 'medium', 'low']);
 });
+
+test('resumo diário conta tarefas concluídas hoje e separa pendências de hoje e atrasadas', async () => {
+  const { getDailyReviewSummary } = await import('../src/lib/taskPlanning.js');
+  const summary = getDailyReviewSummary([
+    { id: 'done-today', status: 'completed', completed_at: '2026-12-26T15:00:00.000Z', due_date: day },
+    { id: 'done-yesterday', status: 'completed', completed_at: '2026-12-25T15:00:00.000Z', due_date: day },
+    { id: 'open-today', status: 'open', due_date: day },
+    { id: 'open-overdue', status: 'open', due_date: '2026-12-24' },
+    { id: 'inbox', status: 'open', due_date: null },
+    { id: 'upcoming', status: 'open', due_date: '2026-12-27' },
+    { id: 'completed-no-date', status: 'completed', completed_at: null, due_date: day }
+  ], day);
+
+  assert.equal(summary.completedTasksToday, 1);
+  assert.equal(summary.pendingCount, 2);
+  assert.deepEqual(summary.pendingTasks.map(task => task.id).sort(), ['open-overdue', 'open-today']);
+});
+
+test('resumo diário aceita listas vazias e datas de conclusão inválidas com segurança', async () => {
+  const { getDailyReviewSummary } = await import('../src/lib/taskPlanning.js');
+  assert.deepEqual(getDailyReviewSummary(null, day), {
+    completedTasksToday: 0,
+    pendingTasks: [],
+    pendingCount: 0
+  });
+  assert.equal(getDailyReviewSummary([
+    { status: 'completed', completed_at: 'not-a-date' }
+  ], day).completedTasksToday, 0);
+});
