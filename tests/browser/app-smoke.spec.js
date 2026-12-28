@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 
 async function startDemo(page) {
+  // Keep browser checks deterministic and avoid testing transition timing here.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
   await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
   await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
@@ -38,27 +40,47 @@ test('layout não cria rolagem horizontal no viewport atual', async ({ page }) =
 
   const overflow = await page.evaluate(() => {
     const viewportWidth = document.documentElement.clientWidth;
-    return [...document.querySelectorAll('body *')]
-      .map(element => {
-        const rect = element.getBoundingClientRect();
-        const style = getComputedStyle(element);
-        return {
-          tag: element.tagName.toLowerCase(),
-          id: element.id,
-          className: typeof element.className === 'string' ? element.className : '',
-          left: Math.round(rect.left),
-          right: Math.round(rect.right),
-          width: Math.round(rect.width),
-          scrollWidth: element.scrollWidth,
-          overflowX: style.overflowX,
-        };
-      })
+    const describe = element => {
+      const rect = element.getBoundingClientRect();
+      const style = getComputedStyle(element);
+      return {
+        tag: element.tagName.toLowerCase(),
+        id: element.id,
+        className: typeof element.className === 'string' ? element.className : '',
+        left: Math.round(rect.left),
+        right: Math.round(rect.right),
+        width: Math.round(rect.width),
+        scrollWidth: element.scrollWidth,
+        clientWidth: element.clientWidth,
+        overflowX: style.overflowX,
+      };
+    };
+    const elements = [...document.querySelectorAll('body *')]
+      .map(element => ({ element, ...describe(element) }))
       .filter(item => item.width > 0 && (item.left < -1 || item.right > viewportWidth + 1))
       .sort((a, b) => b.right - a.right)
-      .slice(0, 15);
+      .slice(0, 15)
+      .map(item => {
+        const ancestors = [];
+        let parent = item.element.parentElement;
+        while (parent && ancestors.length < 5) {
+          ancestors.push(describe(parent));
+          parent = parent.parentElement;
+        }
+        return { ...item, element: undefined, ancestors };
+      });
+    return {
+      viewportWidth,
+      documentWidth: document.documentElement.scrollWidth,
+      bodyWidth: document.body.scrollWidth,
+      quickNav: document.querySelector('.quick-nav') ? describe(document.querySelector('.quick-nav')) : null,
+      elements,
+    };
   });
 
-  if (overflow.length) console.log('Elementos que ultrapassam a largura da tela:', JSON.stringify(overflow, null, 2));
+  if (overflow.documentWidth > overflow.viewportWidth + 1) {
+    console.log('Diagnóstico de largura horizontal:', JSON.stringify(overflow, null, 2));
+  }
 
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
