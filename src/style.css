@@ -3500,3 +3500,34 @@ body::after{
 .signup-terms-copy{max-height:220px;overflow:auto;margin-top:10px;padding-right:4px;color:#9eafa2;font-size:10px;line-height:1.6}
 .signup-terms-copy p{margin:0 0 9px}
 .signup-terms-copy p:last-child{margin-bottom:0}
+
+
+/* Guided activation: turn the first empty state into one clear, optional next step. */
+.daily-plan-starter{
+  display:grid;gap:9px;margin:14px 0;padding:15px;
+  border:1px solid rgba(216,187,125,.2);border-radius:12px;
+  background:linear-gradient(145deg,rgba(216,187,125,.075),rgba(255,255,255,.018));
+}
+.daily-plan-starter>span{color:#cbb17b;font-size:9px;font-weight:800;letter-spacing:1.35px}
+.daily-plan-starter>strong{color:#f0e7d5;font-size:14px;line-height:1.45}
+.daily-plan-starter-apply{
+  min-height:40px;padding:9px 13px;border:1px solid #b69a62;border-radius:8px;
+  background:linear-gradient(135deg,#d8bd82,#b8995e);color:#211d14;
+  font-size:11px;font-weight:800;cursor:pointer
+}
+.daily-plan-starter-apply:hover{filter:brightness(1.06)}
+.daily-plan-starter-custom{
+  border:0;background:transparent;color:#c8b27f;text-align:left;
+  font-size:10px;font-weight:650;padding:6px 0;cursor:pointer
+}
+.daily-plan-starter-custom:hover{color:#f0dca9;text-decoration:underline;text-underline-offset:3px}
+.onboarding-compact-group{margin-top:16px}
+.onboarding-compact-group>strong{display:block;color:#e5dccb;font-size:11px;font-weight:750}
+.onboarding-compact-group .onboarding-options{
+  grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:8px
+}
+.onboarding-compact-group .onboarding-option{min-height:39px;padding:8px 10px;font-size:10px}
+@media(max-width:480px){
+  .daily-plan-starter{padding:12px}
+  .onboarding-compact-group .onboarding-option{min-height:40px;padding:8px;font-size:10px}
+}
