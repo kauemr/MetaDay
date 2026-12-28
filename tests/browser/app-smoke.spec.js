@@ -123,7 +123,8 @@ test('ilustração principal do Premium estática é servida pelo build', async 
   expect(imageBytes.length).toBeGreaterThan(1000);
 });
 
-test('caixa de tarefas cria, conclui e mantém itens da caixa de entrada no modo demonstração', async ({ page }) => {
+test('caixa de tarefas cria, conclui, reabre, edita, exclui e mantém itens da caixa de entrada no modo demonstração', async ({ page }) => {
+  test.setTimeout(90000);
   await startDemo(page);
   await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
 
@@ -135,6 +136,23 @@ test('caixa de tarefas cria, conclui e mantém itens da caixa de entrada no modo
   await page.getByRole('button', { name: 'Concluir tarefa' }).click();
   await page.getByRole('tab', { name: /Concluídas/ }).click();
   await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
+
+  // Reopening a completed task must return it to the correct planning bucket.
+  await page.getByRole('button', { name: 'Reabrir tarefa' }).click();
+  await expect(page.getByRole('tab', { name: /Hoje/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
+
+  // Editing its date must move the task into the future list.
+  await page.getByRole('button', { name: 'Editar tarefa' }).click();
+  const editForm = page.locator('.task-edit-form');
+  await editForm.getByLabel('Nome da tarefa').fill('Revisar planejamento semanal atualizado');
+  await editForm.getByLabel('Data').fill('2099-01-01');
+  await editForm.getByRole('button', { name: 'Salvar alterações' }).click();
+  await expect(page.getByRole('tab', { name: /Próximas/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByText('Revisar planejamento semanal atualizado')).toBeVisible();
+
+  await page.getByRole('button', { name: 'Excluir tarefa' }).click();
+  await expect(page.getByText('Revisar planejamento semanal atualizado')).toBeHidden();
 
   await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
   await page.getByLabel('Guardar na caixa de entrada').check();
