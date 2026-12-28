@@ -89,7 +89,7 @@ test('layout não cria rolagem horizontal no viewport atual', async ({ page }) =
   expect(hasHorizontalOverflow).toBe(false);
 });
 
-test('navegação principal abre todas as seções no desktop e no celular', async ({ page }) => {
+test('navegação principal abre todas as seções no desktop e no celular', async ({ page }, testInfo) => {
   await startDemo(page);
 
   for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Bem-estar', 'Rotinas', 'Evolução', 'Premium', 'Início']) {
@@ -97,6 +97,11 @@ test('navegação principal abre todas as seções no desktop e no celular', asy
     await navigationButton.click();
     await expect(navigationButton).toHaveClass(/active/);
     await expect(navigationButton).toHaveAttribute('aria-current', 'page');
+    const screenshot = await page.screenshot({ fullPage: true, animations: 'disabled' });
+    await testInfo.attach('preview-' + label.toLowerCase().replace(/[^a-z0-9]+/g, '-'), {
+      body: screenshot,
+      contentType: 'image/png',
+    });
   }
 });
 
