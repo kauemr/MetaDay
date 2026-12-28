@@ -44,6 +44,13 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run browser tests (desktop and mobile)
         run: npx playwright test
+
+      - name: Validate isolated Supabase test build
+        run: |
+          cp .env.test.example .env.test
+          npx vite build --mode test
+          node scripts/check-security-build.js
+
       - name: Upload browser test report and failure evidence
         if: always()
         uses: actions/upload-artifact@v4
