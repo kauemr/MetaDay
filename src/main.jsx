@@ -318,7 +318,9 @@ function App() {
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setAuthMode('recovery');
       if (next) setMode('cloud');
-      else setMode('auth');
+      // INITIAL_SESSION with no user must not override a deliberate demo-mode
+      // selection made while Supabase is restoring the browser session.
+      else if (event === 'SIGNED_OUT') setMode('auth');
     });
     return () => {
       active = false;
