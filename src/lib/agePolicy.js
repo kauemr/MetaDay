@@ -8,7 +8,7 @@ export function getSignupAgeEligibility(ageBand) {
   if (ageBand === '12_plus') {
     return {
       eligible: true,
-      message: 'Você declarou ter 12 anos ou mais. O MetaDay não solicita documento, selfie nem data completa de nascimento para essa declaração. Ela é uma autodeclaração, não uma comprovação independente de idade.'
+      message: 'Você declarou ter 12 anos ou mais. O MetaDay não pede documento, selfie nem data completa de nascimento para essa declaração. Ela é uma autodeclaração, não uma comprovação independente de idade.'
     };
   }
   if (ageBand === 'under_12') {
