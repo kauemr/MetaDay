@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import { createPortal } from 'react-dom';
 
 const vertexShader = `
 attribute vec2 position;
@@ -67,5 +68,5 @@ export default function Ambient3D(){
       gl.deleteBuffer(buffer);gl.deleteProgram(program);gl.deleteShader(vs);gl.deleteShader(fs);
     };
   },[]);
-  return <canvas ref={canvasRef} className="metaday-3d-world" aria-hidden="true"/>;
+  return createPortal(<canvas ref={canvasRef} className="metaday-3d-world" aria-hidden="true"/>, document.body);
 }
