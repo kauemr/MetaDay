@@ -8,8 +8,14 @@
 - A interface impede o cadastro em nuvem quando a pessoa informa ter menos de 18 anos.
 - O aplicativo não coleta data de nascimento; a faixa etária não é armazenada como data exata.
 - Para cadastros adultos, a interface registra autodeclaração de 18+, aceite da versão dos Termos e ciência da versão da Política de Privacidade.
-- A migração adiciona uma validação no evento de criação de usuário do Supabase Auth e um registro mínimo das versões aceitas.
+- Existe um rascunho SQL em `docs/sql-drafts/signup-age-and-legal-acceptance.sql` para validar os metadados do cadastro no evento de criação de usuário do Supabase Auth e registrar as versões aceitas. Ele ainda não foi convertido em migração oficial pela CLI nem aplicado a qualquer banco.
 - O registro fica sem acesso direto pelas roles `anon` e `authenticated`, com RLS habilitado, e é apagado em cascata quando a conta é excluída.
+
+## Estado do banco e da migração
+
+- O rascunho SQL permanece fora de `supabase/migrations/` porque ainda precisa ser criado pelo comando oficial `supabase migration new` no ambiente local do projeto.
+- Nenhuma alteração foi aplicada ao Supabase de produção ou ao ambiente de testes.
+- A divergência histórica de migrações documentada em `supabase/README.md` precisa ser resolvida antes de aplicar qualquer DDL.
 
 ## Limites que não podem ser ocultados
 
@@ -18,7 +24,7 @@
 3. **Demonstração local não equivale a conta protegida.** Dados de demonstração podem permanecer no navegador; não devem ser usados para inserir dados pessoais de crianças.
 4. **A identidade completa do controlador e um canal de contato externo continuam pendentes.** Não inventar nome, endereço, e-mail ou responsável.
 5. **Bases legais por finalidade, prazos de retenção, ciclo de backups e mecanismo de transferência internacional precisam ser documentados e validados.**
-6. **A migração não foi aplicada ao Supabase de produção.** A pasta de migrações tem divergência histórica documentada; não executar `supabase db push` em produção antes de reconciliar o histórico.
+6. **O rascunho SQL não foi aplicado ao Supabase.** A pasta de migrações tem divergência histórica documentada; não executar `supabase db push` em produção antes de reconciliar o histórico e gerar a migração pela CLI.
 
 ## Condições obrigatórias antes de liberar contas de menores
 
