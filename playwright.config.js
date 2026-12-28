@@ -13,9 +13,8 @@ export default defineConfig({
   use: {
     baseURL: 'http://127.0.0.1:4173/MetaDay/',
     browserName: 'chromium',
-    // Use the regular Chromium build in its modern headless mode.
-    // This avoids requiring the separate chromium_headless_shell download.
-    channel: 'chromium',
+    // Use the installed Microsoft Edge locally; CI installs Playwright Chromium.
+    channel: isCI ? 'chromium' : 'msedge',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
     video: 'retain-on-failure',
