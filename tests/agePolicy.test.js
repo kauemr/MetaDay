@@ -25,6 +25,6 @@ test('não permite continuar sem selecionar a faixa etária', () => {
 });
 
 test('mantém versões explícitas dos documentos legais', () => {
-  assert.equal(METADAY_TERMS_VERSION, '1.1');
-  assert.equal(METADAY_PRIVACY_VERSION, '2.1');
+  assert.equal(METADAY_TERMS_VERSION, '1.2');
+  assert.equal(METADAY_PRIVACY_VERSION, '2.2');
 });
