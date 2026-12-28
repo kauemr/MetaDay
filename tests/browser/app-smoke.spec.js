@@ -4,8 +4,8 @@ async function startDemo(page) {
   // Keep browser checks deterministic and avoid testing transition timing here.
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('./');
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Modo demonstração: os dados ficam salvos neste navegador e aparelho. Evite inserir informações reais ou privadas, principalmente em dispositivos compartilhados.')).toBeVisible();
+  await page.getByRole('button', { name: 'Usar sem conta (sessão temporária)' }).click();
+  await expect(page.getByText('Modo sem conta · sessão temporária. Seus hábitos e metas ficam somente na memória desta página. Nada é sincronizado ou salvo no navegador; ao recarregar ou fechar, os registros são descartados. Não escreva nome completo, escola, endereço, dados de saúde ou informações privadas.')).toBeVisible();
 
   // The first-run questionnaire is expected product behavior. Dismiss it so
   // layout and navigation checks interact with the actual application shell.
@@ -26,10 +26,10 @@ test('aplicativo inicia e permite abrir a demonstração sem configurar contas r
   await expect(page.locator('#root')).toBeVisible();
   // With a configured Supabase URL the app starts on the normal auth screen;
   // without it, it starts on the configuration-error screen. Both expose demo mode.
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).waitFor({ state: 'visible' });
+  await page.getByRole('button', { name: 'Usar sem conta (sessão temporária)' }).waitFor({ state: 'visible' });
 
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Modo demonstração: os dados ficam salvos neste navegador e aparelho. Evite inserir informações reais ou privadas, principalmente em dispositivos compartilhados.')).toBeVisible();
+  await page.getByRole('button', { name: 'Usar sem conta (sessão temporária)' }).click();
+  await expect(page.getByText('Modo sem conta · sessão temporária. Seus hábitos e metas ficam somente na memória desta página. Nada é sincronizado ou salvo no navegador; ao recarregar ou fechar, os registros são descartados. Não escreva nome completo, escola, endereço, dados de saúde ou informações privadas.')).toBeVisible();
   await expect(page.locator('main')).toBeVisible();
 
   expect(pageErrors).toEqual([]);
@@ -108,7 +108,7 @@ test('navegação principal abre todas as seções no desktop e no celular', asy
   await startDemo(page);
 
   const navigation = page.getByRole('navigation', { name: 'Seções do aplicativo' });
-  for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Bem-estar', 'Rotinas', 'Evolução', 'Premium', 'Início']) {
+  for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Rotinas', 'Evolução', 'Início']) {
     const navigationButton = navigation.getByRole('button', { name: label, exact: true });
     await navigationButton.click({ timeout: 20000 });
     await expect(navigationButton).toHaveClass(/active/, { timeout: 10000 });
@@ -189,7 +189,7 @@ test('cadastro diferencia crianças e adolescentes, explica riscos e exige docum
 
   await signupLink.click();
   const ageBand = page.getByLabel('Faixa etária');
-  const createAccount = page.getByRole('button', { name: 'Criar conta', exact: true });
+  const createAccount = page.getByRole('button', { name: 'Cadastro pausado', exact: true });
 
   await expect(ageBand).toBeVisible();
   await expect(createAccount).toBeDisabled();
@@ -208,5 +208,6 @@ test('cadastro diferencia crianças e adolescentes, explica riscos e exige docum
   await ageBand.selectOption('adult');
   await page.getByRole('checkbox', { name: /Li e aceito os Termos de uso/ }).check();
   await page.getByRole('checkbox', { name: /Li a Política de Privacidade/ }).check();
-  await expect(createAccount).toBeEnabled();
+  await expect(page.getByText(/Novos cadastros em nuvem estão temporariamente pausados/)).toBeVisible();
+  await expect(createAccount).toBeDisabled();
 });
