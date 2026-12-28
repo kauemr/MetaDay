@@ -1,5 +1,19 @@
 import { test, expect } from '@playwright/test';
 
+async function startDemo(page) {
+  await page.goto('./');
+  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
+  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+
+  // The first-run questionnaire is expected product behavior. Dismiss it so
+  // layout and navigation checks interact with the actual application shell.
+  const onboarding = page.getByRole('dialog', { name: 'Bem-vindo ao MetaDay!' });
+  if (await onboarding.isVisible().catch(() => false)) {
+    await onboarding.getByRole('button', { name: 'Pular' }).click();
+    await expect(onboarding).toBeHidden();
+  }
+}
+
 test('aplicativo inicia e permite abrir a demonstração sem configurar contas reais', async ({ page }) => {
   const pageErrors = [];
   page.on('pageerror', error => pageErrors.push(error.message));
@@ -20,9 +34,7 @@ test('aplicativo inicia e permite abrir a demonstração sem configurar contas r
 });
 
 test('layout não cria rolagem horizontal no viewport atual', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+  await startDemo(page);
 
   const overflow = await page.evaluate(() => {
     const viewportWidth = document.documentElement.clientWidth;
@@ -56,9 +68,7 @@ test('layout não cria rolagem horizontal no viewport atual', async ({ page }) =
 });
 
 test('navegação principal abre todas as seções no desktop e no celular', async ({ page }) => {
-  await page.goto('./');
-  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
-  await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+  await startDemo(page);
 
   for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Bem-estar', 'Rotinas', 'Evolução', 'Premium', 'Início']) {
     const navigationButton = page.getByRole('button', { name: label, exact: true }).first();
