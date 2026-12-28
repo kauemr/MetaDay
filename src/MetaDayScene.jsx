@@ -48,7 +48,7 @@ function build(T,type,root,a){
  const S=new T.SphereGeometry(1,40,28);
  if(type==='hydration'){
   // A refined still-life composition: a glass of water, a floating droplet and quiet ripples.
-  const glassGroup=new T.Group();glassGroup.position.set(-.12,0,0);root.add(glassGroup);a.glassGroup=glassGroup;
+  const glassGroup=new T.Group();glassGroup.position.set(-.12,-.3,0);glassGroup.scale.set(1.12,1.12,1.12);root.add(glassGroup);a.glassGroup=glassGroup;
   const glassMat=new T.MeshPhysicalMaterial({color:'#e2e5dc',roughness:.1,metalness:0,transmission:.88,transparent:true,opacity:.42,thickness:.42,ior:1.32,envMapIntensity:1.35,clearcoat:.35,clearcoatRoughness:.12});
   const waterMat=new T.MeshPhysicalMaterial({color:'#a9bcae',roughness:.12,metalness:.015,transmission:.48,transparent:true,opacity:.72,thickness:.24,ior:1.33,envMapIntensity:1.2});
   const glassBody=add(T,glassGroup,new T.CylinderGeometry(.355,.315,1.42,96,1,true),glassMat,[0,.96,0]);
@@ -66,8 +66,8 @@ function build(T,type,root,a){
     mark.castShadow=false;
   }
   // Two restrained concentric ripples ground the object without introducing a platform.
-  const rippleA=add(T,root,new T.TorusGeometry(.72,.009,10,96),M.gold,[0,.018,0]);rippleA.rotation.x=Math.PI/2;
-  const rippleB=add(T,root,new T.TorusGeometry(1.02,.006,8,96),M.ink,[0,.014,0]);rippleB.rotation.x=Math.PI/2;
+  const rippleA=add(T,root,new T.TorusGeometry(.72,.009,10,96),M.gold,[0,-.025,0]);rippleA.rotation.x=Math.PI/2;
+  const rippleB=add(T,root,new T.TorusGeometry(1.02,.006,8,96),M.ink,[0,-.025,0]);rippleB.rotation.x=Math.PI/2;
   a.ripples=[rippleA,rippleB];
   const dropShape=[[0,0],[.035,.045],[.075,.13],[.105,.23],[.082,.32],[.042,.39],[0,.42]].map(([r,y])=>new T.Vector2(r,y));
   const dropMat=new T.MeshPhysicalMaterial({color:'#c7d6c9',roughness:.1,metalness:0,transmission:.72,transparent:true,opacity:.72,thickness:.15,envMapIntensity:1.1});
