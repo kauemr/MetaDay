@@ -14,7 +14,10 @@ create table if not exists public.account_signup_acceptances (
 alter table public.account_signup_acceptances enable row level security;
 revoke all on table public.account_signup_acceptances from public, anon, authenticated;
 
-create or replace function public.record_metaday_signup_acceptance()
+create schema if not exists metaday_private;
+revoke all on schema metaday_private from public, anon, authenticated;
+
+create or replace function metaday_private.record_metaday_signup_acceptance()
 returns trigger
 language plpgsql
 security definer
@@ -52,9 +55,9 @@ $$;
 drop trigger if exists metaday_record_signup_acceptance on auth.users;
 create trigger metaday_record_signup_acceptance
 after insert on auth.users
-for each row execute function public.record_metaday_signup_acceptance();
+for each row execute function metaday_private.record_metaday_signup_acceptance();
 
-revoke all on function public.record_metaday_signup_acceptance() from public, anon, authenticated;
+revoke all on function metaday_private.record_metaday_signup_acceptance() from public, anon, authenticated;
 
 comment on table public.account_signup_acceptances is
   'Registro mínimo de versões legais e autodeclaração etária no cadastro. Não comprova idade nem autorização parental. Excluído em cascata com a conta.';
