@@ -35,6 +35,18 @@ test('aplicativo inicia e permite abrir a demonstração sem configurar contas r
   expect(pageErrors).toEqual([]);
 });
 
+test('início apresenta um resumo feito com dados reais em vez da imagem raster antiga', async ({ page }) => {
+  await startDemo(page);
+
+  const overview = page.getByRole('region', { name: 'Resumo real da sua atividade' });
+  await expect(overview).toBeVisible();
+  await expect(overview.getByText('PANORAMA DO DIA')).toBeVisible();
+  await expect(overview.locator('.welcome-progress-ring')).toHaveAttribute('aria-label', /dos hábitos concluídos/);
+  await expect(page.locator('.welcome-scene img')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Abrir meu dia' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Ver evolução' })).toBeVisible();
+});
+ 
 test('layout não cria rolagem horizontal no viewport atual', async ({ page }) => {
   await startDemo(page);
 

@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 440" fill="none">
 <defs>
  <linearGradient id="base" x1="70" y1="60" x2="650" y2="420" gradientUnits="userSpaceOnUse"><stop stop-color="#4b4030"/><stop offset=".55" stop-color="#24211e"/><stop offset="1" stop-color="#111214"/></linearGradient>
- <linearGradient id="screen" x1="220" y1="90" x2="475" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#6f806e"/><stop offset=".45" stop-color="#273c32"/><stop offset="1" stop-color="#111d19"/></linearGradient>
+ <linearGradient id="screen" x1="220" y1="90" x2="475" y2="300" gradientUnits="userSpaceOnUse"><stop stop-color="#a99a7f"/><stop offset=".45" stop-color="#342d23"/><stop offset="1" stop-color="#191612"/></linearGradient>
  <linearGradient id="metal" x1="190" y1="260" x2="520" y2="350" gradientUnits="userSpaceOnUse"><stop stop-color="#eee0bf"/><stop offset=".42" stop-color="#9b835a"/><stop offset="1" stop-color="#423827"/></linearGradient>
  <linearGradient id="paper" x1="90" y1="245" x2="310" y2="390" gradientUnits="userSpaceOnUse"><stop stop-color="#f3ead7"/><stop offset="1" stop-color="#b8a98d"/></linearGradient>
  <radialGradient id="lamp"><stop stop-color="#f3d59d" stop-opacity=".5"/><stop offset="1" stop-color="#d3aa68" stop-opacity="0"/></radialGradient>
@@ -33,7 +33,7 @@ svg:hover .light{animation:glow 1.8s ease-in-out infinite}
  <path d="M277 117c0-12 10-22 22-22h209c12 0 22 10 22 22v154H277V117Z" fill="#141719" stroke="#bda16e" stroke-opacity=".72" stroke-width="3"/>
  <rect x="290" y="109" width="227" height="146" rx="9" fill="url(#screen)" stroke="#e2d2ad" stroke-opacity=".2"/>
  <path d="M306 131h80" stroke="#d9c79f" stroke-opacity=".75" stroke-width="4" stroke-linecap="round"/>
- <path d="M306 149h155M306 163h127" stroke="#b6c9b2" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/>
+ <path d="M306 149h155M306 163h127" stroke="#d7c8a8" stroke-opacity=".38" stroke-width="3" stroke-linecap="round"/>
  <rect x="306" y="184" width="76" height="48" rx="6" fill="#d8bb7d" fill-opacity=".14" stroke="#d8bb7d" stroke-opacity=".45"/>
  <path d="m319 212 13-13 12 9 22-20" stroke="#e8d4a5" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
  <path d="M254 273h299l-30 22H283l-29-22Z" fill="url(#metal)" stroke="#e3d2ae" stroke-opacity=".5" stroke-width="2"/>
