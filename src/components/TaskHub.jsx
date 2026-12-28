@@ -70,6 +70,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
 
     async function loadTasks() {
       setLoading(true);
+      setTasks([]);
       setError('');
       if (cloudMode) {
         const { data, error: loadError } = await supabase
@@ -219,7 +220,10 @@ export default function TaskHub({ supabase, user, mode, dayStamp }) {
       status: completing ? 'completed' : 'open',
       completed_at: completing ? new Date().toISOString() : null
     });
-    if (success && completing) setFilter('today');
+    if (success && !completing) {
+      const destination = !task.due_date ? 'inbox' : task.due_date > dayStamp ? 'upcoming' : 'today';
+      setFilter(destination);
+    }
   }
 
   async function moveTask(task) {
