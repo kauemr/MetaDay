@@ -111,19 +111,42 @@ function App() {
 
   useEffect(() => { setDeferredPlanHabits([]); setRecoveryPriorityIds([]); }, [dayStamp]);
 
-  // Observe only the three story milestones; no continuous scroll handler is needed.
+  // Track the story step closest to the reading line; update state only when the step changes.
   useEffect(() => {
-    if (activePage !== 'home' || !('IntersectionObserver' in window)) return;
-    const steps = [...document.querySelectorAll('[data-routine-step]')];
-    if (!steps.length) return;
-    const observer = new IntersectionObserver(entries => {
-      const visible = entries
-        .filter(entry => entry.isIntersecting)
-        .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-      if (visible) setStoryStage(Number(visible.target.dataset.routineStep));
-    }, { rootMargin: '-32% 0px -42% 0px', threshold: [0, 0.2, 0.45, 0.7] });
-    steps.forEach(step => observer.observe(step));
-    return () => observer.disconnect();
+    if (activePage !== 'home') return;
+    let frame = 0;
+    const updateStage = () => {
+      frame = 0;
+      const steps = [...document.querySelectorAll('[data-routine-step]')];
+      if (!steps.length) return;
+      const readingLine = window.innerHeight * 0.52;
+      let nearest = null;
+      let nearestDistance = Infinity;
+      steps.forEach(step => {
+        const rect = step.getBoundingClientRect();
+        const center = rect.top + rect.height * 0.5;
+        const distance = Math.abs(center - readingLine);
+        if (distance < nearestDistance) {
+          nearestDistance = distance;
+          nearest = step;
+        }
+      });
+      if (nearest) {
+        const nextStage = Number(nearest.dataset.routineStep);
+        setStoryStage(current => current === nextStage ? current : nextStage);
+      }
+    };
+    const scheduleUpdate = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateStage);
+    };
+    scheduleUpdate();
+    window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate);
+    return () => {
+      window.removeEventListener('scroll', scheduleUpdate);
+      window.removeEventListener('resize', scheduleUpdate);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
   }, [activePage]);
 
   // Reveal section artwork once it enters the viewport; page changes re-observe hidden sections.
