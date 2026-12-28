@@ -42,7 +42,7 @@ svg:hover .teacup{animation:cup 2.6s ease-in-out infinite}
 <g class="obj steam-one" stroke="#eadcc0" stroke-opacity=".62" stroke-width="4" stroke-linecap="round"><path d="M313 192c-17-20 14-26 0-48"/></g>
 <g class="obj steam-two" stroke="#eadcc0" stroke-opacity=".5" stroke-width="4" stroke-linecap="round"><path d="M363 184c-14-21 16-28 2-52"/></g>
 <g class="obj plant">
- <path d="M568 325c-2-71 24-127 76-161" stroke="#9a9b70" stroke-width="5" stroke-linecap="round"/>
+ <path d="M568 325c-2-71 24-127 76-161" stroke="#b5a47e" stroke-width="5" stroke-linecap="round"/>
  <g class="plant-leaf" fill="#687a5b" stroke="#aab08a" stroke-opacity=".72" stroke-width="2"><path d="M624 185c-52-9-74-41-70-80 48 9 72 38 70 80Z"/><path d="M594 232c-54 6-85-17-97-55 48-9 82 11 97 55Z"/><path d="M627 216c-8-52 13-83 49-99 14 46-1 80-49 99Z"/></g>
  <path d="M529 310h94l-13 60h-68l-13-60Z" fill="url(#pot)" stroke="#ead8b6" stroke-opacity=".7" stroke-width="2"/>
  <ellipse cx="576" cy="310" rx="47" ry="11" fill="#302a21" stroke="#d9c49d" stroke-opacity=".5" stroke-width="2"/>
