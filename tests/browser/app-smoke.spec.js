@@ -200,7 +200,7 @@ test('revisão diária resume conquistas e move pendências para amanhã sem apa
   await page.getByRole('button', { name: 'Revisar meu dia' }).click();
   const review = page.locator('.daily-review-card');
   await expect(review.getByText('tarefas concluídas')).toBeVisible();
-  await expect(review.getByText('1', { exact: true })).toBeVisible();
+  await expect(review.locator('.daily-review-metrics > div').nth(1).locator('strong')).toHaveText('1');
   await expect(review.getByRole('button', { name: 'Mover 1 tarefa para amanhã' })).toBeVisible();
 
   await review.getByRole('button', { name: 'Mover 1 tarefa para amanhã' }).click();
