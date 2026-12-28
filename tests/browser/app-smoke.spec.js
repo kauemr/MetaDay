@@ -8,7 +8,9 @@ test('aplicativo inicia e permite abrir a demonstração sem configurar contas r
 
   await expect(page).toHaveTitle(/MetaDay/);
   await expect(page.locator('#root')).toBeVisible();
-  await expect(page.getByRole('heading', { name: 'Estamos preparando seu acesso.' })).toBeVisible();
+  // With a configured Supabase URL the app starts on the normal auth screen;
+  // without it, it starts on the configuration-error screen. Both expose demo mode.
+  await page.getByRole('button', { name: 'Experimentar modo demonstração' }).waitFor({ state: 'visible' });
 
   await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
   await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
@@ -21,6 +23,30 @@ test('layout não cria rolagem horizontal no viewport atual', async ({ page }) =
   await page.goto('./');
   await page.getByRole('button', { name: 'Experimentar modo demonstração' }).click();
   await expect(page.getByText('Seus dados ficam salvos neste navegador no modo demonstração.')).toBeVisible();
+
+  const overflow = await page.evaluate(() => {
+    const viewportWidth = document.documentElement.clientWidth;
+    return [...document.querySelectorAll('body *')]
+      .map(element => {
+        const rect = element.getBoundingClientRect();
+        const style = getComputedStyle(element);
+        return {
+          tag: element.tagName.toLowerCase(),
+          id: element.id,
+          className: typeof element.className === 'string' ? element.className : '',
+          left: Math.round(rect.left),
+          right: Math.round(rect.right),
+          width: Math.round(rect.width),
+          scrollWidth: element.scrollWidth,
+          overflowX: style.overflowX,
+        };
+      })
+      .filter(item => item.width > 0 && (item.left < -1 || item.right > viewportWidth + 1))
+      .sort((a, b) => b.right - a.right)
+      .slice(0, 15);
+  });
+
+  if (overflow.length) console.log('Elementos que ultrapassam a largura da tela:', JSON.stringify(overflow, null, 2));
 
   const hasHorizontalOverflow = await page.evaluate(
     () => document.documentElement.scrollWidth > document.documentElement.clientWidth + 1,
