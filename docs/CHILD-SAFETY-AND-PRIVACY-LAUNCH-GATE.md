@@ -1,41 +1,71 @@
-# MetaDay — proteção de menores e bloqueios para lançamento
+# MetaDay — proteção de crianças, adolescentes e privacidade
 
-**Status: implementação parcial; não é certificação de conformidade nem parecer jurídico.**
+**Status: implementação parcial. Este documento não é certificação de conformidade nem parecer jurídico.**
+
+## Por que o cadastro de menores está bloqueado nesta etapa
+
+O MetaDay reúne hábitos, tarefas, metas, registros de conclusão, rotinas, respostas de configuração, dados de hidratação e lembretes. Esses recursos ajudam na organização pessoal, mas também podem armazenar detalhes da vida cotidiana de quem usa o aplicativo.
+
+O bloqueio de contas sincronizadas para menores de 18 anos é uma decisão provisória de produto enquanto são avaliadas e implementadas proteções apropriadas. **Não significa que o MetaDay tenha sido considerado nocivo, que já tenha causado danos a crianças ou que todo aplicativo de organização seja juridicamente proibido para menores.** Significa que ainda não há avaliação específica e controles suficientes para declarar o serviço pronto para esse público.
+
+No Brasil, o ECA considera criança a pessoa com menos de 12 anos e adolescente a pessoa de 12 a 17 anos. As duas faixas exigem consideração do melhor interesse, mas não devem ser tratadas como idênticas em desenvolvimento, compreensão e autonomia.
+
+## Riscos concretos a avaliar no MetaDay
+
+| Recurso ou dado | Situação que precisa ser evitada | Possível impacto para criança/adolescente |
+|---|---|---|
+| Hábitos, tarefas, metas, horários e histórico | Conta, sessão ou aparelho acessado por pessoa não autorizada; textos que revelem escola, rotina ou atividades | Exposição de padrões de rotina, horários e informações privadas. |
+| Campos de texto e onboarding | Usuário escrever endereço, dados familiares, conflitos, informações médicas ou dados de terceiros sem necessidade | Coleta excessiva e exposição de informações pessoais ou potencialmente sensíveis. |
+| Hidratação e recursos de bem-estar | Registros combinados ou interpretados fora de seu propósito | Possibilidade de inferências relacionadas à saúde; o app não deve transformar esses registros em diagnóstico ou orientação médica. |
+| Sequências, percentuais, histórico e notificações | Mecânicas que incentivem consultas repetitivas, culpa por não cumprir metas ou lembretes excessivos | Pressão, frustração ou uso problemático/compulsivo. É um risco de design a testar, não um dano comprovado. |
+| Modo demonstração | Criança insere informações reais em navegador/perfil compartilhado | Outra pessoa que use o mesmo perfil do navegador pode encontrar os dados salvos localmente. |
+| Conta em nuvem e fornecedores | Acesso indevido, retenção indefinida ou transferência internacional sem documentação adequada | Perda de controle sobre dados, dificuldade de exercer direitos e exposição além do contexto esperado. |
+
+Não há evidência neste trabalho de que esses efeitos já tenham acontecido. São cenários de risco derivados dos dados e funcionalidades existentes e precisam ser avaliados quanto à probabilidade, gravidade e mitigação.
+
+## Referencial legal atualizado
+
+- **ECA, art. 2º:** criança é a pessoa com menos de 12 anos; adolescente é a pessoa entre 12 e 18 anos incompletos.
+- **LGPD, art. 14:** o tratamento de dados de crianças e adolescentes deve observar o melhor interesse. Para dados de crianças, o §1º prevê consentimento específico e em destaque de pelo menos um dos pais ou responsável legal quando essa for a base legal utilizada. O Enunciado CD/ANPD nº 1/2023 esclarece que podem ser consideradas as bases dos arts. 7º e 11 da LGPD, desde que o melhor interesse seja observado e prevaleça. Portanto, não se deve afirmar que consentimento parental é a única base legal possível em qualquer cenário.
+- **ECA Digital, Lei nº 15.211/2025:** alcança produtos e serviços digitais direcionados a crianças e adolescentes ou de acesso provável por esse público. Prevê proteção prioritária, gerenciamento de riscos, privacidade e segurança por padrão, informação clara e medidas contra uso problemático, excessivo ou compulsivo.
+- **Guia da ANPD sobre mecanismos de aferição de idade, dezembro de 2026:** a abordagem é proporcional ao risco e ao contexto do serviço. Autodeclaração não é método confiável em contextos de maior risco; isso não significa que todos os serviços devam recolher documento ou usar a mesma tecnologia.
+
+Como o MetaDay foi planejado para público geral, incluindo menores, a possibilidade de acesso por crianças e adolescentes deve ser tratada como real até que uma avaliação jurídica e técnica documente o enquadramento e as obrigações aplicáveis. Não foi atribuída aqui uma classificação definitiva de risco ao MetaDay.
 
 ## Controles preparados nesta entrega
 
-- O cadastro do aplicativo exige seleção de faixa etária.
-- A interface impede o cadastro em nuvem quando a pessoa informa ter menos de 18 anos.
-- O aplicativo não coleta data de nascimento; a faixa etária não é armazenada como data exata.
-- Para cadastros adultos, a interface registra autodeclaração de 18+, aceite da versão dos Termos e ciência da versão da Política de Privacidade.
-- Existe um rascunho SQL em `docs/sql-drafts/signup-age-and-legal-acceptance.sql` para validar os metadados do cadastro no evento de criação de usuário do Supabase Auth e registrar as versões aceitas. Ele ainda não foi convertido em migração oficial pela CLI nem aplicado a qualquer banco.
-- O registro fica sem acesso direto pelas roles `anon` e `authenticated`, com RLS habilitado, e é apagado em cascata quando a conta é excluída.
+- O cadastro exige escolha de faixa etária, sem coletar data de nascimento.
+- A interface diferencia criança (menos de 12 anos) e adolescente (12 a 17 anos) e bloqueia ambas as faixas enquanto não houver processo validado.
+- O aviso explica, em linguagem simples, riscos possíveis ligados à exposição da rotina e ao uso frequente, sem afirmar que dano já ocorreu.
+- A Política de Privacidade de cadastro descreve categorias de dados, cenários de risco, limitações e proteções ainda ausentes.
+- O aviso do modo demonstração esclarece que dados ficam no navegador/aparelho e recomenda não inserir informações reais ou privadas.
+- Para adultos, a interface registra autodeclaração de 18+, aceite dos Termos 1.2 e ciência da Política de Privacidade 2.2.
+- O rascunho SQL em docs/sql-drafts/signup-age-and-legal-acceptance.sql registra versões legais e autodeclaração. Ainda não foi convertido em migração oficial pela CLI nem aplicado a qualquer banco.
 
-## Estado do banco e da migração
+## Limitações técnicas atuais
 
-- O rascunho SQL permanece fora de `supabase/migrations/` porque ainda precisa ser criado pelo comando oficial `supabase migration new` no ambiente local do projeto.
-- Nenhuma alteração foi aplicada ao Supabase de produção ou ao ambiente de testes.
-- A divergência histórica de migrações documentada em `supabase/README.md` precisa ser resolvida antes de aplicar qualquer DDL.
+1. **Autodeclaração não é verificação de idade.** Pode ser falsificada na interface ou por chamada direta à API. Não comprova idade.
+2. **O bloqueio atual de menores é uma barreira de interface.** A proteção no servidor ainda não foi implementada nem validada. O SQL disponível é apenas um rascunho.
+3. **O modo demonstração continua acessível sem conta e grava dados localmente no navegador.** O aviso foi ampliado, mas ainda não há modo infantil, controles parentais ou política específica de retenção local.
+4. **Não existe fluxo validado de responsável.** Faltam confirmação independente, gestão de autorizações, revogação, controles familiares e atendimento dos direitos da criança/adolescente.
+5. **Não foi feita avaliação formal de risco e do melhor interesse por faixa etária e funcionalidade.**
+6. **A identidade completa do controlador e um canal externo de privacidade continuam pendentes.**
+7. **Bases legais por finalidade, retenção, backups, fornecedores, suboperadores e transferência internacional precisam ser documentados e validados.**
+8. **Não foram criados limites de uso, controles de tempo ou ajustes de lembretes próprios para menores.** O efeito das sequências, percentuais e notificações precisa ser testado e, se necessário, redesenhado.
+9. **O rascunho SQL não foi aplicado ao Supabase.** A divergência histórica de migrações precisa ser reconciliada antes de gerar a migração pela CLI. Não executar DDL em produção nesta etapa.
 
-## Limites que não podem ser ocultados
-
-1. **Autodeclaração não é verificação de idade.** Uma pessoa pode mentir na interface ou chamar diretamente a API do Supabase com metadados falsos. A migração exige os metadados, mas não comprova que a pessoa tem 18 anos.
-2. **Menores ainda não podem criar contas sincronizadas.** Não existe nesta entrega um fluxo seguro de autorização/identificação do responsável, gestão de consentimento, revogação e prova de vínculo.
-3. **Demonstração local não equivale a conta protegida.** Dados de demonstração podem permanecer no navegador; não devem ser usados para inserir dados pessoais de crianças.
-4. **A identidade completa do controlador e um canal de contato externo continuam pendentes.** Não inventar nome, endereço, e-mail ou responsável.
-5. **Bases legais por finalidade, prazos de retenção, ciclo de backups e mecanismo de transferência internacional precisam ser documentados e validados.**
-6. **O rascunho SQL não foi aplicado ao Supabase.** A pasta de migrações tem divergência histórica documentada; não executar `supabase db push` em produção antes de reconciliar o histórico e gerar a migração pela CLI.
-
-## Condições obrigatórias antes de liberar contas de menores
+## Proteções necessárias antes de liberar crianças e adolescentes
 
 - Definir formalmente o controlador e a pessoa adulta responsável pela operação.
-- Fazer avaliação documentada do melhor interesse de crianças e adolescentes por finalidade, funcionalidade e faixa etária.
-- Projetar e testar verificação de responsável, confirmação independente, autorização específica quando aplicável, gestão de permissões, revogação e atendimento dos direitos.
-- Definir controles adequados à idade, linguagem clara, minimização de dados, segurança por padrão e prevenção de contato/compartilhamento inadequado.
-- Definir procedimento de retenção, exclusão, backups, incidentes e atendimento aos titulares.
-- Validar fornecedores, suboperadores, região de hospedagem e mecanismo legal aplicável à transferência internacional.
-- Fazer revisão jurídica especializada em LGPD e proteção de crianças/adolescentes.
-- Testar o fluxo em projeto Supabase isolado antes de qualquer migração de produção.
+- Fazer avaliação documentada do melhor interesse e dos riscos por recurso e por faixa etária, inclusive os cenários da tabela acima.
+- Definir bases legais por finalidade e, quando aplicável, implementar consentimento específico e destacado de responsável para crianças, com prova adequada, gestão de permissões e revogação.
+- Determinar, com base no enquadramento e na orientação vigente da ANPD, como receber e validar sinais ou informações de idade sem coletar dados excessivos.
+- Implementar privacidade e segurança por padrão, minimização de dados, linguagem adequada à idade e controles familiares proporcionais.
+- Rever campos de texto, onboarding e suporte para evitar solicitar dados desnecessários ou sensíveis.
+- Rever sequências, notificações, lembretes e métricas para evitar pressão e uso excessivo; oferecer pausa, limites e configurações fáceis.
+- Definir retenção, exclusão, backups, tratamento de incidentes e canal de atendimento acessível.
+- Validar hospedagem, fornecedores, suboperadores e mecanismo de transferência internacional.
+- Testar tudo em projeto Supabase isolado e em cenários com perfis infantis/adolescentes antes de abrir acesso.
 
 ## Matriz inicial de dados a validar
 
@@ -43,12 +73,12 @@
 |---|---|---|
 | E-mail e autenticação | Criar e proteger a conta | Confirmar prazos de retenção e controles de recuperação |
 | Nome de exibição | Personalizar a conta | Confirmar necessidade e opcionalidade |
-| Hábitos, metas e conclusões | Entregar organização e histórico | Evitar conteúdo sensível e orientar o usuário a não registrar dados de terceiros |
-| Respostas de onboarding | Configurar a experiência | Revisar cada pergunta, necessidade e possível inferência sensível |
-| Registros de hidratação | Recurso de acompanhamento pessoal | Não apresentar como orientação médica; rever retenção |
-| Chamados de suporte | Responder solicitações e direitos LGPD | Definir acesso interno, prazo de resposta e retenção |
-| Assinaturas push | Enviar lembretes solicitados | Documentar fornecedor, dados técnicos e revogação |
-| Aceites legais e autodeclaração 18+ | Registrar versão dos documentos e declaração no cadastro | Não são prova de identidade ou idade; revisar retenção e base legal |
+| Hábitos, tarefas, metas e conclusões | Entregar organização e histórico | Evitar dados de terceiros e textos desnecessariamente íntimos |
+| Respostas de onboarding | Configurar a experiência | Revisar cada pergunta, necessidade e possíveis inferências |
+| Registros de hidratação | Recurso de acompanhamento pessoal | Rever retenção e evitar inferências ou orientação médica inadequada |
+| Chamados de suporte | Responder solicitações e direitos LGPD | Limitar dados livres, acesso interno, prazo de resposta e retenção |
+| Assinaturas push | Enviar lembretes solicitados | Documentar fornecedor, dados técnicos, conteúdo exibido e revogação |
+| Aceites legais e autodeclaração 18+ | Registrar versões legais e declaração | Não são prova de identidade ou idade; rever retenção e base legal |
 
 ## Informações que o responsável adulto precisa preencher
 
@@ -57,5 +87,14 @@
 - Mapa final de fornecedores/suboperadores e transferências internacionais.
 - Tabela aprovada de bases legais e prazos de retenção por categoria de dado.
 - Procedimento documentado para solicitações de titulares e incidentes.
+- Avaliação de risco e melhor interesse, controles parentais e limites de uso adequados à faixa etária.
 
-**Regra de publicação:** não anunciar o MetaDay como pronto para todas as idades nem habilitar contas de menores até que todos os itens acima tenham sido validados e testados. A autodeclaração 18+ é uma barreira provisória de interface, não uma garantia de idade.
+**Regra de publicação:** não anunciar o MetaDay como pronto para todas as idades nem habilitar contas de menores até que os itens aplicáveis tenham sido validados, implementados e testados. A autodeclaração 18+ é apenas uma barreira provisória de interface, não uma garantia de idade.
+
+## Fontes oficiais consultadas
+
+- [Estatuto da Criança e do Adolescente, art. 2º](https://www.planalto.gov.br/ccivil_03/leis/l8069.htm)
+- [LGPD — Lei nº 13.709/2018, art. 14](https://www.planalto.gov.br/ccivil_03/_ato2015-2018/2018/lei/l13709compilado.htm)
+- [Enunciado CD/ANPD nº 1/2023](https://bibliotecadigital.mj.gov.br/bitstream/1/10215/2/Enunciado_ANPD_2023_1.html)
+- [ECA Digital — Lei nº 15.211/2025](https://www.planalto.gov.br/ccivil_03/_ato2023-2026/2025/lei/l15211.htm)
+- [Guia da ANPD sobre mecanismos de aferição de idade, dezembro de 2026](https://www.gov.br/anpd/pt-br/centrais-de-conteudo/materiais-educativos-e-publicacoes/guia-mecanismos-de-afericao-de-idade.pdf)
