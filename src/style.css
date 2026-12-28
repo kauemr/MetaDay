@@ -2980,7 +2980,6 @@ body{
 
 
 /* MetaDay — atmosfera 3D viva e ilustrações com profundidade */
-body{perspective:1400px}
 body::before,body::after{
   content:"";
   position:fixed;
