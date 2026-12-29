@@ -3577,3 +3577,44 @@ body::after{
   .daily-review-toggle,.daily-review-plan-button{transition:none}
   .daily-review-toggle:hover,.daily-review-plan-button:hover:not(:disabled){transform:none}
 }
+
+/* Support modal: restore vertical scrolling after the global card overflow rule. */
+.modal-overlay.account-overlay .support-modal{
+  height:fit-content;
+  min-height:0;
+  max-height:min(calc(100dvh - 32px),760px);
+  overflow-x:hidden;
+  overflow-y:auto!important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  scrollbar-gutter:stable;
+  margin-block:auto;
+}
+.modal-overlay.account-overlay .support-history{
+  max-height:min(44dvh,380px);
+  overflow-x:hidden;
+  overflow-y:auto;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding-right:4px;
+}
+.modal-overlay.account-overlay .support-history-heading{
+  position:sticky;
+  top:0;
+  z-index:2;
+  padding:8px 0;
+  background:#0f1912;
+}
+@media(max-width:700px){
+  .modal-overlay.account-overlay .support-modal{
+    max-height:calc(100dvh - 24px);
+    padding:18px 16px;
+  }
+  .modal-overlay.account-overlay .support-intro{margin-bottom:12px;line-height:1.5}
+  .modal-overlay.account-overlay .support-form{gap:10px}
+  .modal-overlay.account-overlay .support-history{
+    max-height:42dvh;
+    margin-top:16px;
+    padding-top:12px;
+  }
+}
