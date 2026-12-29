@@ -3908,3 +3908,31 @@ body::after{
 @media(prefers-reduced-motion:reduce) {
   .notice-overlay .notice-toast { animation: none; }
 }
+
+
+/* Keep the page behind the navigation drawer stationary on desktop and touch devices. */
+html.metaday-menu-open,
+body.metaday-menu-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.navigation-drawer {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  box-sizing: border-box;
+}
+.navigation-drawer > .drawer-heading,
+.navigation-drawer > .drawer-account-info,
+.navigation-drawer > .drawer-footer {
+  flex-shrink: 0;
+}
+.navigation-drawer > .drawer-links {
+  flex: 0 0 auto;
+  min-height: min-content;
+}
