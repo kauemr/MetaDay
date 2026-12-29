@@ -1,0 +1,148 @@
+/* MetaDay navigation and layout system — inspired by Apple HIG, not a visual copy.
+   Glass is reserved for the navigation layer; the content layer stays calm and legible. */
+.mobile-tabbar{display:none}
+
+@media (max-width:760px){
+  .app-shell{
+    width:100%;
+    max-width:100%;
+    padding:0 18px calc(112px + env(safe-area-inset-bottom,0px));
+  }
+  .app-shell>.topbar{
+    position:sticky;
+    top:0;
+    z-index:100;
+    display:flex;
+    min-height:64px;
+    height:64px;
+    padding:8px 0;
+    gap:12px;
+    background:rgba(17,16,14,.82)!important;
+    border-bottom:1px solid rgba(197,168,117,.14);
+    box-shadow:none;
+    backdrop-filter:blur(18px) saturate(135%);
+    -webkit-backdrop-filter:blur(18px) saturate(135%);
+  }
+  .app-shell>.topbar .brand{font-size:19px;gap:9px}
+  .app-shell>.topbar .brand-mark{width:33px;height:33px}
+  .app-shell>.topbar .quick-nav{display:none!important}
+  .app-shell>.topbar .menu-toggle{display:none!important}
+  .mobile-tabbar{
+    position:fixed;
+    z-index:1000;
+    left:50%;
+    bottom:calc(9px + env(safe-area-inset-bottom,0px));
+    transform:translateX(-50%);
+    width:min(560px,calc(100% - 24px));
+    min-height:68px;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    align-items:stretch;
+    gap:3px;
+    padding:7px;
+    border:1px solid rgba(221,201,158,.2);
+    border-radius:20px;
+    background:rgba(31,29,24,.82);
+    box-shadow:0 12px 36px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.075);
+    backdrop-filter:blur(24px) saturate(150%);
+    -webkit-backdrop-filter:blur(24px) saturate(150%);
+    padding-bottom:max(7px,env(safe-area-inset-bottom,0px));
+  }
+  .mobile-tabbar .mobile-tab-item{
+    min-width:0;
+    min-height:52px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    justify-content:center;
+    gap:4px;
+    padding:5px 2px;
+    border:1px solid transparent;
+    border-radius:13px;
+    background:transparent;
+    color:#aaa294;
+    font:500 10px/1.1 'DM Sans',sans-serif;
+    letter-spacing:.05px;
+    -webkit-tap-highlight-color:transparent;
+    transition:color .18s ease,background .18s ease,border-color .18s ease;
+  }
+  .mobile-tabbar .mobile-tab-item svg{flex:0 0 auto;opacity:.9}
+  .mobile-tabbar .mobile-tab-item span{white-space:nowrap}
+  .mobile-tabbar .mobile-tab-item.active{
+    color:#e0c99e;
+    border-color:rgba(197,168,117,.18);
+    background:rgba(197,168,117,.12);
+    font-weight:650;
+  }
+  .mobile-tabbar .mobile-tab-item.active svg{opacity:1}
+  .mobile-tabbar .mobile-tab-item:focus-visible{
+    outline:2px solid #ddc697;
+    outline-offset:2px;
+  }
+
+  /* Less ornamental content surfaces; keep glass exclusive to navigation. */
+  .app-shell .welcome{padding-top:27px;padding-bottom:18px;gap:22px}
+  .app-shell .welcome-home{grid-template-columns:minmax(0,1fr);gap:22px;padding-top:29px}
+  .app-shell .welcome-title{
+    max-width:100%;
+    font-size:clamp(36px,9.5vw,48px);
+    line-height:1.02;
+    letter-spacing:-1.8px;
+  }
+  .app-shell .welcome .muted{font-size:13px;line-height:1.65}
+  .app-shell .welcome-actions{gap:8px;margin-top:19px}
+  .app-shell .welcome-action-primary,.app-shell .welcome-action-secondary{min-height:42px;padding:0 13px;font-size:11px}
+  .app-shell .welcome-product-preview{
+    padding:18px;
+    border:1px solid var(--md-border);
+    border-radius:14px;
+    background:#1b1915!important;
+    box-shadow:none!important;
+  }
+  .app-shell .welcome-product-preview:before,.app-shell .welcome-product-preview:after{display:none}
+  .app-shell .welcome-preview-lower{gap:14px}
+  .app-shell .welcome-progress-ring{flex-basis:88px;width:88px;height:88px}
+  .app-shell .stats-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .app-shell .stat-card,.app-shell .panel{
+    border:1px solid var(--md-border-soft);
+    border-radius:12px;
+    background:#1b1915!important;
+    box-shadow:none!important;
+    transform:none!important;
+  }
+  .app-shell .stat-card{padding:14px}
+  .app-shell .panel{padding:17px}
+  .app-shell .stat-card:hover,.app-shell .panel:hover{
+    background:#1b1915!important;
+    border-color:var(--md-border-soft);
+    box-shadow:none!important;
+    transform:none!important;
+  }
+  .app-shell .content-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+  .app-shell .panel-heading{gap:12px}
+  .app-shell .panel-heading h2{font-size:19px;letter-spacing:-.45px}
+  .app-shell .item,.app-shell .insight-item,.app-shell .routine-card{
+    border-radius:9px;
+    box-shadow:none!important;
+  }
+  .app-shell .item:hover,.app-shell .insight-item:hover,.app-shell .routine-card:hover{transform:none!important}
+  .navigation-drawer{z-index:1101;padding-top:max(24px,env(safe-area-inset-top,0px))}
+  .menu-backdrop{z-index:1100}
+}
+
+@media (max-width:380px){
+  .app-shell{padding-left:14px;padding-right:14px}
+  .mobile-tabbar{width:calc(100% - 16px);padding:6px}
+  .mobile-tabbar .mobile-tab-item{font-size:9px}
+  .app-shell .welcome-product-preview{padding:15px}
+  .app-shell .welcome-preview-lower{grid-template-columns:minmax(0,1fr) minmax(105px,.8fr);gap:10px}
+  .app-shell .welcome-preview-focus{padding-left:11px}
+}
+
+@media (min-width:761px){
+  .mobile-tabbar{display:none!important}
+}
+
+@media (prefers-reduced-motion:reduce){
+  .mobile-tabbar .mobile-tab-item{transition:none}
+}
