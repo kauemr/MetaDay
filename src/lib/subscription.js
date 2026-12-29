@@ -1,0 +1,19 @@
+export function hasPremiumAccess(profile, now = Date.now()) {
+  if (!profile || profile.plan !== 'premium') return false;
+
+  const activeUntil = Date.parse(profile.subscription_period_end || '');
+  if (
+    profile.subscription_status === 'active' &&
+    Number.isFinite(activeUntil) &&
+    activeUntil > now
+  ) {
+    return true;
+  }
+
+  const graceUntil = Date.parse(profile.grace_period_end || '');
+  return (
+    profile.subscription_status === 'past_due' &&
+    Number.isFinite(graceUntil) &&
+    graceUntil > now
+  );
+}
