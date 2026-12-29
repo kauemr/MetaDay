@@ -1,0 +1,140 @@
+/* MetaDay — HIG-informed refinement layer.
+   Web/PWA adaptation: calm content surfaces, clear hierarchy, accessible controls.
+   Navigation may use translucency; content remains solid and readable. */
+:root{
+  --md-bg:#11100e;--md-bg-raised:#171613;--md-surface:#1b1915;--md-surface-raised:#242119;
+  --md-surface-muted:#171612;--md-border:#3b362c;--md-border-soft:#302c24;
+  --md-text:#f0ebe2;--md-text-soft:#cec6b9;--md-muted:#a49c8f;
+  --md-accent:#c5a875;--md-accent-strong:#e0c99e;--md-accent-wash:rgba(197,168,117,.10);
+  --md-danger:#df9b91;--md-success:#c0c9b2;--md-focus-ring:rgba(224,201,158,.92);
+  --md-shadow-soft:0 10px 28px rgba(0,0,0,.18);
+}
+html{scroll-behavior:smooth}
+body{color:var(--md-text);background:var(--md-bg)}
+button,input,select,textarea{font:inherit}
+button,a,input,select,textarea,[tabindex]{-webkit-tap-highlight-color:transparent}
+:where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid var(--md-focus-ring)!important;outline-offset:3px!important}
+::selection{background:rgba(197,168,117,.28);color:#fff}
+.app-shell{color:var(--md-text)}
+.app-shell .eyebrow,.app-shell .active-section-label{font-size:10px;line-height:1.35;letter-spacing:1.15px;color:var(--md-accent)!important}
+.app-shell .muted,.app-shell .history-caption,.app-shell .footnote{color:var(--md-muted)}
+.app-shell h1,.app-shell h2,.app-shell h3{color:var(--md-text)}
+.app-shell .welcome-title{line-height:1.04;text-wrap:balance}
+.app-shell .welcome-title .welcome-title-accent{color:var(--md-accent-strong)!important}
+.app-shell p{text-wrap:pretty}
+
+/* Solid content surfaces; translucency stays in the navigation layer. */
+.app-shell .panel,.app-shell .stat-card,.app-shell .admin-stat,.app-shell .weekly-report-highlight,.app-shell .weekly-report-stats>div{
+  border:1px solid var(--md-border-soft)!important;border-radius:14px!important;
+  background:var(--md-surface)!important;box-shadow:none!important;transform:none!important;
+}
+.app-shell .panel:hover,.app-shell .stat-card:hover,.app-shell .admin-stat:hover,.app-shell .weekly-report-highlight:hover{
+  border-color:var(--md-border)!important;background:var(--md-surface)!important;box-shadow:none!important;transform:none!important;
+}
+.app-shell .welcome-product-preview{border-color:var(--md-border)!important;border-radius:16px!important;background:var(--md-surface)!important;box-shadow:var(--md-shadow-soft)!important}
+.app-shell .welcome-product-preview::before,.app-shell .welcome-product-preview::after{content:none!important;display:none!important}
+.app-shell .stat-card{padding:20px}
+.app-shell .stat-card p{color:var(--md-muted)}
+.app-shell .stat-card strong,.app-shell .weekly-report-stats strong,.app-shell .insight-item strong{font-variant-numeric:tabular-nums}
+.app-shell .stat-icon.green,.app-shell .stat-icon.purple,.app-shell .stat-icon.blue{background:var(--md-accent-wash)!important;color:var(--md-accent-strong)!important}
+.app-shell .progress{background:#343027}
+.app-shell .progress i{background:var(--md-accent)!important}
+.app-shell .panel-heading{align-items:center}
+.app-shell .panel-heading h2,.app-shell .focus-panel h2{font-size:clamp(17px,1.5vw,20px);line-height:1.25;letter-spacing:-.35px}
+.app-shell .heading-icon{color:var(--md-accent)!important}
+
+/* Lists read as coherent collections, not nested mini-dashboards. */
+.app-shell .item,.app-shell .insight-item,.app-shell .routine-card,.app-shell .calendar-month-summary>div{
+  border:1px solid var(--md-border-soft)!important;border-radius:11px!important;
+  background:var(--md-surface-muted)!important;box-shadow:none!important;transform:none!important;
+}
+.app-shell .item:hover,.app-shell .insight-item:hover,.app-shell .routine-card:hover{
+  border-color:rgba(197,168,117,.35)!important;background:var(--md-surface-raised)!important;transform:none!important;
+}
+.app-shell .item{min-height:48px;padding:7px 9px}
+.app-shell .item-list{gap:6px}
+.app-shell .item>span{color:var(--md-text-soft);line-height:1.45}
+.app-shell .done{color:var(--md-muted)!important}
+.app-shell .insight-item>span,.app-shell .insight-item>small{color:var(--md-muted)}
+.app-shell .routine-card{overflow:hidden}
+.app-shell .routine-card-icon{color:var(--md-accent-strong)!important}
+
+/* Controls use consistent shapes, visible focus and comfortable touch targets. */
+.app-shell button,.app-shell .primary,.app-shell .secondary,.app-shell .welcome-action-primary,.app-shell .welcome-action-secondary{
+  transition:background-color .16s ease,border-color .16s ease,color .16s ease,box-shadow .16s ease!important;
+}
+.app-shell .primary,.app-shell .welcome-action-primary,.app-shell .task-add-button{
+  min-height:44px;border:1px solid #d7bd8e!important;border-radius:9px!important;
+  background:var(--md-accent)!important;color:#17140f!important;font-weight:650;box-shadow:none!important;
+}
+.app-shell .primary:hover:not(:disabled),.app-shell .welcome-action-primary:hover,.app-shell .task-add-button:hover:not(:disabled){
+  background:var(--md-accent-strong)!important;border-color:var(--md-accent-strong)!important;box-shadow:none!important;
+}
+.app-shell .secondary,.app-shell .welcome-action-secondary{
+  min-height:44px;border:1px solid var(--md-border)!important;border-radius:9px!important;
+  background:transparent!important;color:var(--md-text-soft)!important;box-shadow:none!important;
+}
+.app-shell .secondary:hover:not(:disabled),.app-shell .welcome-action-secondary:hover{
+  border-color:rgba(197,168,117,.5)!important;background:var(--md-accent-wash)!important;color:var(--md-accent-strong)!important;
+}
+.app-shell button:disabled,.app-shell input:disabled,.app-shell select:disabled{opacity:.58;cursor:not-allowed}
+.app-shell .icon-button,.app-shell .calendar-nav-button,.app-shell .drawer-close,.app-shell .menu-toggle,.app-shell .modal-close{
+  min-width:44px;min-height:44px;display:inline-grid;place-items:center;
+}
+.app-shell .add-form input,.app-shell input:not([type="checkbox"]):not([type="radio"]),.app-shell select,.app-shell textarea{
+  min-height:44px;border:1px solid var(--md-border)!important;border-radius:9px!important;
+  background:#14130f!important;color:var(--md-text)!important;font-size:14px;
+}
+.app-shell input::placeholder,.app-shell textarea::placeholder{color:#9b9488!important;opacity:1}
+.app-shell input:focus,.app-shell select:focus,.app-shell textarea:focus{
+  border-color:rgba(197,168,117,.72)!important;box-shadow:0 0 0 3px rgba(197,168,117,.12)!important;
+}
+
+/* Navigation is the only translucent layer. */
+.app-shell>.topbar{background:rgba(17,16,14,.96)!important;border-bottom-color:var(--md-border-soft)!important;box-shadow:none!important}
+.app-shell .quick-nav button{min-height:44px}
+.app-shell .quick-nav button.active{color:var(--md-accent-strong)!important;background:var(--md-accent-wash)!important;border-color:rgba(197,168,117,.24)!important}
+.mobile-tabbar{background:rgba(28,26,22,.94)!important;border-color:rgba(197,168,117,.24)!important;box-shadow:0 10px 28px rgba(0,0,0,.34)!important}
+.mobile-tabbar .mobile-tab-item{min-height:52px;color:#b7afa2;font-size:11px}
+.mobile-tabbar .mobile-tab-item.active{color:var(--md-accent-strong)!important;background:rgba(197,168,117,.13)!important;border-color:rgba(197,168,117,.22)!important}
+.navigation-drawer{background:#1b1915!important;border-color:var(--md-border)!important;box-shadow:0 24px 70px rgba(0,0,0,.48)!important}
+.drawer-links button{min-height:46px}
+.drawer-links button:focus-visible{outline-offset:-2px!important}
+
+/* Dialogs and feedback remain distinct from ordinary content. */
+.modal-overlay{padding:max(16px,env(safe-area-inset-top)) 16px max(16px,env(safe-area-inset-bottom))}
+.modal,.dialog,.support-modal,.notice-modal,.account-modal{
+  background:#1d1b16!important;border-color:var(--md-border)!important;border-radius:16px!important;box-shadow:0 24px 64px rgba(0,0,0,.48)!important;
+}
+.modal-close{border-radius:9px!important}
+.notice-overlay .notice-toast{max-width:440px}
+.notice-overlay .notice-toast .modal-message{font-size:13px;line-height:1.6}
+.app-shell .error,.app-shell .form-error{color:var(--md-danger)!important}
+
+/* Compact widths preserve hierarchy and safe-area spacing. */
+@media(max-width:760px){
+  .app-shell{padding-left:16px;padding-right:16px}
+  .app-shell .welcome{padding-top:25px;padding-bottom:20px}
+  .app-shell .welcome-title{font-size:clamp(35px,9.4vw,48px);letter-spacing:-1.65px}
+  .app-shell .welcome .muted{font-size:13px;line-height:1.65}
+  .app-shell .panel{padding:16px}
+  .app-shell .stat-card{padding:14px}
+  .app-shell .panel-heading h2{font-size:18px}
+  .mobile-tabbar{min-height:70px}
+}
+@media(max-width:360px){
+  .app-shell{padding-left:13px;padding-right:13px}
+  .mobile-tabbar{width:calc(100% - 12px)}
+  .mobile-tabbar .mobile-tab-item{font-size:10px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .mobile-tabbar,.app-shell>.topbar{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:#1c1a16!important}
+}
+@media(forced-colors:active){
+  :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid Highlight!important}
+  .app-shell .panel,.app-shell .stat-card,.app-shell .item,.app-shell .routine-card{border:1px solid CanvasText!important}
+}
