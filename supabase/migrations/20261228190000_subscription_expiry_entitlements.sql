@@ -62,17 +62,21 @@ security definer
 set search_path = ''
 as $$
 begin
-  if auth.uid() is not null and new.premium_access_override is distinct from old.premium_access_override then
+  if auth.uid() is not null and (
+    (tg_op = 'INSERT' and new.premium_access_override is true)
+    or
+    (tg_op = 'UPDATE' and new.premium_access_override is distinct from old.premium_access_override)
+  ) then
     raise exception 'Este campo só pode ser alterado por uma operação administrativa segura.'
       using errcode = '42501';
   end if;
   return new;
 end;
-$$;
+$;
 
 drop trigger if exists protect_premium_access_override on public.profiles;
 create trigger protect_premium_access_override
-before update of premium_access_override on public.profiles
+before insert or update on public.profiles
 for each row execute procedure public.protect_premium_access_override();
 
 create or replace function public.enforce_metaday_free_habit_limit()
