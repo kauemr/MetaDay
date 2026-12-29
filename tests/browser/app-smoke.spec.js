@@ -240,3 +240,35 @@ test('cadastro exige autodeclaração mínima de 12 anos, não pede documentos e
 
   await expect(page.locator('input[type="date"], input[type="file"]')).toHaveCount(0);
 });
+
+test('central de suporte mantém rolagem vertical no modal e no histórico de chamados', async ({ page }) => {
+  await startDemo(page);
+
+  await page.evaluate(() => {
+    const overlay = document.createElement('div');
+    overlay.className = 'modal-overlay account-overlay';
+    const modal = document.createElement('section');
+    modal.className = 'account-modal support-modal';
+    const history = document.createElement('div');
+    history.className = 'support-history';
+    history.innerHTML = '<div class="support-history-heading"><h3>Chamados recebidos</h3></div>';
+    for (let index = 0; index < 12; index += 1) {
+      const ticket = document.createElement('article');
+      ticket.className = 'support-ticket';
+      ticket.innerHTML = '<div class="support-ticket-top"><strong>Solicitação de teste ' + index + '</strong></div><p>Mensagem de teste para validar a rolagem vertical do histórico de suporte.</p>';
+      history.append(ticket);
+    }
+    modal.append(history);
+    overlay.append(modal);
+    document.body.append(overlay);
+  });
+
+  const modal = page.locator('.support-modal');
+  const history = page.locator('.support-history');
+  await expect(modal).toBeVisible();
+  await expect.poll(() => modal.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto');
+  await expect.poll(() => history.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto');
+  await expect.poll(() => history.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  await history.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await expect.poll(() => history.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+});
