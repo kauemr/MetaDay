@@ -36,15 +36,15 @@ test('iPhone standalone mode reserves the safe area and notices do not dim the w
   assert.match(styles, /env\(safe-area-inset-top\)/);
   assert.match(styles, /\.notice-overlay\s*\{[\s\S]*?background:\s*transparent/);
   assert.match(styles, /\.notice-overlay\s*\{[\s\S]*?pointer-events:\s*none/);
-  assert.match(app, /className="notice-overlay"/);
-  assert.match(app, /className="notice-modal notice-toast" role="status"/);
+  assert.match(app, /className=\{`notice-overlay notice-overlay-\$\{noticeTone\}`}\s*/);
+  assert.match(app, /className=\{`notice-modal notice-toast notice-toast-\$\{noticeTone\}`} role="status"/);
 });
 
 
 test('notification success uses a shared non-blocking notice on every platform', () => {
   assert.match(app, /setNotice\('Notificações ativadas neste dispositivo/);
-  assert.match(app, /className="notice-overlay"/);
-  assert.match(app, /className="notice-modal notice-toast" role="status"/);
+  assert.match(app, /className=\{`notice-overlay notice-overlay-\$\{noticeTone\}`}\s*/);
+  assert.match(app, /className=\{`notice-modal notice-toast notice-toast-\$\{noticeTone\}`} role="status"/);
   assert.doesNotMatch(app, /notice && <div className="modal-overlay"/);
 });
 
@@ -55,4 +55,16 @@ test('navigation drawer locks background scrolling and contains its own scroll a
   assert.match(app, /\}, \[menuOpen\]\)/);
   assert.match(styles, /html\.metaday-menu-open,[\s\S]*?body\.metaday-menu-open\s*\{[\s\S]*?overflow:\s*hidden/);
   assert.match(styles, /\.navigation-drawer\s*\{[\s\S]*?height:\s*100dvh[\s\S]*?overflow-y:\s*auto[\s\S]*?overscroll-behavior-y:\s*contain/);
+});
+
+
+test('all notification tones and inline feedback share the MetaDay visual system', async () => {
+  const styles = await readFile(new URL('../src/design-system.css', import.meta.url), 'utf8');
+  assert.match(app, /const noticeTone =/);
+  assert.match(app, /noticeTone === 'success'/);
+  assert.match(app, /noticeTone === 'error'/);
+  assert.match(styles, /\.notice-toast-success/);
+  assert.match(styles, /\.notice-toast-error/);
+  assert.match(styles, /\.task-hub-feedback/);
+  assert.match(styles, /\.account-feedback/);
 });
