@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send, Menu, X, Sunrise, BookOpen, Heart, Clock3, Info, AlertCircle, AlertTriangle, CircleCheck, ArrowUpRight, Crown, LockKeyhole } from 'lucide-react';
 import './style.css';
 import './design-system.css';
+import './brand-system.css';
 import TaskHub from './components/TaskHub.jsx';
 import { resolveAuthMode } from './lib/authMode.js';
 import { supabase } from './lib/supabase.js';
