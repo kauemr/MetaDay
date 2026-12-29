@@ -15,7 +15,7 @@ export function hasPremiumAccess(profile, now = Date.now()) {
     (Number.isFinite(activeUntil) ? new Date(activeUntil + 3 * 24 * 60 * 60 * 1000).toISOString() : '')
   );
   return (
-    profile.subscription_status === 'past_due' &&
+    ['active', 'past_due'].includes(profile.subscription_status) &&
     Number.isFinite(graceUntil) &&
     graceUntil > now
   );
