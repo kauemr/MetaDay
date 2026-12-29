@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, useEffect, useMemo, useState } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send, Menu, X, Sunrise, BookOpen, Heart, Clock3, Info, ArrowUpRight, Crown, LockKeyhole } from 'lucide-react';
+import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, CalendarDays, UserRound, ChevronLeft, ChevronRight, Pencil, ShieldCheck, Users, TrendingUp, LifeBuoy, Send, Menu, X, Sunrise, BookOpen, Heart, Clock3, Info, AlertCircle, CircleCheck, ArrowUpRight, Crown, LockKeyhole } from 'lucide-react';
 import './style.css';
 import './design-system.css';
 import TaskHub from './components/TaskHub.jsx';
@@ -1226,6 +1226,14 @@ function App() {
       ? 'Os dados antigos da demonstração foram removidos deste navegador.'
       : 'O navegador não permitiu remover todos os dados antigos da demonstração.');
   }
+  const noticeTone = /não foi possível|não foi|erro|falha|inválid|incorreta|indisponível|limite diário/i.test(notice)
+    ? 'error'
+    : /sucesso|ativad|desativad|salv|conclu|adicionad|atualizad|enviad|retomad|reinserid|pausad|excluíd/i.test(notice)
+      ? 'success'
+      : 'info';
+  const noticeHeading = noticeTone === 'success' ? 'Tudo certo' : noticeTone === 'error' ? 'Não foi possível concluir' : 'Um aviso do MetaDay';
+  const NoticeIcon = noticeTone === 'success' ? CircleCheck : noticeTone === 'error' ? AlertCircle : Info;
+
   const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => editingItem?.kind === kind && editingItem?.id === item.id ? <form className="item-edit-form" key={item.id} onSubmit={saveItemEdit}><input autoFocus maxLength="80" value={editingItem.title} onChange={e => setEditingItem(current => ({ ...current, title: e.target.value }))} aria-label="Novo nome do item"/><div className="item-edit-actions"><button className="item-edit-save" type="submit">Salvar</button><button className="item-edit-cancel" type="button" onClick={() => setEditingItem(null)}>Cancelar</button></div></form> : <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button item-edit-button" onClick={() => setEditingItem({ kind, id: item.id, title: item.title })} aria-label="Editar"><Pencil size={15}/></button><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
 
   if (authMode === 'forgot' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">RECUPERAÇÃO DE ACESSO</p><h1>Vamos recuperar sua conta.</h1><p className="muted">Informe o e-mail cadastrado. Enviaremos um link para você criar uma nova senha.</p><form onSubmit={e=>{e.preventDefault();sendPasswordReset()}}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><button className="primary full" disabled={busy}>{busy?'Enviando...':'Enviar link de recuperação'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}<button className="text-button muted" onClick={()=>{setAuthMode('login');setAuthError('');setAuthSuccess('')}}>Voltar para o login</button></div></main>;
@@ -1377,12 +1385,12 @@ function App() {
         </div>
       )}
     </section>
-    {notice && <div className="notice-overlay">
-      <section className="notice-modal notice-toast" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="notice-title">
+    {notice && <div className={`notice-overlay notice-overlay-${noticeTone}`}>
+      <section className={`notice-modal notice-toast notice-toast-${noticeTone}`} role="status" aria-live="polite" aria-atomic="true" aria-labelledby="notice-title">
         <button className="modal-close" onClick={()=>setNotice('')} aria-label="Fechar">×</button>
-        <div className="modal-icon"><Info size={25}/></div>
-        <p className="eyebrow">{notice.toLowerCase().includes('limite do plano gratuito') ? 'DESBLOQUEIE MAIS POSSIBILIDADES' : 'AVISO DO METADAY'}</p>
-        <h2 id="notice-title">{notice.toLowerCase().includes('limite do plano gratuito') ? 'Você chegou ao seu limite gratuito' : 'Atenção'}</h2>
+        <div className="modal-icon"><NoticeIcon size={21}/></div>
+        <p className="eyebrow">{notice.toLowerCase().includes('limite do plano gratuito') ? 'DESBLOQUEIE MAIS POSSIBILIDADES' : noticeTone === 'success' ? 'CONCLUÍDO' : noticeTone === 'error' ? 'PRECISA DE ATENÇÃO' : 'INFORMAÇÃO'}</p>
+        <h2 id="notice-title">{notice.toLowerCase().includes('limite do plano gratuito') ? 'Você chegou ao seu limite gratuito' : noticeHeading}</h2>
         <p className="modal-message">{notice}</p>
         {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Check size={16}/> MetaDay Premium</span><strong>R$ 14,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
         <button className="primary modal-action" onClick={()=>{const fromDemo=mode==='demo'&&notice.toLowerCase().includes('demonstração');setNotice('');if(fromDemo){setAuthMode('signup');setMode('auth')}}}>{mode==='demo'&&notice.toLowerCase().includes('demonstração')?'Criar conta gratuita':'Entendi'}</button>
