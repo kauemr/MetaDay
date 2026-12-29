@@ -46,7 +46,7 @@
     box-shadow:0 12px 36px rgba(0,0,0,.32),inset 0 1px rgba(255,255,255,.075);
     backdrop-filter:blur(24px) saturate(150%);
     -webkit-backdrop-filter:blur(24px) saturate(150%);
-    padding-bottom:max(7px,env(safe-area-inset-bottom,0px));
+    padding-bottom:7px;
   }
   .mobile-tabbar .mobile-tab-item{
     min-width:0;
