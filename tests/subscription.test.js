@@ -20,6 +20,10 @@ test('expires Premium automatically after the paid period ends', () => {
   }, NOW), false);
 });
 
+test('preserves an explicitly granted Premium override without a payment expiry', () => {
+  assert.equal(hasPremiumAccess({ plan: 'premium', subscription_status: 'active', premium_access_override: true }, NOW), true);
+});
+
 test('does not grant indefinite Premium when an active record has no expiry', () => {
   assert.equal(hasPremiumAccess({
     plan: 'premium',
