@@ -410,7 +410,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       </form>
 
       <div className="task-hub-toolbar">
-        <div className="task-filter-tabs" role="tablist" aria-label="Filtrar tarefas">
+        <div className="task-filter-tabs" role="group" aria-label="Filtrar tarefas">
           {[
             { id: 'today', label: 'Hoje', count: openToday },
             { id: 'inbox', label: 'Caixa de entrada', count: inboxCount },
@@ -420,8 +420,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
             <button
               key={tab.id}
               type="button"
-              role="tab"
-              aria-selected={filter === tab.id}
+              aria-pressed={filter === tab.id}
               className={filter === tab.id ? 'active' : ''}
               onClick={() => setFilter(tab.id)}
             >
