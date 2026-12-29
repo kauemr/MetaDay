@@ -1329,8 +1329,8 @@ function App() {
         <div className="logout-actions"><button className="secondary" onClick={()=>setLogoutConfirm(false)}>Cancelar</button><button className="primary" onClick={confirmLogout}>Sim, sair</button></div>
       </section>
     </div>}
-    {profileOpen && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false)}}>
-      <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    {profileOpen && <div className="modal-overlay account-overlay account-workspace-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false)}}>
+      <section className="account-modal account-workspace-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
         <button className="modal-close" onClick={()=>setProfileOpen(false)} aria-label="Fechar">×</button>
         <div className="account-modal-heading"><span className="account-avatar"><UserRound size={23}/></span><div><p className="eyebrow">CONFIGURAÇÕES</p><h2 id="account-title">Minha conta</h2></div></div>
         <div className="account-summary"><div><span>PLANO ATUAL</span><strong className={plan==='premium'?'account-premium':''}>{plan==='premium'?'Premium':'Free'}</strong></div><div><span>E-MAIL CADASTRADO</span><strong className="account-email">{user?.email || 'Não disponível'}</strong></div></div>
