@@ -246,7 +246,7 @@ test('central de suporte mantém rolagem vertical no modal e no histórico de ch
 
   await page.evaluate(() => {
     const overlay = document.createElement('div');
-    overlay.className = 'modal-overlay account-overlay';
+    overlay.className = 'modal-overlay account-overlay support-overlay';
     const modal = document.createElement('section');
     modal.className = 'account-modal support-modal';
     const history = document.createElement('div');
@@ -271,8 +271,8 @@ test('central de suporte mantém rolagem vertical no modal e no histórico de ch
   await expect.poll(() => overlay.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto');
   await expect.poll(() => modal.evaluate(element => getComputedStyle(element).maxHeight)).toBe('none');
   await expect.poll(() => modal.evaluate(element => getComputedStyle(element).overflowY)).toBe('visible');
-  await expect.poll(() => history.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto');
-  await expect.poll(() => history.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
-  await history.evaluate(element => { element.scrollTop = element.scrollHeight; });
-  await expect.poll(() => history.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
+  await expect.poll(() => history.evaluate(element => getComputedStyle(element).overflowY)).toBe('visible');
+  await expect.poll(() => overlay.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
+  await overlay.evaluate(element => { element.scrollTop = element.scrollHeight; });
+  await expect.poll(() => overlay.evaluate(element => element.scrollTop)).toBeGreaterThan(0);
 });
