@@ -30,7 +30,7 @@ test('application exposes an accessible install action and handles installed sta
   assert.match(app, /Adicionar à Tela de Início/);
 });
 
-test('iPhone standalone mode reserves the safe area and notices do not dim the whole app', () => {
+test('iPhone standalone mode reserves the safe area and notices do not dim the whole app', async () => {
   const styles = await readFile(new URL('../src/style.css', import.meta.url), 'utf8');
   assert.match(styles, /@media\s*\(display-mode:\s*standalone\)/);
   assert.match(styles, /env\(safe-area-inset-top\)/);
