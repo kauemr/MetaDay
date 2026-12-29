@@ -266,7 +266,11 @@ test('central de suporte mantém rolagem vertical no modal e no histórico de ch
   const modal = page.locator('.support-modal');
   const history = page.locator('.support-history');
   await expect(modal).toBeVisible();
-  await expect.poll(() => modal.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto');
+  const overlay = page.locator('.support-overlay');
+  await expect.poll(() => overlay.evaluate(element => getComputedStyle(element).backdropFilter)).toBe('none');
+  await expect.poll(() => overlay.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto');
+  await expect.poll(() => modal.evaluate(element => getComputedStyle(element).maxHeight)).toBe('none');
+  await expect.poll(() => modal.evaluate(element => getComputedStyle(element).overflowY)).toBe('visible');
   await expect.poll(() => history.evaluate(element => getComputedStyle(element).overflowY)).toBe('auto');
   await expect.poll(() => history.evaluate(element => element.scrollHeight > element.clientHeight)).toBe(true);
   await history.evaluate(element => { element.scrollTop = element.scrollHeight; });
