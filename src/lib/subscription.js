@@ -1,5 +1,6 @@
 export function hasPremiumAccess(profile, now = Date.now()) {
   if (!profile || profile.plan !== 'premium') return false;
+  if (profile.premium_access_override === true) return true;
 
   const activeUntil = Date.parse(profile.subscription_period_end || '');
   if (
