@@ -68,3 +68,11 @@ test('rejects malformed expiry timestamps without throwing', () => {
     subscription_period_end: 'not-a-date'
   }, NOW), false);
 });
+
+test('keeps access for three days after period end even before provider status sync', () => {
+  assert.equal(hasPremiumAccess({
+    plan: 'premium',
+    subscription_status: 'active',
+    subscription_period_end: '2026-12-27T12:00:00.000Z'
+  }, NOW), true);
+});
