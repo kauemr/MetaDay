@@ -3618,3 +3618,46 @@ body::after{
     padding-top:12px;
   }
 }
+
+/* Support: use one scroll container for the whole dialog.
+   This avoids nested-scroll traps on iOS Safari and short desktop viewports. */
+.modal-overlay.account-overlay.support-overlay{
+  display:block;
+  overflow-x:hidden;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+  touch-action:pan-y;
+  padding: max(12px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom));
+}
+.modal-overlay.account-overlay.support-overlay .support-modal{
+  width:min(100%,490px);
+  max-width:100%;
+  height:auto;
+  min-height:calc(100dvh - max(12px, env(safe-area-inset-top)) - max(12px, env(safe-area-inset-bottom)) - 24px);
+  max-height:none!important;
+  margin:0 auto;
+  overflow:visible!important;
+  padding:22px 24px;
+}
+.modal-overlay.account-overlay.support-overlay .support-history{
+  max-height:none!important;
+  overflow:visible!important;
+  padding-right:0;
+}
+.modal-overlay.account-overlay.support-overlay .support-history-heading{
+  position:static;
+  padding:0;
+  background:transparent;
+}
+@media(max-width:700px){
+  .modal-overlay.account-overlay.support-overlay{padding:10px 10px max(10px, env(safe-area-inset-bottom))}
+  .modal-overlay.account-overlay.support-overlay .support-modal{
+    min-height:calc(100dvh - 10px - max(10px, env(safe-area-inset-bottom)));
+    padding:18px 16px;
+    border-radius:18px;
+  }
+  .modal-overlay.account-overlay.support-overlay .support-intro{margin-bottom:12px;line-height:1.5}
+  .modal-overlay.account-overlay.support-overlay .support-form{gap:10px}
+  .modal-overlay.account-overlay.support-overlay .support-history{margin-top:16px;padding-top:12px}
+}
