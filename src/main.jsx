@@ -1329,8 +1329,8 @@ function App() {
         <div className="logout-actions"><button className="secondary" onClick={()=>setLogoutConfirm(false)}>Cancelar</button><button className="primary" onClick={confirmLogout}>Sim, sair</button></div>
       </section>
     </div>}
-    {profileOpen && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false)}}>
-      <section className="account-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+    {profileOpen && <div className="modal-overlay account-overlay account-workspace-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setProfileOpen(false)}}>
+      <section className="account-modal account-workspace-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
         <button className="modal-close" onClick={()=>setProfileOpen(false)} aria-label="Fechar">×</button>
         <div className="account-modal-heading"><span className="account-avatar"><UserRound size={23}/></span><div><p className="eyebrow">CONFIGURAÇÕES</p><h2 id="account-title">Minha conta</h2></div></div>
         <div className="account-summary"><div><span>PLANO ATUAL</span><strong className={plan==='premium'?'account-premium':''}>{plan==='premium'?'Premium':'Free'}</strong></div><div><span>E-MAIL CADASTRADO</span><strong className="account-email">{user?.email || 'Não disponível'}</strong></div></div>
@@ -1559,7 +1559,7 @@ function App() {
       {calendarHabit && <section className="calendar-day-details" aria-live="polite"><div className="calendar-day-details-heading"><div><p className="eyebrow">DETALHES DO DIA</p><h3>{selectedDayLabel}</h3></div><strong>{selectedDayHabits.filter(habit=>habit.completedOnSelectedDay).length}/{selectedDayHabits.length}</strong></div>{selectedDayHabits.length ? <div className="calendar-day-habit-list">{selectedDayHabits.map(habit=><div className="calendar-day-habit" key={habit.id}><span className={habit.completedOnSelectedDay?'calendar-day-status done':'calendar-day-status'}>{habit.completedOnSelectedDay?'✓':'–'}</span><span>{habit.title}</span><small>{habit.completedOnSelectedDay?'Concluído':'Pendente'}</small></div>)}</div> : <p className="empty">Nenhum hábito cadastrado para mostrar.</p>}</section>}
     </div>
     <div className="panel focus-panel"><div className="focus-orb"><CalendarDays size={28}/></div><p className="eyebrow">UM DIA DE CADA VEZ</p><h2>Progresso é continuar.</h2><p className="muted">Marque seus hábitos, acompanhe suas metas e construa uma rotina que faça sentido para você.</p></div></section>
-    {supportOpen && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSupportOpen(false)}}>
+    {supportOpen && <div className="modal-overlay account-overlay support-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setSupportOpen(false)}}>
       <section className="account-modal support-modal" role="dialog" aria-modal="true" aria-labelledby="support-title">
         <button className="modal-close" onClick={()=>setSupportOpen(false)} aria-label="Fechar">×</button>
         <div className="account-modal-heading"><span className="account-avatar"><LifeBuoy size={23}/></span><div><p className="eyebrow">CENTRAL DE AJUDA</p><h2 id="support-title">Suporte MetaDay</h2></div></div>
