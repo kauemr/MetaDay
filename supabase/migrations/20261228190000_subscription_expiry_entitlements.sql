@@ -100,3 +100,24 @@ comment on column public.profiles.grace_period_end is
   'Fim da tolerância temporária para pagamento atrasado; preenchido somente por integração confiável no servidor.';
 comment on column public.profiles.last_payment_event_id is
   'Identificador do último evento de cobrança processado para idempotência futura.';
+
+create or replace function public.enforce_metaday_premium_water_reminder()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, private
+as $$
+begin
+  if new.reminder_enabled and not private.metaday_has_premium_access(new.user_id) then
+    raise exception 'O lembrete inteligente de água é exclusivo do MetaDay Premium.'
+      using errcode = 'P0001';
+  end if;
+  return new;
+end;
+$$;
+
+drop trigger if exists metaday_premium_water_reminder on public.water_preferences;
+create trigger metaday_premium_water_reminder
+before insert or update of reminder_enabled on public.water_preferences
+for each row
+execute procedure public.enforce_metaday_premium_water_reminder();
