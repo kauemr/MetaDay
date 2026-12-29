@@ -141,6 +141,22 @@ function App() {
   }
 
   useEffect(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    if (!menuOpen) {
+      root.classList.remove('metaday-menu-open');
+      body.classList.remove('metaday-menu-open');
+      return;
+    }
+    root.classList.add('metaday-menu-open');
+    body.classList.add('metaday-menu-open');
+    return () => {
+      root.classList.remove('metaday-menu-open');
+      body.classList.remove('metaday-menu-open');
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     const handleOnline = () => setConnectionRefresh(value => value + 1);
     window.addEventListener('online', handleOnline);
     return () => window.removeEventListener('online', handleOnline);
