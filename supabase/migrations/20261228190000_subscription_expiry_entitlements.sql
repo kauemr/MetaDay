@@ -72,7 +72,7 @@ begin
   end if;
   return new;
 end;
-$;
+$$;
 
 drop trigger if exists protect_premium_access_override on public.profiles;
 create trigger protect_premium_access_override
