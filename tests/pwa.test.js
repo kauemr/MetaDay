@@ -29,3 +29,13 @@ test('application exposes an accessible install action and handles installed sta
   assert.match(app, /aria-label="Instalar aplicativo MetaDay"/);
   assert.match(app, /Adicionar à Tela de Início/);
 });
+
+test('iPhone standalone mode reserves the safe area and notices do not dim the whole app', () => {
+  const styles = await readFile(new URL('../src/style.css', import.meta.url), 'utf8');
+  assert.match(styles, /@media\s*\(display-mode:\s*standalone\)/);
+  assert.match(styles, /env\(safe-area-inset-top\)/);
+  assert.match(styles, /\.notice-overlay\s*\{[\s\S]*?background:\s*transparent/);
+  assert.match(styles, /\.notice-overlay\s*\{[\s\S]*?pointer-events:\s*none/);
+  assert.match(app, /className="notice-overlay"/);
+  assert.match(app, /className="notice-modal notice-toast" role="status"/);
+});
