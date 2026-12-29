@@ -111,7 +111,7 @@ Deno.serve(async (req: Request) => {
 
     const { data: premiumProfiles, error: premiumProfilesError } = await admin
       .from("profiles")
-      .select("user_id, plan, subscription_status, subscription_period_end, grace_period_end")
+      .select("user_id, plan, subscription_status, subscription_period_end, grace_period_end, premium_access_override")
       .eq("plan", "premium");
     if (premiumProfilesError) throw premiumProfilesError;
     const premiumUserIds = new Set((premiumProfiles || [])
