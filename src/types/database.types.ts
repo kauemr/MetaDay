@@ -285,6 +285,11 @@ export type Database = {
           is_admin?: boolean
           plan?: string
           subscription_status?: string
+          subscription_period_end?: string | null
+          grace_period_end?: string | null
+          payment_provider?: string | null
+          provider_subscription_id?: string | null
+          last_payment_event_id?: string | null
           updated_at?: string
           user_id?: string
         }
