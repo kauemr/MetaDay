@@ -39,3 +39,20 @@ test('iPhone standalone mode reserves the safe area and notices do not dim the w
   assert.match(app, /className="notice-overlay"/);
   assert.match(app, /className="notice-modal notice-toast" role="status"/);
 });
+
+
+test('notification success uses a shared non-blocking notice on every platform', () => {
+  assert.match(app, /setNotice\('Notificações ativadas neste dispositivo/);
+  assert.match(app, /className="notice-overlay"/);
+  assert.match(app, /className="notice-modal notice-toast" role="status"/);
+  assert.doesNotMatch(app, /notice && <div className="modal-overlay"/);
+});
+
+test('navigation drawer locks background scrolling and contains its own scroll area', async () => {
+  const styles = await readFile(new URL('../src/style.css', import.meta.url), 'utf8');
+  assert.match(app, /root\.classList\.add\('metaday-menu-open'\)/);
+  assert.match(app, /body\.classList\.add\('metaday-menu-open'\)/);
+  assert.match(app, /\}, \[menuOpen\]\)/);
+  assert.match(styles, /html\.metaday-menu-open,[\s\S]*?body\.metaday-menu-open\s*\{[\s\S]*?overflow:\s*hidden/);
+  assert.match(styles, /\.navigation-drawer\s*\{[\s\S]*?height:\s*100dvh[\s\S]*?overflow-y:\s*auto[\s\S]*?overscroll-behavior-y:\s*contain/);
+});
