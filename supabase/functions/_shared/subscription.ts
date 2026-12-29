@@ -20,7 +20,7 @@ export function hasPremiumAccess(
 
   const graceUntil = Date.parse(
     profile.grace_period_end ||
-    (profile.subscription_period_end ? new Date(paidUntil + 3 * 24 * 60 * 60 * 1000).toISOString() : ""),
+    (Number.isFinite(paidUntil) ? new Date(paidUntil + 3 * 24 * 60 * 60 * 1000).toISOString() : ""),
   );
   return profile.subscription_status === "past_due"
     && Number.isFinite(graceUntil)
