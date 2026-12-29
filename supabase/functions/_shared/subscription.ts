@@ -22,7 +22,7 @@ export function hasPremiumAccess(
     profile.grace_period_end ||
     (Number.isFinite(paidUntil) ? new Date(paidUntil + 3 * 24 * 60 * 60 * 1000).toISOString() : ""),
   );
-  return profile.subscription_status === "past_due"
+  return ["active", "past_due"].includes(profile.subscription_status || "")
     && Number.isFinite(graceUntil)
     && graceUntil > now;
 }
