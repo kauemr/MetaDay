@@ -3832,3 +3832,107 @@ body::after{
   .pwa-install-card>button{min-height:34px;padding:7px 10px}
 }
 @media(prefers-reduced-motion:reduce){.pwa-install-card>button{transition:none}}
+
+
+/* iPhone home-screen app: keep the app header below the translucent status area. */
+@media (display-mode: standalone) {
+  .app-shell {
+    padding-top: max(12px, env(safe-area-inset-top)) !important;
+  }
+}
+
+/* Notices are compact overlays, not full-screen modal backdrops. */
+.notice-overlay {
+  position: fixed;
+  z-index: 1300;
+  inset: 0;
+  display: block;
+  padding: max(12px, env(safe-area-inset-top)) 14px 14px;
+  background: transparent;
+  pointer-events: none;
+}
+.notice-overlay .notice-toast {
+  width: min(100%, 440px);
+  max-height: calc(100dvh - max(12px, env(safe-area-inset-top)) - 20px);
+  margin: 0 auto;
+  padding: 22px 24px 18px;
+  overflow-y: auto;
+  border-color: rgba(216,187,125,.3);
+  background: linear-gradient(145deg, #1b1a17, #11110f);
+  box-shadow: 0 18px 55px rgba(0,0,0,.42);
+  text-align: left;
+  pointer-events: auto;
+  animation: noticeToastIn .22s ease-out;
+}
+.notice-overlay .notice-toast .modal-icon {
+  width: 42px;
+  height: 42px;
+  margin: 0 0 12px;
+  border-color: rgba(216,187,125,.3);
+  background: rgba(216,187,125,.1);
+  color: #dfc58f;
+  box-shadow: none;
+}
+.notice-overlay .notice-toast .eyebrow {
+  color: #cbb17b;
+}
+.notice-overlay .notice-toast h2 {
+  padding-right: 28px;
+  color: #f0e7d5;
+  font-size: 18px;
+}
+.notice-overlay .notice-toast .modal-message {
+  margin: 0 0 14px;
+  color: #b9b1a3;
+  text-align: left;
+}
+.notice-overlay .notice-toast .modal-close {
+  border-color: rgba(216,187,125,.2);
+  background: rgba(255,255,255,.045);
+  color: #d4c8b2;
+}
+.notice-overlay .notice-toast .modal-action {
+  width: auto;
+  min-width: 112px;
+  min-height: 38px;
+  padding: 8px 18px;
+}
+@keyframes noticeToastIn {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@media(max-width:480px) {
+  .notice-overlay { padding-right: 12px; padding-left: 12px; }
+  .notice-overlay .notice-toast { padding: 20px 18px 16px; border-radius: 16px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .notice-overlay .notice-toast { animation: none; }
+}
+
+
+/* Keep the page behind the navigation drawer stationary on desktop and touch devices. */
+html.metaday-menu-open,
+body.metaday-menu-open {
+  overflow: hidden !important;
+  overscroll-behavior: none;
+}
+.navigation-drawer {
+  height: 100vh;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior-y: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+  box-sizing: border-box;
+}
+.navigation-drawer > .drawer-heading,
+.navigation-drawer > .drawer-account-info,
+.navigation-drawer > .drawer-footer {
+  flex-shrink: 0;
+}
+.navigation-drawer > .drawer-links {
+  flex: 0 0 auto;
+  min-height: min-content;
+}

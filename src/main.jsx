@@ -141,6 +141,22 @@ function App() {
   }
 
   useEffect(() => {
+    const root = document.documentElement;
+    const body = document.body;
+    if (!menuOpen) {
+      root.classList.remove('metaday-menu-open');
+      body.classList.remove('metaday-menu-open');
+      return;
+    }
+    root.classList.add('metaday-menu-open');
+    body.classList.add('metaday-menu-open');
+    return () => {
+      root.classList.remove('metaday-menu-open');
+      body.classList.remove('metaday-menu-open');
+    };
+  }, [menuOpen]);
+
+  useEffect(() => {
     const handleOnline = () => setConnectionRefresh(value => value + 1);
     window.addEventListener('online', handleOnline);
     return () => window.removeEventListener('online', handleOnline);
@@ -1361,8 +1377,8 @@ function App() {
         </div>
       )}
     </section>
-    {notice && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setNotice('')}}>
-      <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+    {notice && <div className="notice-overlay">
+      <section className="notice-modal notice-toast" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="notice-title">
         <button className="modal-close" onClick={()=>setNotice('')} aria-label="Fechar">×</button>
         <div className="modal-icon"><Info size={25}/></div>
         <p className="eyebrow">{notice.toLowerCase().includes('limite do plano gratuito') ? 'DESBLOQUEIE MAIS POSSIBILIDADES' : 'AVISO DO METADAY'}</p>
