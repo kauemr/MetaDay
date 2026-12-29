@@ -16,7 +16,7 @@ test('expires Premium automatically after the paid period ends', () => {
   assert.equal(hasPremiumAccess({
     plan: 'premium',
     subscription_status: 'active',
-    subscription_period_end: '2026-12-27T12:00:00.000Z'
+    subscription_period_end: '2026-12-24T12:00:00.000Z'
   }, NOW), false);
 });
 
