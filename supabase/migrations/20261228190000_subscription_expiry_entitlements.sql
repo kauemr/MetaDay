@@ -7,7 +7,13 @@ alter table public.profiles
   add column if not exists provider_subscription_id text,
   add column if not exists last_payment_event_id text,
   add column if not exists premium_access_override boolean not null default false;
-  add column if not exists premium_access_override boolean not null default false;
+
+-- Preserve the single existing manually granted Premium account without assigning it a fake billing date.
+update public.profiles
+set premium_access_override = true
+where plan = 'premium'
+  and subscription_status = 'active'
+  and subscription_period_end is null;
 
 alter table public.profiles
   add constraint profiles_payment_provider_check
@@ -54,7 +60,7 @@ returns trigger
 language plpgsql
 security definer
 set search_path = ''
-as $
+as $$
 begin
   if auth.uid() is not null and new.premium_access_override is distinct from old.premium_access_override then
     raise exception 'Este campo só pode ser alterado por uma operação administrativa segura.'
@@ -62,28 +68,7 @@ begin
   end if;
   return new;
 end;
-$;
-
-drop trigger if exists protect_premium_access_override on public.profiles;
-create trigger protect_premium_access_override
-before update of premium_access_override on public.profiles
-for each row execute procedure public.protect_premium_access_override();
-
--- Prevent users from granting themselves the permanent Premium override.
-create or replace function public.protect_premium_access_override()
-returns trigger
-language plpgsql
-security definer
-set search_path = ''
-as $
-begin
-  if auth.uid() is not null and new.premium_access_override is distinct from old.premium_access_override then
-    raise exception 'Este campo só pode ser alterado por uma operação administrativa segura.'
-      using errcode = '42501';
-  end if;
-  return new;
-end;
-$;
+$$;
 
 drop trigger if exists protect_premium_access_override on public.profiles;
 create trigger protect_premium_access_override
