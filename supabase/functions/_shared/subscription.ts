@@ -3,6 +3,7 @@ export type SubscriptionProfile = {
   subscription_status?: string | null;
   subscription_period_end?: string | null;
   grace_period_end?: string | null;
+  premium_access_override?: boolean | null;
 };
 
 export function hasPremiumAccess(
@@ -10,6 +11,7 @@ export function hasPremiumAccess(
   now = Date.now(),
 ): boolean {
   if (!profile || profile.plan !== "premium") return false;
+  if (profile.premium_access_override === true) return true;
 
   const paidUntil = Date.parse(profile.subscription_period_end || "");
   if (
