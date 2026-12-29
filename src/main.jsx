@@ -105,6 +105,41 @@ function App() {
   const [supportSuccess, setSupportSuccess] = useState('');
   const [supportReplies, setSupportReplies] = useState({});
 
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [installHelpOpen, setInstallHelpOpen] = useState(false);
+  const [appInstalled, setAppInstalled] = useState(() =>
+    window.matchMedia?.('(display-mode: standalone)').matches || window.navigator.standalone === true
+  );
+
+  useEffect(() => {
+    const handleBeforeInstall = event => {
+      event.preventDefault();
+      setInstallPrompt(event);
+    };
+    const handleInstalled = () => {
+      setAppInstalled(true);
+      setInstallPrompt(null);
+      setInstallHelpOpen(false);
+    };
+    window.addEventListener('beforeinstallprompt', handleBeforeInstall);
+    window.addEventListener('appinstalled', handleInstalled);
+    return () => {
+      window.removeEventListener('beforeinstallprompt', handleBeforeInstall);
+      window.removeEventListener('appinstalled', handleInstalled);
+    };
+  }, []);
+
+  async function installMetaDay() {
+    if (!installPrompt) {
+      setInstallHelpOpen(open => !open);
+      return;
+    }
+    await installPrompt.prompt();
+    const choice = await installPrompt.userChoice;
+    if (choice?.outcome === 'accepted') setInstallHelpOpen(false);
+    setInstallPrompt(null);
+  }
+
   useEffect(() => {
     const handleOnline = () => setConnectionRefresh(value => value + 1);
     window.addEventListener('online', handleOnline);
@@ -1223,6 +1258,14 @@ function App() {
 
   return <main className={`app-shell page-${activePage}`}>
     
+    {!appInstalled && <section className="pwa-install-card" aria-label="Instalar aplicativo MetaDay">
+      <div className="pwa-install-copy">
+        <strong>Leve o MetaDay com você</strong>
+        <span>Instale no celular para abrir como aplicativo.</span>
+        {installHelpOpen && <p className="pwa-install-help">No iPhone: abra este site no Safari, toque em Compartilhar e escolha “Adicionar à Tela de Início”. No Android: use “Instalar aplicativo” no menu do navegador.</p>}
+      </div>
+      <button type="button" onClick={installMetaDay}>{installPrompt ? 'Instalar' : installHelpOpen ? 'Fechar' : 'Como instalar'}</button>
+    </section>}
     <header className="topbar"><a className="brand" href="#" onClick={e=>{e.preventDefault();navigatePage('home')}}><span className="brand-mark" aria-hidden="true">M</span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Seções do aplicativo">{[{id:'home',label:'Início'},{id:'day',label:'Meu dia'},{id:'habits',label:'Hábitos'},{id:'goals',label:'Metas'},{id:'wellbeing',label:'Bem-estar'},{id:'routines',label:'Rotinas'},{id:'evolution',label:'Evolução'},{id:'premium',label:'Premium'}].filter(page=>mode==='cloud'||!['wellbeing','premium'].includes(page.id)).map(page=><button type="button" key={page.id} className={activePage===page.id?'active':''} aria-current={activePage===page.id?'page':undefined} onClick={()=>navigatePage(page.id)}>{page.label}</button>)}</nav><button type="button" className="menu-toggle" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={()=>setMenuOpen(open=>!open)}>{menuOpen?<X size={21}/>:<Menu size={21}/>}</button></header>
     {menuOpen && <><button className="menu-backdrop" aria-label="Fechar menu" onClick={()=>setMenuOpen(false)}></button><aside className="navigation-drawer" aria-label="Menu principal"><div className="drawer-heading"><div><p className="eyebrow">METADAY</p><h2>Navegação</h2></div><button className="drawer-close" onClick={()=>setMenuOpen(false)} aria-label="Fechar menu"><X size={19}/></button></div><div className="drawer-account-info"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Crown size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span></div><nav className="drawer-links"><button onClick={()=>navigatePage('home')}><Activity size={17}/> Visão geral</button><button onClick={()=>navigatePage('day')}><CalendarDays size={17}/> Meu dia</button><button onClick={()=>navigatePage('habits')}><Check size={17}/> Hábitos</button><button onClick={()=>navigatePage('goals')}><Target size={17}/> Metas</button>{mode==='cloud'&&<button onClick={()=>navigatePage('wellbeing')}><Droplets size={17}/> Bem-estar</button>}<button onClick={()=>navigatePage('routines')}><Sunrise size={17}/> Rotinas</button><button onClick={()=>navigatePage('evolution')}><TrendingUp size={17}/> Evolução</button>{mode==='cloud'&&<button onClick={()=>navigatePage('premium')}><Crown size={17}/> MetaDay Premium</button>}{mode==='cloud'&&<button onClick={()=>{setMenuOpen(false);setSupportOpen(true);setSupportSuccess('');loadSupportTickets()}}><LifeBuoy size={17}/> Suporte</button>}{isAdmin&&<button onClick={()=>{setMenuOpen(false);setAdminPanelOpen(open=>!open)}}><ShieldCheck size={17}/> Administração</button>}{mode==='cloud'&&<button onClick={()=>{setMenuOpen(false);openProfile()}}><UserRound size={17}/> Minha conta</button>}{mode==='cloud'&&<button onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}><Activity size={17}/>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button>}{mode==='demo'&&supabase&&<button onClick={()=>{setMenuOpen(false);exitDemo()}}><UserRound size={17}/> Entrar em outra conta</button>}{mode==='cloud'&&<button onClick={()=>{setMenuOpen(false);logout()}}><LogOut size={17}/> Sair da conta</button>}</nav><div className="drawer-footer"><span>{user?.email || 'Modo demonstração'}</span></div></aside></>}
     {isAdmin && adminPanelOpen && <section className="admin-panel" aria-label="Painel administrativo">

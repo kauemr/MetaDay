@@ -3807,3 +3807,28 @@ body::after{
   }
   .modal-overlay.account-workspace-overlay .account-summary{grid-template-columns:1fr}
 }
+
+
+/* PWA install prompt: compact, accessible and consistent with MetaDay branding. */
+.pwa-install-card{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;
+  margin:0 auto 14px;padding:12px 15px;max-width:1240px;
+  border:1px solid rgba(216,187,125,.22);border-radius:12px;
+  background:linear-gradient(120deg,rgba(216,187,125,.085),rgba(255,255,255,.018));
+}
+.pwa-install-copy{display:grid;gap:4px;min-width:0}
+.pwa-install-copy strong{color:#e8d7b1;font-size:12px;font-weight:750}
+.pwa-install-copy>span,.pwa-install-help{color:#a69d8d;font-size:10px;line-height:1.5}
+.pwa-install-help{margin:4px 0 0;max-width:560px}
+.pwa-install-card>button{
+  flex:0 0 auto;min-height:36px;padding:8px 13px;
+  border:1px solid #b69a62;border-radius:8px;
+  background:linear-gradient(135deg,#d8bd82,#b8995e);color:#211d14;
+  font-size:10px;font-weight:800;cursor:pointer
+}
+.pwa-install-card>button:hover{filter:brightness(1.06)}
+@media(max-width:640px){
+  .pwa-install-card{align-items:flex-start;margin:0 12px 12px;padding:11px 12px}
+  .pwa-install-card>button{min-height:34px;padding:7px 10px}
+}
+@media(prefers-reduced-motion:reduce){.pwa-install-card>button{transition:none}}
