@@ -138,3 +138,37 @@ button,a,input,select,textarea,[tabindex]{-webkit-tap-highlight-color:transparen
   :where(button,a,input,select,textarea,[tabindex]):focus-visible{outline:2px solid Highlight!important}
   .app-shell .panel,.app-shell .stat-card,.app-shell .item,.app-shell .routine-card{border:1px solid CanvasText!important}
 }
+
+/* Task planning: a focused composer, clear filters, and readable task rows. */
+.app-shell .task-hub{min-width:0}
+.app-shell .task-hub-heading{align-items:flex-start;gap:18px}
+.app-shell .task-hub-heading h3{font-size:clamp(18px,1.7vw,22px);letter-spacing:-.4px}
+.app-shell .task-hub-heading p:not(.eyebrow){font-size:13px;line-height:1.55;color:var(--md-muted)}
+.app-shell .task-hub-total{border:1px solid var(--md-border-soft);border-radius:12px;background:var(--md-surface-muted)}
+.app-shell .task-hub-total strong{font-variant-numeric:tabular-nums;color:var(--md-accent-strong)}
+.app-shell .task-compose{border:1px solid var(--md-border-soft);border-radius:13px;background:var(--md-surface)!important;box-shadow:none!important}
+.app-shell .task-compose-main input,.app-shell .task-compose-details input,.app-shell .task-compose-details select,.app-shell .task-edit-form input,.app-shell .task-edit-form select{
+  min-height:44px;border-radius:9px!important;background:#14130f!important;color:var(--md-text)!important;
+}
+.app-shell .task-compose-tools button,.app-shell .task-filter-tabs button,.app-shell .daily-review-toggle{min-height:44px}
+.app-shell .task-filter-tabs{gap:5px}
+.app-shell .task-filter-tabs button{padding:8px 12px;border-radius:9px;color:var(--md-text-soft)}
+.app-shell .task-filter-tabs button.active{border-color:rgba(197,168,117,.32)!important;background:var(--md-accent-wash)!important;color:var(--md-accent-strong)!important}
+.app-shell .task-filter-tabs button span{min-width:20px;min-height:20px;display:inline-grid;place-items:center;border-radius:10px;background:rgba(197,168,117,.12);color:var(--md-accent-strong)}
+.app-shell .task-card{border:1px solid var(--md-border-soft)!important;border-radius:11px!important;background:var(--md-surface-muted)!important;box-shadow:none!important}
+.app-shell .task-card:hover{border-color:var(--md-border)!important;background:var(--md-surface-raised)!important;transform:none!important}
+.app-shell .task-card-content strong{color:var(--md-text);line-height:1.4}
+.app-shell .task-card-meta{color:var(--md-muted)}
+.app-shell .task-check-button,.app-shell .task-card-actions button{min-width:44px;min-height:44px}
+.app-shell .daily-review-card{border:1px solid var(--md-border-soft);border-radius:14px;background:var(--md-surface)!important;box-shadow:none!important}
+.app-shell .daily-review-heading h4{color:var(--md-text)}
+.app-shell .daily-review-heading p{color:var(--md-muted);line-height:1.55}
+.app-shell .daily-review-toggle{border:1px solid var(--md-border)!important;border-radius:9px;background:transparent;color:var(--md-text-soft)}
+.app-shell .daily-review-toggle:hover{border-color:rgba(197,168,117,.45)!important;background:var(--md-accent-wash);color:var(--md-accent-strong)}
+@media(max-width:760px){
+  .app-shell .task-hub-toolbar{align-items:stretch;gap:10px}
+  .app-shell .task-filter-tabs{display:flex;overflow-x:auto;max-width:100%;padding:2px 1px 5px;scrollbar-width:thin}
+  .app-shell .task-filter-tabs button{flex:0 0 auto;white-space:nowrap}
+  .app-shell .task-hub-storage{font-size:11px}
+  .app-shell .task-card{gap:8px;padding:10px}
+}
