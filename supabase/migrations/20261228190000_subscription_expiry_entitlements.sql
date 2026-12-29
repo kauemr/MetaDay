@@ -35,7 +35,7 @@ as $$
           and p.subscription_period_end is not null
           and p.subscription_period_end > pg_catalog.now())
         or
-        (p.subscription_status = 'past_due'
+        (p.subscription_status in ('active', 'past_due')
           and coalesce(p.grace_period_end, p.subscription_period_end + interval '3 days') > pg_catalog.now())
       )
   );
