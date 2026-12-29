@@ -1,0 +1,246 @@
+/* MetaDay HIG adaptation
+   Web implementation of selected Apple HIG principles.
+   Brand remains charcoal + warm gold; native Apple APIs and assets are not copied. */
+:root{
+  --md-canvas:#11100e;
+  --md-layer-1:#181714;
+  --md-layer-2:#201e19;
+  --md-layer-control:rgba(27,25,21,.94);
+  --md-line:rgba(225,211,184,.13);
+  --md-line-strong:rgba(225,211,184,.24);
+  --md-ink:#f0ece3;
+  --md-ink-secondary:#c8c1b5;
+  --md-ink-tertiary:#a39b8e;
+  --md-gold:#c5a875;
+  --md-gold-bright:#e0c99e;
+  --md-focus:rgba(224,201,158,.72);
+  --md-control-radius:10px;
+  --md-surface-radius:15px;
+  --md-motion:cubic-bezier(.2,.7,.2,1);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  color:var(--md-ink);
+  font-synthesis:none;
+  text-rendering:optimizeLegibility;
+}
+html,body,#root{background:var(--md-canvas)}
+body{color:var(--md-ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+button,input,select,textarea{font:inherit}
+.app-shell{width:min(100%,1280px);max-width:1280px}
+.app-shell>.topbar{
+  background:rgba(17,16,14,.92)!important;
+  border-bottom:1px solid var(--md-line);
+  backdrop-filter:blur(18px) saturate(135%);
+  -webkit-backdrop-filter:blur(18px) saturate(135%);
+}
+.brand{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-weight:650;letter-spacing:-.55px}
+.brand-mark{border-radius:11px}
+.quick-nav{gap:3px}
+.app-shell .quick-nav button{
+  min-height:44px;
+  padding:9px 12px;
+  border-radius:9px;
+  font-size:13px;
+  font-weight:550;
+}
+.app-shell .quick-nav button.active{
+  background:rgba(197,168,117,.12)!important;
+  border-color:rgba(197,168,117,.24);
+}
+.welcome{gap:clamp(24px,4vw,52px)}
+.welcome-title{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-weight:620;
+  letter-spacing:-2px;
+  line-height:1.04;
+}
+.welcome-title .welcome-title-accent{
+  font-family:"Instrument Serif",Georgia,serif;
+  font-weight:400;
+  letter-spacing:-.8px;
+}
+.welcome .muted{color:var(--md-ink-tertiary)!important}
+.welcome-product-preview{
+  background:linear-gradient(145deg,#201e19,#181714)!important;
+  border:1px solid var(--md-line-strong);
+  border-radius:var(--md-surface-radius);
+  box-shadow:0 16px 38px rgba(0,0,0,.18),inset 0 1px rgba(255,255,255,.035);
+}
+.stats-grid{gap:12px}
+.stat-card,.panel{
+  border:1px solid var(--md-line);
+  border-radius:var(--md-surface-radius);
+  background:var(--md-layer-1)!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  transition:border-color .18s var(--md-motion),background .18s var(--md-motion)!important;
+}
+.stat-card{padding:19px}
+.panel{padding:clamp(18px,2vw,24px)}
+.stat-card:hover,.panel:hover{
+  border-color:var(--md-line-strong);
+  background:#1d1b17!important;
+  box-shadow:none!important;
+  transform:none!important;
+}
+.panel-heading{align-items:center;margin-bottom:19px}
+.panel-heading h2,.focus-panel h2{
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  font-size:19px;
+  font-weight:650;
+  letter-spacing:-.45px;
+}
+.panel-heading .eyebrow,.eyebrow{letter-spacing:1.15px}
+.item-list{gap:8px}
+.item{
+  min-height:54px;
+  padding:7px 9px 7px 12px;
+  border:1px solid var(--md-line);
+  border-radius:11px;
+  background:#1c1a16!important;
+  transition:border-color .16s var(--md-motion),background .16s var(--md-motion)!important;
+}
+.item:hover{border-color:var(--md-line-strong);background:#211f1a!important;transform:none!important}
+.item>span{font-size:14px;line-height:1.4}
+.check{width:25px;height:25px;flex:0 0 25px;border-radius:8px}
+.icon-button{
+  min-width:40px;
+  min-height:40px;
+  border-radius:9px;
+  color:var(--md-ink-tertiary);
+}
+.icon-button:hover{background:rgba(255,255,255,.055);color:var(--md-gold-bright)}
+.primary,.task-add-button,.welcome-action-primary{
+  min-height:44px;
+  border-radius:10px!important;
+  font-size:13px;
+  font-weight:650;
+  transition:background .16s var(--md-motion),border-color .16s var(--md-motion),opacity .16s var(--md-motion)!important;
+}
+.primary:hover:not(:disabled),.task-add-button:hover:not(:disabled),.welcome-action-primary:hover{
+  transform:none!important;
+  filter:brightness(1.045);
+}
+.secondary,.welcome-action-secondary{
+  min-height:44px;
+  border-radius:10px!important;
+}
+.add-form input,.auth-card input,.water-goal-form input,.item-edit-form input,
+.task-compose-main input,.task-compose-details input,.task-compose-details select,
+.task-edit-form input,.task-edit-form select,
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea{
+  min-height:44px;
+  border-radius:var(--md-control-radius);
+}
+textarea{min-height:104px;line-height:1.5}
+input:focus-visible,select:focus-visible,textarea:focus-visible,
+button:focus-visible,a:focus-visible{
+  outline:2px solid var(--md-focus)!important;
+  outline-offset:3px;
+}
+button:disabled{cursor:not-allowed}
+.empty{color:var(--md-ink-tertiary);line-height:1.55}
+.muted,.history-caption,.stat-foot,.footnote,.history-total,.task-hub-heading p{
+  color:var(--md-ink-tertiary)!important;
+}
+.count,.mode-pill{
+  border:1px solid var(--md-line);
+  background:rgba(197,168,117,.07);
+  color:var(--md-ink-secondary);
+}
+.notice-toast,.modal,.dialog,.account-modal,.onboarding-modal{
+  border:1px solid var(--md-line-strong);
+  border-radius:18px;
+  background:#1b1915;
+  box-shadow:0 22px 70px rgba(0,0,0,.42);
+}
+.modal-overlay,.account-overlay{overscroll-behavior:contain}
+.modal-close,.drawer-close{
+  min-width:40px;
+  min-height:40px;
+  border-radius:10px;
+}
+.routine-card{
+  border:1px solid var(--md-line)!important;
+  border-radius:14px!important;
+  background:#191815!important;
+  box-shadow:none!important;
+}
+.routine-card:hover{border-color:var(--md-line-strong)!important;transform:none!important}
+.routine-card-action{min-height:44px}
+.daily-plan{border-radius:16px!important}
+.daily-plan-task{border-bottom-color:var(--md-line)!important}
+.daily-plan-task button{min-height:40px}
+.calendar-day-button{min-height:42px}
+.calendar-nav-button{min-width:40px;min-height:40px;border-radius:9px}
+.water-actions button{min-height:44px;border-radius:10px}
+.support-ticket,.insight-item,.calendar-month-summary>div{
+  border-color:var(--md-line)!important;
+  border-radius:12px!important;
+  background:#1b1915!important;
+}
+.demo-note{line-height:1.55}
+footer{color:var(--md-ink-tertiary)}
+.navigation-drawer{
+  background:#191815!important;
+  border-right:1px solid var(--md-line-strong)!important;
+}
+.navigation-drawer .drawer-links button{min-height:46px}
+.menu-backdrop{background:rgba(0,0,0,.64)!important;backdrop-filter:blur(4px)}
+@media(max-width:760px){
+  .app-shell{padding-left:17px;padding-right:17px}
+  .app-shell>.topbar{
+    min-height:60px;height:60px;
+    padding-top:max(7px,env(safe-area-inset-top,0px));
+  }
+  .mobile-tabbar{
+    left:0;right:0;bottom:0;transform:none;
+    width:100%;max-width:none;
+    min-height:calc(62px + env(safe-area-inset-bottom,0px));
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:0;
+    padding:5px 8px calc(5px + env(safe-area-inset-bottom,0px));
+    border:0;
+    border-top:1px solid var(--md-line-strong);
+    border-radius:0;
+    background:rgba(24,23,20,.96);
+    box-shadow:0 -8px 28px rgba(0,0,0,.18);
+    backdrop-filter:blur(22px) saturate(145%);
+    -webkit-backdrop-filter:blur(22px) saturate(145%);
+  }
+  .mobile-tabbar .mobile-tab-item{
+    min-height:48px;
+    gap:4px;
+    border:0;
+    border-radius:10px;
+    color:#b5ad9f;
+    font-size:10px;
+    font-weight:550;
+  }
+  .mobile-tabbar .mobile-tab-item.active{
+    color:var(--md-gold-bright);
+    background:rgba(197,168,117,.10);
+    border:0;
+  }
+  .app-shell .welcome{padding-top:25px;gap:19px}
+  .app-shell .welcome-title{font-size:clamp(35px,9.2vw,47px);letter-spacing:-1.55px}
+  .app-shell .welcome-product-preview{border-radius:14px}
+  .app-shell .panel{padding:17px}
+  .app-shell .stat-card{padding:15px}
+  .app-shell .item{min-height:54px}
+  .app-shell .routine-card{padding:15px}
+  .navigation-drawer{padding-top:max(18px,env(safe-area-inset-top,0px))}
+}
+@media(max-width:380px){
+  .app-shell{padding-left:13px;padding-right:13px}
+  .mobile-tabbar .mobile-tab-item{font-size:9px}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    animation-iteration-count:1!important;
+    transition-duration:.01ms!important;
+  }
+}

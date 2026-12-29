@@ -5,6 +5,7 @@ import './style.css';
 import './design-system.css';
 import './brand-system.css';
 import './navigation-system.css';
+import './hig-design-system.css';
 import TaskHub from './components/TaskHub.jsx';
 import { resolveAuthMode } from './lib/authMode.js';
 import { supabase } from './lib/supabase.js';
