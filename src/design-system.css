@@ -1042,3 +1042,10 @@ footer span{color:var(--md-accent)}
 @media(prefers-reduced-motion:reduce){
   .notice-overlay .notice-toast{animation:none}
 }
+
+
+/* Warning feedback is distinct from errors without adding a loud alert color. */
+.notice-overlay .notice-toast-warning{border-color:rgba(197,168,117,.42)}
+.notice-overlay .notice-toast-warning::before{background:var(--md-accent)}
+.notice-overlay .notice-toast-warning .modal-icon{border-color:rgba(197,168,117,.36);background:rgba(197,168,117,.13);color:var(--md-accent-strong)}
+.notice-overlay .notice-toast-warning .eyebrow{color:var(--md-accent-strong)}

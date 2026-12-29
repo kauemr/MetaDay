@@ -68,3 +68,13 @@ test('all notification tones and inline feedback share the MetaDay visual system
   assert.match(styles, /\.task-hub-feedback/);
   assert.match(styles, /\.account-feedback/);
 });
+
+
+test('notice classifier separates warnings from errors and success states', async () => {
+  const styles = await readFile(new URL('../src/design-system.css', import.meta.url), 'utf8');
+  assert.match(app, /limite do plano gratuito\|confira\|escolha\|entre na sua conta\|exclusivo/);
+  assert.match(app, /não disponibilizou\|não permitiu\|negad/);
+  assert.match(app, /noticeTone === 'warning' \? 'Atenção'/);
+  assert.match(app, /noticeTone === 'warning' \? AlertTriangle/);
+  assert.match(styles, /\.notice-toast-warning/);
+});
