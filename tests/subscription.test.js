@@ -47,3 +47,24 @@ test('never grants Premium for Free, canceled, or inactive profiles', () => {
     { plan: 'premium', subscription_status: 'inactive', subscription_period_end: '2027-01-01T00:00:00.000Z' }
   ]) assert.equal(hasPremiumAccess(profile, NOW), false);
 });
+
+test('uses a three-day grace period after period end when no explicit grace date exists', () => {
+  assert.equal(hasPremiumAccess({
+    plan: 'premium',
+    subscription_status: 'past_due',
+    subscription_period_end: '2026-12-29T12:00:00.000Z'
+  }, NOW), true);
+  assert.equal(hasPremiumAccess({
+    plan: 'premium',
+    subscription_status: 'past_due',
+    subscription_period_end: '2026-12-20T12:00:00.000Z'
+  }, NOW), false);
+});
+
+test('rejects malformed expiry timestamps without throwing', () => {
+  assert.equal(hasPremiumAccess({
+    plan: 'premium',
+    subscription_status: 'past_due',
+    subscription_period_end: 'not-a-date'
+  }, NOW), false);
+});
