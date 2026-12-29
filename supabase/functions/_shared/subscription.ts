@@ -1,0 +1,25 @@
+export type SubscriptionProfile = {
+  plan?: string | null;
+  subscription_status?: string | null;
+  subscription_period_end?: string | null;
+  grace_period_end?: string | null;
+};
+
+export function hasPremiumAccess(
+  profile: SubscriptionProfile | null | undefined,
+  now = Date.now(),
+): boolean {
+  if (!profile || profile.plan !== "premium") return false;
+
+  const paidUntil = Date.parse(profile.subscription_period_end || "");
+  if (
+    profile.subscription_status === "active"
+    && Number.isFinite(paidUntil)
+    && paidUntil > now
+  ) return true;
+
+  const graceUntil = Date.parse(profile.grace_period_end || "");
+  return profile.subscription_status === "past_due"
+    && Number.isFinite(graceUntil)
+    && graceUntil > now;
+}
