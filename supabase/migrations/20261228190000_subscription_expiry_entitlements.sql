@@ -5,7 +5,9 @@ alter table public.profiles
   add column if not exists grace_period_end timestamptz,
   add column if not exists payment_provider text,
   add column if not exists provider_subscription_id text,
-  add column if not exists last_payment_event_id text,\n  add column if not exists premium_access_override boolean not null default false;
+  add column if not exists last_payment_event_id text,
+  add column if not exists premium_access_override boolean not null default false;
+  add column if not exists premium_access_override boolean not null default false;
 
 alter table public.profiles
   add constraint profiles_payment_provider_check
@@ -31,17 +33,62 @@ as $$
     where p.user_id = p_user_id
       and p.plan = 'premium'
       and (
-        (p.subscription_status = 'active'
-          and p.subscription_period_end is not null
-          and p.subscription_period_end > pg_catalog.now())
-        or
-        (p.subscription_status in ('active', 'past_due')
-          and coalesce(p.grace_period_end, p.subscription_period_end + interval '3 days') > pg_catalog.now())
+        p.premium_access_override is true
+        or (
+          (p.subscription_status = 'active'
+            and p.subscription_period_end is not null
+            and p.subscription_period_end > pg_catalog.now())
+          or
+          (p.subscription_status in ('active', 'past_due')
+            and coalesce(p.grace_period_end, p.subscription_period_end + interval '3 days') > pg_catalog.now())
+        )
       )
   );
 $$;
 
-revoke all on function private.metaday_has_premium_access(uuid) from public, anon, authenticated;\n\n-- Prevent users from granting themselves the permanent Premium override.\ncreate or replace function public.protect_premium_access_override()\nreturns trigger\nlanguage plpgsql\nsecurity definer\nset search_path = ''\nas $\nbegin\n  if auth.uid() is not null and new.premium_access_override is distinct from old.premium_access_override then\n    raise exception 'Este campo só pode ser alterado por uma operação administrativa segura.'\n      using errcode = '42501';\n  end if;\n  return new;\nend;\n$;\n\ndrop trigger if exists protect_premium_access_override on public.profiles;\ncreate trigger protect_premium_access_override\nbefore update of premium_access_override on public.profiles\nfor each row execute procedure public.protect_premium_access_override();
+revoke all on function private.metaday_has_premium_access(uuid) from public, anon, authenticated;
+
+-- Authenticated users cannot grant themselves permanent Premium access.
+create or replace function public.protect_premium_access_override()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if auth.uid() is not null and new.premium_access_override is distinct from old.premium_access_override then
+    raise exception 'Este campo só pode ser alterado por uma operação administrativa segura.'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_premium_access_override on public.profiles;
+create trigger protect_premium_access_override
+before update of premium_access_override on public.profiles
+for each row execute procedure public.protect_premium_access_override();
+
+-- Prevent users from granting themselves the permanent Premium override.
+create or replace function public.protect_premium_access_override()
+returns trigger
+language plpgsql
+security definer
+set search_path = ''
+as $
+begin
+  if auth.uid() is not null and new.premium_access_override is distinct from old.premium_access_override then
+    raise exception 'Este campo só pode ser alterado por uma operação administrativa segura.'
+      using errcode = '42501';
+  end if;
+  return new;
+end;
+$;
+
+drop trigger if exists protect_premium_access_override on public.profiles;
+create trigger protect_premium_access_override
+before update of premium_access_override on public.profiles
+for each row execute procedure public.protect_premium_access_override();
 
 create or replace function public.enforce_metaday_free_habit_limit()
 returns trigger
