@@ -1,5 +1,6 @@
 import { getAdminClient } from "../_shared/supabase.ts";
 import webpush from "npm:web-push@3.6.7";
+import { hasPremiumAccess } from "../_shared/subscription.ts";
 
 Deno.serve(async (req: Request) => {
   const cronSecret = Deno.env.get("METADAY_CRON_SECRET");
@@ -110,11 +111,12 @@ Deno.serve(async (req: Request) => {
 
     const { data: premiumProfiles, error: premiumProfilesError } = await admin
       .from("profiles")
-      .select("user_id")
-      .eq("plan", "premium")
-      .eq("subscription_status", "active");
+      .select("user_id, plan, subscription_status, subscription_period_end, grace_period_end")
+      .eq("plan", "premium");
     if (premiumProfilesError) throw premiumProfilesError;
-    const premiumUserIds = new Set((premiumProfiles || []).map((profile) => profile.user_id));
+    const premiumUserIds = new Set((premiumProfiles || [])
+      .filter((profile) => hasPremiumAccess(profile))
+      .map((profile) => profile.user_id));
 
     const { data: waterPreferences, error: waterPreferencesError } = await admin
       .from("water_preferences")
