@@ -15,6 +15,7 @@ import { resolveAppUrl } from './lib/appUrl.js';
 import { MINIMUM_AGE_12_PLUS_DECLARATION, METADAY_PRIVACY_VERSION, METADAY_TERMS_VERSION, getSignupAgeEligibility } from './lib/agePolicy.js';
 import { clearLegacyGuestStorage, createGuestSessionData } from './lib/guestSession.js';
 import { getSuggestedStarterHabit } from './lib/onboarding.js';
+import { hasPremiumAccess } from './lib/subscription.js';
 
 const APP_URL = resolveAppUrl(import.meta.env.VITE_APP_URL);
 const MetaDayScene = lazy(() => import('./MetaDayScene.jsx'));
@@ -67,6 +68,7 @@ function App() {
   const [recoveryPriorityIds, setRecoveryPriorityIds] = useState([]);
   const [reminderSaving, setReminderSaving] = useState({});
   const [plan, setPlan] = useState('free');
+  const [subscriptionProfile, setSubscriptionProfile] = useState(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [adminPanelOpen, setAdminPanelOpen] = useState(false);
   const [adminStats, setAdminStats] = useState(null);
@@ -461,6 +463,13 @@ function App() {
   }, [mode, user]);
 
   useEffect(() => {
+    const refreshEntitlement = () => setPlan(hasPremiumAccess(subscriptionProfile) ? 'premium' : 'free');
+    refreshEntitlement();
+    const interval = window.setInterval(refreshEntitlement, 60_000);
+    return () => window.clearInterval(interval);
+  }, [subscriptionProfile]);
+
+  useEffect(() => {
     if (mode === 'demo') {
       // Guest mode never asks onboarding questions or writes answers to browser storage.
       setOnboardingOpen(false);
@@ -634,8 +643,8 @@ function App() {
         enabled: item.enabled,
         saved: true
       }])));
-      if (dashboard.profile?.plan === 'premium' && dashboard.profile?.subscription_status === 'active') setPlan('premium');
-      else setPlan('free');
+      setSubscriptionProfile(dashboard.profile || null);
+      setPlan(hasPremiumAccess(dashboard.profile) ? 'premium' : 'free');
     })();
     return () => { active = false; };
   }, [user, dayStamp, connectionRefresh]);
@@ -1097,7 +1106,7 @@ function App() {
       const { error } = await supabase.auth.signOut();
       if (error) { setNotice('Não foi possível sair da conta. Tente novamente.'); return; }
     }
-    setSession(null); setPlan('free'); setProfileOpen(false);
+    setSession(null); setPlan('free'); setSubscriptionProfile(null); setProfileOpen(false);
     setMode(supabase ? 'auth' : 'demo'); setAuthMode('login'); setEmail(''); setPassword('');
   }
   async function deleteAccount(e) {
@@ -1139,6 +1148,7 @@ function App() {
       setDeleteAccountOpen(false);
       setSession(null);
       setPlan('free');
+      setSubscriptionProfile(null);
       setMode('auth');
       setAuthMode('login');
       setEmail('');
