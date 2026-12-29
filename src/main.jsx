@@ -4,6 +4,7 @@ import { Activity, Target, Droplets, Plus, Check, Trash2, LogOut, CalendarDays, 
 import './style.css';
 import './design-system.css';
 import './brand-system.css';
+import './navigation-system.css';
 import TaskHub from './components/TaskHub.jsx';
 import { resolveAuthMode } from './lib/authMode.js';
 import { supabase } from './lib/supabase.js';
@@ -344,6 +345,27 @@ function App() {
     const hour = new Date().getHours();
     return hour < 12 ? 'Bom dia' : hour < 18 ? 'Boa tarde' : 'Boa noite';
   }, []);
+  const pageHeading = activePage === 'home'
+    ? [greeting, 'vamos ao que importa.']
+    : ({
+      day: ['Seu dia,', 'um passo de cada vez.'],
+      habits: ['Hábitos,', 'que cabem na sua rotina.'],
+      goals: ['Metas,', 'com direção e clareza.'],
+      wellbeing: ['Bem-estar,', 'no seu ritmo.'],
+      routines: ['Rotinas,', 'com espaço para respirar.'],
+      evolution: ['Sua evolução,', 'em perspectiva.'],
+      premium: ['Mais possibilidades,', 'para sua rotina.']
+    }[activePage] || [greeting, 'vamos ao que importa.']);
+  const pageDescription = ({
+    home: 'Uma visão clara dos seus hábitos, metas e próximos passos.',
+    day: 'O que importa hoje, organizado em uma sequência possível.',
+    habits: 'Acompanhe suas práticas e construa constância no seu ritmo.',
+    goals: 'Transforme intenções em próximos passos que você consegue acompanhar.',
+    wellbeing: 'Pequenos cuidados e registros para acompanhar seu bem-estar.',
+    routines: 'Encontre uma estrutura simples para começar e terminar o dia.',
+    evolution: 'Veja seus registros, reconheça padrões e acompanhe seu progresso.',
+    premium: 'Recursos extras para organizar sua rotina com mais liberdade.'
+  })[activePage] || 'Uma visão clara dos seus hábitos, metas e próximos passos.';
 
   const pageVisuals = {
     day: 'planner.svg',
@@ -1294,6 +1316,23 @@ function App() {
       <button type="button" onClick={installMetaDay}>{installPrompt ? 'Instalar' : installHelpOpen ? 'Fechar' : 'Como instalar'}</button>
     </section>}
     <header className="topbar"><a className="brand" href="#" onClick={e=>{e.preventDefault();navigatePage('home')}}><span className="brand-mark" aria-hidden="true">M</span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Seções do aplicativo">{[{id:'home',label:'Início'},{id:'day',label:'Meu dia'},{id:'habits',label:'Hábitos'},{id:'goals',label:'Metas'},{id:'wellbeing',label:'Bem-estar'},{id:'routines',label:'Rotinas'},{id:'evolution',label:'Evolução'},{id:'premium',label:'Premium'}].filter(page=>mode==='cloud'||!['wellbeing','premium'].includes(page.id)).map(page=><button type="button" key={page.id} className={activePage===page.id?'active':''} aria-current={activePage===page.id?'page':undefined} onClick={()=>navigatePage(page.id)}>{page.label}</button>)}</nav><button type="button" className="menu-toggle" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={()=>setMenuOpen(open=>!open)}>{menuOpen?<X size={21}/>:<Menu size={21}/>}</button></header>
+    <nav className="mobile-tabbar" aria-label="Seções do aplicativo">
+      <button type="button" className={activePage==='home'?'mobile-tab-item active':''} aria-current={activePage==='home'?'page':undefined} onClick={()=>navigatePage('home')}>
+        <Activity size={19} strokeWidth={1.9}/><span>Início</span>
+      </button>
+      <button type="button" className={activePage==='day'?'mobile-tab-item active':''} aria-current={activePage==='day'?'page':undefined} onClick={()=>navigatePage('day')}>
+        <CalendarDays size={19} strokeWidth={1.9}/><span>Meu dia</span>
+      </button>
+      <button type="button" className={activePage==='habits'?'mobile-tab-item active':''} aria-current={activePage==='habits'?'page':undefined} onClick={()=>navigatePage('habits')}>
+        <Check size={19} strokeWidth={1.9}/><span>Hábitos</span>
+      </button>
+      <button type="button" className={activePage==='goals'?'mobile-tab-item active':''} aria-current={activePage==='goals'?'page':undefined} onClick={()=>navigatePage('goals')}>
+        <Target size={19} strokeWidth={1.9}/><span>Metas</span>
+      </button>
+      <button type="button" className={(!['home','day','habits','goals'].includes(activePage)||menuOpen)?'mobile-tab-item active':''} aria-expanded={menuOpen} onClick={()=>setMenuOpen(open=>!open)}>
+        <Menu size={19} strokeWidth={1.9}/><span>Mais</span>
+      </button>
+    </nav>
     {menuOpen && <><button className="menu-backdrop" aria-label="Fechar menu" onClick={()=>setMenuOpen(false)}></button><aside className="navigation-drawer" aria-label="Menu principal"><div className="drawer-heading"><div><p className="eyebrow">METADAY</p><h2>Navegação</h2></div><button className="drawer-close" onClick={()=>setMenuOpen(false)} aria-label="Fechar menu"><X size={19}/></button></div><div className="drawer-account-info"><span className="mode-pill">{mode==='demo'?'Modo demonstração':'Conta sincronizada'}</span><span className={`mode-pill plan-pill ${plan==='premium'?'premium-member':''}`}>{plan==='premium'&&<Crown size={13}/>} {plan==='premium'?'PREMIUM':'Plano Free'}</span></div><nav className="drawer-links"><button onClick={()=>navigatePage('home')}><Activity size={17}/> Visão geral</button><button onClick={()=>navigatePage('day')}><CalendarDays size={17}/> Meu dia</button><button onClick={()=>navigatePage('habits')}><Check size={17}/> Hábitos</button><button onClick={()=>navigatePage('goals')}><Target size={17}/> Metas</button>{mode==='cloud'&&<button onClick={()=>navigatePage('wellbeing')}><Droplets size={17}/> Bem-estar</button>}<button onClick={()=>navigatePage('routines')}><Sunrise size={17}/> Rotinas</button><button onClick={()=>navigatePage('evolution')}><TrendingUp size={17}/> Evolução</button>{mode==='cloud'&&<button onClick={()=>navigatePage('premium')}><Crown size={17}/> MetaDay Premium</button>}{mode==='cloud'&&<button onClick={()=>{setMenuOpen(false);setSupportOpen(true);setSupportSuccess('');loadSupportTickets()}}><LifeBuoy size={17}/> Suporte</button>}{isAdmin&&<button onClick={()=>{setMenuOpen(false);setAdminPanelOpen(open=>!open)}}><ShieldCheck size={17}/> Administração</button>}{mode==='cloud'&&<button onClick={()=>{setMenuOpen(false);openProfile()}}><UserRound size={17}/> Minha conta</button>}{mode==='cloud'&&<button onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}><Activity size={17}/>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button>}{mode==='demo'&&supabase&&<button onClick={()=>{setMenuOpen(false);exitDemo()}}><UserRound size={17}/> Entrar em outra conta</button>}{mode==='cloud'&&<button onClick={()=>{setMenuOpen(false);logout()}}><LogOut size={17}/> Sair da conta</button>}</nav><div className="drawer-footer"><span>{user?.email || 'Modo demonstração'}</span></div></aside></>}
     {isAdmin && adminPanelOpen && <section className="admin-panel" aria-label="Painel administrativo">
       <div className="admin-panel-heading">
@@ -1314,10 +1353,10 @@ function App() {
         <p className="active-section-label">{({home:'VISÃO GERAL',day:'SEU DIA',habits:'ORGANIZAÇÃO',goals:'OBJETIVOS',wellbeing:'BEM-ESTAR',routines:'ROTINAS',evolution:'ACOMPANHAMENTO',premium:'EXPERIÊNCIA PREMIUM'})[activePage]}</p>
         <p className="eyebrow">{new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}</p>
         <h1 className="welcome-title">
-          <span className="title-mask"><span>{greeting},</span></span>
-          <span className="title-mask"><span className="welcome-title-accent">vamos ao que importa.</span></span>
+          <span className="title-mask"><span>{pageHeading[0]}</span></span>
+          <span className="title-mask"><span className="welcome-title-accent">{pageHeading[1]}</span></span>
         </h1>
-        <p className="muted">Uma visão clara dos seus hábitos, metas e próximos passos.</p>
+        <p className="muted">{pageDescription}</p>
         {activePage === 'home' ? (
           <div className="welcome-actions">
             <button type="button" className="welcome-action-primary" onClick={() => navigatePage('day')}>

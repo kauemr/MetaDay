@@ -108,11 +108,30 @@ test('navegação principal abre todas as seções no desktop e no celular', asy
   await startDemo(page);
 
   const navigation = page.getByRole('navigation', { name: 'Seções do aplicativo' });
-  for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Rotinas', 'Evolução', 'Início']) {
-    const navigationButton = navigation.getByRole('button', { name: label, exact: true });
-    await navigationButton.click({ timeout: 20000 });
-    await expect(navigationButton).toHaveClass(/active/, { timeout: 10000 });
-    await expect(navigationButton).toHaveAttribute('aria-current', 'page', { timeout: 10000 });
+  if (testInfo.project.name === 'mobile-chromium') {
+    for (const label of ['Meu dia', 'Hábitos', 'Metas']) {
+      const navigationButton = navigation.getByRole('button', { name: label, exact: true });
+      await navigationButton.click({ timeout: 20000 });
+      await expect(navigationButton).toHaveClass(/active/, { timeout: 10000 });
+      await expect(navigationButton).toHaveAttribute('aria-current', 'page', { timeout: 10000 });
+    }
+    for (const label of ['Rotinas', 'Evolução']) {
+      await navigation.getByRole('button', { name: 'Mais', exact: true }).click();
+      const drawerButton = page.locator('.navigation-drawer').getByRole('button', { name: label, exact: false });
+      await drawerButton.click({ timeout: 20000 });
+      await expect(page.locator('.navigation-drawer')).toHaveCount(0);
+    }
+    const homeButton = navigation.getByRole('button', { name: 'Início', exact: true });
+    await homeButton.click();
+    await expect(homeButton).toHaveClass(/active/);
+    await expect(homeButton).toHaveAttribute('aria-current', 'page');
+  } else {
+    for (const label of ['Meu dia', 'Hábitos', 'Metas', 'Rotinas', 'Evolução', 'Início']) {
+      const navigationButton = navigation.getByRole('button', { name: label, exact: true });
+      await navigationButton.click({ timeout: 20000 });
+      await expect(navigationButton).toHaveClass(/active/, { timeout: 10000 });
+      await expect(navigationButton).toHaveAttribute('aria-current', 'page', { timeout: 10000 });
+    }
   }
 
   // Capture only the visible viewport after visiting every section. Full-page
