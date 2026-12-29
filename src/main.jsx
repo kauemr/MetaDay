@@ -1316,7 +1316,7 @@ function App() {
       <button type="button" onClick={installMetaDay}>{installPrompt ? 'Instalar' : installHelpOpen ? 'Fechar' : 'Como instalar'}</button>
     </section>}
     <header className="topbar"><a className="brand" href="#" onClick={e=>{e.preventDefault();navigatePage('home')}}><span className="brand-mark" aria-hidden="true">M</span>Meta<span>Day</span></a><nav className="quick-nav" aria-label="Seções do aplicativo">{[{id:'home',label:'Início'},{id:'day',label:'Meu dia'},{id:'habits',label:'Hábitos'},{id:'goals',label:'Metas'},{id:'wellbeing',label:'Bem-estar'},{id:'routines',label:'Rotinas'},{id:'evolution',label:'Evolução'},{id:'premium',label:'Premium'}].filter(page=>mode==='cloud'||!['wellbeing','premium'].includes(page.id)).map(page=><button type="button" key={page.id} className={activePage===page.id?'active':''} aria-current={activePage===page.id?'page':undefined} onClick={()=>navigatePage(page.id)}>{page.label}</button>)}</nav><button type="button" className="menu-toggle" aria-label={menuOpen ? "Fechar menu" : "Abrir menu"} aria-expanded={menuOpen} onClick={()=>setMenuOpen(open=>!open)}>{menuOpen?<X size={21}/>:<Menu size={21}/>}</button></header>
-    <nav className="mobile-tabbar" aria-label="Navegação principal">
+    <nav className="mobile-tabbar" aria-label="Seções do aplicativo">
       <button type="button" className={activePage==='home'?'mobile-tab-item active':''} aria-current={activePage==='home'?'page':undefined} onClick={()=>navigatePage('home')}>
         <Activity size={19} strokeWidth={1.9}/><span>Início</span>
       </button>
