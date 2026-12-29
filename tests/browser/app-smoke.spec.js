@@ -165,12 +165,12 @@ test('caixa de tarefas funciona durante a demonstração e descarta os dados ao 
   await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
 
   await page.getByRole('button', { name: 'Concluir tarefa' }).click();
-  await page.getByRole('tab', { name: /Concluídas/ }).click();
+  await page.getByRole('button', { name: /Concluídas/ }).click();
   await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
 
   // Reopening a completed task must return it to the correct planning bucket.
   await page.getByRole('button', { name: 'Reabrir tarefa' }).click();
-  await expect(page.getByRole('tab', { name: /Hoje/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: /Hoje/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('Revisar planejamento semanal')).toBeVisible();
 
   // Editing its date must move the task into the future list.
@@ -179,13 +179,13 @@ test('caixa de tarefas funciona durante a demonstração e descarta os dados ao 
   await editForm.getByLabel('Nome da tarefa').fill('Revisar planejamento semanal atualizado');
   await editForm.getByLabel('Data').fill('2099-01-01');
   await editForm.getByRole('button', { name: 'Salvar alterações' }).click();
-  await expect(page.getByRole('tab', { name: /Próximas/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: /Próximas/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('Revisar planejamento semanal atualizado')).toBeVisible();
 
   await page.getByRole('button', { name: 'Excluir tarefa' }).click();
   await expect(page.getByText('Revisar planejamento semanal atualizado')).toBeHidden();
 
-  await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
+  await page.getByRole('button', { name: /Caixa de entrada/ }).click();
   await page.getByLabel('Guardar na caixa de entrada').check();
   await taskInput.fill('Ligar para confirmar compromisso');
   await page.getByRole('button', { name: 'Adicionar tarefa', exact: true }).click();
@@ -195,7 +195,7 @@ test('caixa de tarefas funciona durante a demonstração e descarta os dados ao 
   await page.reload();
   await startDemo(page);
   await page.getByRole('button', { name: 'Meu dia', exact: true }).first().click();
-  await page.getByRole('tab', { name: /Caixa de entrada/ }).click();
+  await page.getByRole('button', { name: /Caixa de entrada/ }).click();
   await expect(page.getByText('Ligar para confirmar compromisso')).toHaveCount(0);
   await expect(page.getByText('Sua caixa de entrada está vazia.')).toBeVisible();
   await expect(page.getByText('Somente nesta sessão')).toBeVisible();
@@ -224,10 +224,10 @@ test('revisão diária resume conquistas e move pendências para amanhã sem apa
 
   await review.getByRole('button', { name: 'Mover 1 tarefa para amanhã' }).click();
   await expect(page.getByRole('status')).toContainText('1 tarefa foi organizada para amanhã');
-  await expect(page.getByRole('tab', { name: /Próximas/ })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.getByRole('button', { name: /Próximas/ })).toHaveAttribute('aria-pressed', 'true');
   await expect(page.getByText('Preparar o próximo dia')).toBeVisible();
 
-  await page.getByRole('tab', { name: /Concluídas/ }).click();
+  await page.getByRole('button', { name: /Concluídas/ }).click();
   await expect(page.getByText('Atividade concluída hoje')).toBeVisible();
 });
 
