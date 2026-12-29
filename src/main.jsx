@@ -1361,8 +1361,8 @@ function App() {
         </div>
       )}
     </section>
-    {notice && <div className="modal-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setNotice('')}}>
-      <section className="notice-modal" role="dialog" aria-modal="true" aria-labelledby="notice-title">
+    {notice && <div className="notice-overlay">
+      <section className="notice-modal notice-toast" role="status" aria-live="polite" aria-atomic="true" aria-labelledby="notice-title">
         <button className="modal-close" onClick={()=>setNotice('')} aria-label="Fechar">×</button>
         <div className="modal-icon"><Info size={25}/></div>
         <p className="eyebrow">{notice.toLowerCase().includes('limite do plano gratuito') ? 'DESBLOQUEIE MAIS POSSIBILIDADES' : 'AVISO DO METADAY'}</p>
