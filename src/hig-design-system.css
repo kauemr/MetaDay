@@ -128,7 +128,7 @@ button,input,select,textarea{font:inherit}
 .add-form input,.auth-card input,.water-goal-form input,.item-edit-form input,
 .task-compose-main input,.task-compose-details input,.task-compose-details select,
 .task-edit-form input,.task-edit-form select,
-input:not([type="checkbox"]):not([type="radio"]),select,textarea{
+input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]),select,textarea{
   min-height:44px;
   border-radius:var(--md-control-radius);
 }
