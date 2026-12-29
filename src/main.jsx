@@ -1148,6 +1148,7 @@ function App() {
       setDeleteAccountOpen(false);
       setSession(null);
       setPlan('free');
+      setSubscriptionProfile(null);
       setMode('auth');
       setAuthMode('login');
       setEmail('');
