@@ -191,10 +191,18 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
     setBusyTaskId(task.id);
     setError('');
     setMessage('');
-    const scheduleChanged = ['due_date', 'scheduled_time', 'reminder_enabled', 'reminder_minutes_before', 'reminder_timezone'].some(key => Object.prototype.hasOwnProperty.call(changes, key));
+    const sameTime = (value) => value ? String(value).slice(0, 5) : null;
+    const scheduleChanged =
+      (Object.prototype.hasOwnProperty.call(changes, 'due_date') && (changes.due_date || null) !== (task.due_date || null)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'scheduled_time') && sameTime(changes.scheduled_time) !== sameTime(task.scheduled_time)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'reminder_enabled') && Boolean(changes.reminder_enabled) !== Boolean(task.reminder_enabled)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'reminder_minutes_before') && Number(changes.reminder_minutes_before) !== Number(task.reminder_minutes_before || 10)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'reminder_timezone') && changes.reminder_timezone !== task.reminder_timezone);
     const payload = {
       ...changes,
-      ...(scheduleChanged || changes.status === 'open' ? { reminder_sent_at: null, reminder_claimed_at: null } : {}),
+      ...(scheduleChanged || (changes.status === 'open' && task.status !== 'open')
+        ? { reminder_sent_at: null, reminder_claimed_at: null }
+        : {}),
       updated_at: new Date().toISOString()
     };
 
