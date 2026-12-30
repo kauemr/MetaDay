@@ -3936,3 +3936,31 @@ body.metaday-menu-open {
   flex: 0 0 auto;
   min-height: min-content;
 }
+
+
+/* Administrative panel controls: keep refresh and dismiss actions distinct. */
+.admin-panel-actions{
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:8px;
+  flex:0 0 auto;
+  flex-wrap:wrap;
+}
+.admin-panel-close{
+  background:rgba(255,255,255,.035);
+  border-color:rgba(225,211,184,.25);
+  color:var(--md-ink-secondary,#c8c1b5);
+}
+.admin-panel-close:hover{
+  border-color:rgba(225,211,184,.48);
+  color:var(--md-ink,#f0ece3);
+}
+@media(max-width:700px){
+  .admin-panel-actions{
+    width:100%;
+    display:grid;
+    grid-template-columns:1fr;
+  }
+  .admin-panel-actions .admin-refresh{width:100%}
+}
