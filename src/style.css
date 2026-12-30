@@ -3988,8 +3988,6 @@ body.metaday-menu-open {
 .task-reminder-check{display:inline-flex;align-items:center;gap:8px;color:#d6c8ad;font-size:10px;font-weight:600;cursor:pointer}
 .task-reminder-check input{width:16px;min-width:16px;min-height:16px;height:16px;margin:0;accent-color:#c8ab70}
 .task-reminder-check input:disabled{opacity:.45;cursor:not-allowed}
-.task-reminder-before-label{display:inline-flex;align-items:center;gap:7px;color:#a89c84;font-size:10px}
-.task-reminder-before-label select{min-height:36px;padding:6px 9px;border:1px solid rgba(216,187,125,.18);border-radius:8px;background:#11100e;color:#e9e2d5;font:500 10px 'DM Sans',sans-serif;color-scheme:dark}
 .task-reminder-hint{color:#918875;font-size:9px;line-height:1.5}
 .task-reminder-activation{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;padding:9px 10px;border:1px solid rgba(197,168,117,.16);border-radius:8px;background:rgba(197,168,117,.045);color:#bdb29d;font-size:9px;line-height:1.5}
 .task-reminder-activation button{flex:0 0 auto;min-height:34px;padding:0 10px;border:1px solid rgba(197,168,117,.4);border-radius:7px;background:rgba(197,168,117,.1);color:#e5d1a6;font-size:9px;font-weight:700;cursor:pointer}
