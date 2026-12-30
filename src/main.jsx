@@ -384,33 +384,41 @@ function App() {
     if (!supabase) return;
     let active = true;
     let authStateChanged = false;
+    let authRestoreSettled = false;
     supabase.auth.getSession()
       .then(({ data: d, error }) => {
         // Do not let a late initial-session response overwrite a newer sign-in
         // or sign-out event delivered by onAuthStateChange.
-        if (!active || authStateChanged) return;
+        if (!active || authStateChanged || authRestoreSettled) return;
         if (error) {
+          authRestoreSettled = true;
           setAuthError('Não foi possível verificar sua sessão. Atualize a página para tentar novamente.');
           setAuthReady(true);
           return;
         }
+        authRestoreSettled = true;
         setSession(d.session);
         if (d.session) setMode('cloud');
         setAuthReady(true);
       })
       .catch(() => {
-        if (active && !authStateChanged) {
+        if (active && !authStateChanged && !authRestoreSettled) {
+          authRestoreSettled = true;
           setAuthError('Não foi possível verificar sua sessão. Confira sua conexão.');
           setAuthReady(true);
         }
       });
     const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
-      // INITIAL_SESSION with no session is only the initial empty snapshot. It
-      // must not suppress getSession(), which may still finish restoring storage.
+      // INITIAL_SESSION with no session is only an empty startup snapshot.
+      // Let getSession() finish reading storage; if it has already settled,
+      // ignore this late INITIAL_SESSION event instead of overwriting its result.
+      if (event === 'INITIAL_SESSION' && authRestoreSettled) return;
+      if (event === 'INITIAL_SESSION' && !next) return;
       // A real auth transition, or an INITIAL_SESSION containing a session,
       // takes precedence over the pending getSession() result.
       if (isAuthRestoreSuperseded(event, next)) {
         authStateChanged = true;
+        authRestoreSettled = true;
         setAuthReady(true);
       }
       setSession(next);
