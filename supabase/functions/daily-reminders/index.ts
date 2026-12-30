@@ -1,6 +1,7 @@
 import { getAdminClient } from "../_shared/supabase.ts";
 import webpush from "npm:web-push@3.6.7";
 import { hasPremiumAccess } from "../_shared/subscription.ts";
+import { isTaskReminderDue } from "./taskReminderSchedule.js";
 
 Deno.serve(async (req: Request) => {
   const cronSecret = Deno.env.get("METADAY_CRON_SECRET");
@@ -109,6 +110,110 @@ Deno.serve(async (req: Request) => {
     }
 
 
+    // Task reminders share the existing push subscriptions and one-minute cron.
+    // Only tasks opted into reminders are queried; RLS is bypassed only in this
+    // cron-secret-protected server function using the admin client.
+    const { data: taskReminders, error: taskRemindersError } = await admin
+      .from("tasks")
+      .select("id, user_id, title, due_date, scheduled_time, status, reminder_enabled, reminder_minutes_before, reminder_timezone, reminder_sent_at, reminder_claimed_at")
+      .eq("status", "open")
+      .eq("reminder_enabled", true)
+      .is("reminder_sent_at", null)
+      .not("due_date", "is", null)
+      .not("scheduled_time", "is", null);
+    if (taskRemindersError) throw taskRemindersError;
+
+    let taskSent = 0;
+    let taskDue = 0;
+    const taskChecked = taskReminders?.length || 0;
+    const subscriptionsByUser = new Map<string, Array<{
+      id: string;
+      endpoint: string;
+      p256dh: string;
+      auth: string;
+    }>>();
+
+    for (const task of taskReminders || []) {
+      if (!isTaskReminderDue(task)) continue;
+      taskDue++;
+
+      let subscriptions = subscriptionsByUser.get(task.user_id);
+      if (!subscriptions) {
+        const { data, error: subscriptionError } = await admin
+          .from("push_subscriptions")
+          .select("id, endpoint, p256dh, auth")
+          .eq("user_id", task.user_id);
+        if (subscriptionError) throw subscriptionError;
+        subscriptions = data || [];
+        subscriptionsByUser.set(task.user_id, subscriptions);
+      }
+      if (subscriptions.length === 0) continue;
+
+      // Claim atomically so overlapping cron invocations cannot notify twice.
+      // A stale claim can be recovered after five minutes if a worker stopped.
+      const claimNow = Date.now();
+      const staleClaimBefore = new Date(claimNow - 5 * 60 * 1000).toISOString();
+      const claimedAt = new Date(claimNow).toISOString();
+      const { data: claimedTask, error: claimError } = await admin
+        .from("tasks")
+        .update({ reminder_claimed_at: claimedAt })
+        .eq("id", task.id)
+        .eq("user_id", task.user_id)
+        .eq("status", "open")
+        .eq("reminder_enabled", true)
+        .is("reminder_sent_at", null)
+        .or(`reminder_claimed_at.is.null,reminder_claimed_at.lt.${staleClaimBefore}`)
+        .select("id")
+        .maybeSingle();
+      if (claimError) throw claimError;
+      if (!claimedTask) continue;
+
+      const taskTitle = String(task.title || "Sua tarefa").replace(/\\s+/g, " ").slice(0, 100);
+      const minutesBefore = Number(task.reminder_minutes_before) || 10;
+      let delivered = false;
+      for (const sub of subscriptions) {
+        try {
+          await webpush.sendNotification(
+            { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
+            JSON.stringify({
+              title: "MetaDay · Lembrete de tarefa",
+              body: `Sua tarefa "${taskTitle}" começa em ${minutesBefore} minutos.`,
+              url: "/MetaDay/#daily-plan",
+            }),
+          );
+          taskSent++;
+          delivered = true;
+        } catch (err) {
+          const status = (err as { statusCode?: number }).statusCode;
+          if (status === 404 || status === 410) {
+            await admin.from("push_subscriptions").delete().eq("id", sub.id);
+          }
+          console.error("Falha ao enviar lembrete de tarefa:", status || err);
+        }
+      }
+
+      if (delivered) {
+        const { error: sentUpdateError } = await admin
+          .from("tasks")
+          .update({
+            reminder_sent_at: new Date().toISOString(),
+            reminder_claimed_at: null,
+          })
+          .eq("id", task.id)
+          .eq("user_id", task.user_id)
+          .is("reminder_sent_at", null);
+        if (sentUpdateError) throw sentUpdateError;
+      } else {
+        const { error: releaseError } = await admin
+          .from("tasks")
+          .update({ reminder_claimed_at: null })
+          .eq("id", task.id)
+          .eq("user_id", task.user_id)
+          .is("reminder_sent_at", null);
+        if (releaseError) throw releaseError;
+      }
+    }
+
     const { data: premiumProfiles, error: premiumProfilesError } = await admin
       .from("profiles")
       .select("user_id, plan, subscription_status, subscription_period_end, grace_period_end, premium_access_override")
@@ -200,7 +305,7 @@ Deno.serve(async (req: Request) => {
       }
     }
 
-    return Response.json({ due, sent, checked: reminders?.length || 0, waterSent, waterChecked: waterPreferences?.length || 0 });
+    return Response.json({ due, sent, checked: reminders?.length || 0, taskDue, taskSent, taskChecked, waterSent, waterChecked: waterPreferences?.length || 0 });
   } catch (error) {
     console.error("Erro nos lembretes programados:", error);
     return Response.json({ error: "Falha ao enviar lembretes programados" }, { status: 500 });
