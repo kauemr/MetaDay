@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { isTaskReminderDue } from '../src/lib/taskReminderSchedule.js';
+import { isTaskReminderDue } from '../supabase/functions/daily-reminders/taskReminderSchedule.js';
 
 const task = {
   status: 'open',
