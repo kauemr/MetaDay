@@ -7,7 +7,7 @@ import './brand-system.css';
 import './navigation-system.css';
 import './hig-design-system.css';
 import TaskHub from './components/TaskHub.jsx';
-import { resolveAuthMode } from './lib/authMode.js';
+import { resolveAuthMode, isAuthRestoreSuperseded } from './lib/authMode.js';
 import { supabase } from './lib/supabase.js';
 import { dateKey, today, dateOffset, lastSevenDays } from './lib/date.js';
 import { loadHabitHistory } from './services/habitHistory.js';
@@ -38,6 +38,7 @@ function readDemo() {
 function App() {
   const [session, setSession] = useState(null);
   const [mode, setMode] = useState(supabase ? 'auth' : 'config-error');
+  const [authReady, setAuthReady] = useState(!supabase);
   const [authMode, setAuthMode] = useState('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -383,23 +384,43 @@ function App() {
     if (!supabase) return;
     let active = true;
     let authStateChanged = false;
+    let authRestoreSettled = false;
     supabase.auth.getSession()
       .then(({ data: d, error }) => {
         // Do not let a late initial-session response overwrite a newer sign-in
         // or sign-out event delivered by onAuthStateChange.
-        if (!active || authStateChanged) return;
+        if (!active || authStateChanged || authRestoreSettled) return;
         if (error) {
+          authRestoreSettled = true;
           setAuthError('Não foi possível verificar sua sessão. Atualize a página para tentar novamente.');
+          setAuthReady(true);
           return;
         }
+        authRestoreSettled = true;
         setSession(d.session);
         if (d.session) setMode('cloud');
+        setAuthReady(true);
       })
       .catch(() => {
-        if (active && !authStateChanged) setAuthError('Não foi possível verificar sua sessão. Confira sua conexão.');
+        if (active && !authStateChanged && !authRestoreSettled) {
+          authRestoreSettled = true;
+          setAuthError('Não foi possível verificar sua sessão. Confira sua conexão.');
+          setAuthReady(true);
+        }
       });
     const { data: listener } = supabase.auth.onAuthStateChange((event, next) => {
-      authStateChanged = true;
+      // INITIAL_SESSION with no session is only an empty startup snapshot.
+      // Let getSession() finish reading storage; if it has already settled,
+      // ignore this late INITIAL_SESSION event instead of overwriting its result.
+      if (event === 'INITIAL_SESSION' && authRestoreSettled) return;
+      if (event === 'INITIAL_SESSION' && !next) return;
+      // A real auth transition, or an INITIAL_SESSION containing a session,
+      // takes precedence over the pending getSession() result.
+      if (isAuthRestoreSuperseded(event, next)) {
+        authStateChanged = true;
+        authRestoreSettled = true;
+        setAuthReady(true);
+      }
       setSession(next);
       if (event === 'PASSWORD_RECOVERY') setAuthMode('recovery');
       const nextMode = resolveAuthMode(event, next);
@@ -1264,6 +1285,8 @@ function App() {
   const NoticeIcon = noticeTone === 'success' ? CircleCheck : noticeTone === 'error' ? AlertCircle : noticeTone === 'warning' ? AlertTriangle : Info;
 
   const ItemList = ({ kind, items }) => <div className="item-list">{items.length ? items.map(item => editingItem?.kind === kind && editingItem?.id === item.id ? <form className="item-edit-form" key={item.id} onSubmit={saveItemEdit}><input autoFocus maxLength="80" value={editingItem.title} onChange={e => setEditingItem(current => ({ ...current, title: e.target.value }))} aria-label="Novo nome do item"/><div className="item-edit-actions"><button className="item-edit-save" type="submit">Salvar</button><button className="item-edit-cancel" type="button" onClick={() => setEditingItem(null)}>Cancelar</button></div></form> : <div className="item" key={item.id}><button className={'check '+(item.completed?'checked':'')} onClick={() => toggleItem(kind, item)} aria-label="Marcar como concluído">{item.completed && <Check size={15}/>}</button><span className={item.completed?'done':''}>{item.title}</span><button className="icon-button item-edit-button" onClick={() => setEditingItem({ kind, id: item.id, title: item.title })} aria-label="Editar"><Pencil size={15}/></button><button className="icon-button" onClick={() => removeItem(kind, item.id)} aria-label="Excluir"><Trash2 size={16}/></button></div>) : <p className="empty">Nada por aqui ainda. Adicione seu primeiro item.</p>}</div>;
+
+  if (!authReady && supabase && mode === 'auth' && !user) return <main className="auth-page"><div className="auth-card auth-session-loading" role="status" aria-live="polite"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">METADAY</p><h1>Restaurando seu acesso.</h1><p className="muted">Estamos verificando se sua sessão continua ativa neste dispositivo.</p><div className="auth-session-spinner" aria-hidden="true"/></div></main>;
 
   if (authMode === 'forgot' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">RECUPERAÇÃO DE ACESSO</p><h1>Vamos recuperar sua conta.</h1><p className="muted">Informe o e-mail cadastrado. Enviaremos um link para você criar uma nova senha.</p><form onSubmit={e=>{e.preventDefault();sendPasswordReset()}}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><button className="primary full" disabled={busy}>{busy?'Enviando...':'Enviar link de recuperação'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}<button className="text-button muted" onClick={()=>{setAuthMode('login');setAuthError('');setAuthSuccess('')}}>Voltar para o login</button></div></main>;
 
