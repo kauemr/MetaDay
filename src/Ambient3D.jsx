@@ -14,9 +14,9 @@ void main(){
   float a=exp(-distance(uv,vec2(.18,.24))*5.0);
   float b=exp(-distance(uv,vec2(.82,.68))*5.8);
   float c=exp(-distance(uv,vec2(.52,.98))*6.5);
-  vec3 green=vec3(.13,.34,.21);
+  vec3 brass=vec3(.27,.22,.12);
   vec3 warm=vec3(.25,.22,.13);
-  vec3 color=green*(a*.34+b*.24+c*.13)+warm*(a*.08+b*.06);
+  vec3 color=brass*(a*.34+b*.24+c*.13)+warm*(a*.08+b*.06);
   float alpha=clamp(a*.12+b*.09+c*.055,0.0,.16);
   gl_FragColor=vec4(color,alpha);
 }
