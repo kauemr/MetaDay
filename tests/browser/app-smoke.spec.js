@@ -109,6 +109,37 @@ test('navegação principal abre todas as seções no desktop e no celular', asy
 
   const navigation = page.getByRole('navigation', { name: 'Seções do aplicativo' });
   if (testInfo.project.name === 'mobile-chromium') {
+    const viewport = page.viewportSize();
+    const initialBar = await navigation.boundingBox();
+    expect(initialBar).not.toBeNull();
+    expect(Math.abs(initialBar.y + initialBar.height - viewport.height)).toBeLessThanOrEqual(1);
+
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+    const scrolledBar = await navigation.boundingBox();
+    expect(scrolledBar).not.toBeNull();
+    expect(Math.abs(scrolledBar.y - initialBar.y)).toBeLessThanOrEqual(1);
+
+    await navigation.getByRole('button', { name: 'Mais', exact: true }).click();
+    const drawer = page.locator('.navigation-drawer');
+    await expect(drawer).toBeVisible();
+    const drawerGeometry = await drawer.evaluate(element => {
+      const rect = element.getBoundingClientRect();
+      return {
+        position: getComputedStyle(element).position,
+        top: rect.top,
+        bottom: rect.bottom,
+        viewportHeight: window.innerHeight,
+        linksOverflowY: getComputedStyle(element.querySelector('.drawer-links')).overflowY,
+      };
+    });
+    expect(drawerGeometry.position).toBe('fixed');
+    expect(Math.abs(drawerGeometry.top)).toBeLessThanOrEqual(1);
+    expect(Math.abs(drawerGeometry.bottom - drawerGeometry.viewportHeight)).toBeLessThanOrEqual(1);
+    expect(drawerGeometry.linksOverflowY).toBe('auto');
+    await expect(drawer.getByRole('button', { name: 'Rotinas', exact: false })).toBeVisible();
+    await drawer.getByRole('button', { name: 'Rotinas', exact: false }).click();
+
     for (const label of ['Meu dia', 'Hábitos', 'Metas']) {
       const navigationButton = navigation.getByRole('button', { name: label, exact: true });
       await navigationButton.click({ timeout: 20000 });

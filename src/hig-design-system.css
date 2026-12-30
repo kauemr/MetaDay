@@ -373,3 +373,41 @@ body::before,
 #root .history-day{color:var(--md-ink-tertiary) !important}
 #root .history-day strong{color:var(--md-ink) !important}
 #root .premium-benefits span{color:var(--md-gold-bright) !important}
+
+
+/* Navigation is portaled to document.body so fixed controls stay attached to
+   the viewport, not to the app's 3D/composited content surface. */
+@media (max-width:760px){
+  .mobile-tabbar{
+    position:fixed!important;
+    z-index:1000!important;
+    inset:auto 0 0!important;
+    transform:none!important;
+    width:100%!important;
+    max-width:none!important;
+  }
+}
+.menu-backdrop{
+  position:fixed!important;
+  z-index:1100!important;
+  inset:0!important;
+}
+.navigation-drawer{
+  position:fixed!important;
+  z-index:1101!important;
+  inset:0 auto 0 0!important;
+  width:min(86vw,330px);
+  height:100vh!important;
+  height:100dvh!important;
+  max-height:100dvh!important;
+  overflow:hidden!important;
+  padding-bottom:max(20px,env(safe-area-inset-bottom,0px));
+}
+.navigation-drawer>.drawer-links{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-x:hidden;
+  overflow-y:auto!important;
+  overscroll-behavior-y:contain;
+  -webkit-overflow-scrolling:touch;
+}
