@@ -1165,6 +1165,9 @@ function App() {
     const update = () => {
       setActivePage(page);
       setMenuOpen(false);
+      // The admin panel is a contextual dashboard panel, not a separate route.
+      // Any navigation choice dismisses it, including selecting the current page.
+      setAdminPanelOpen(false);
     };
     const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (page !== activePage && !reduceMotion && typeof document.startViewTransition === 'function') {
@@ -1338,7 +1341,10 @@ function App() {
     {isAdmin && adminPanelOpen && <section className="admin-panel" aria-label="Painel administrativo">
       <div className="admin-panel-heading">
         <div><p className="eyebrow">ÁREA RESTRITA</p><h2><ShieldCheck size={20}/> Painel administrativo</h2><p>Indicadores gerais da plataforma. Nenhum dado pessoal dos usuários é exibido.</p></div>
-        <button className="admin-refresh" onClick={refreshAdminStats} disabled={adminLoading}>{adminLoading?'Atualizando...':'Atualizar dados'}</button>
+        <div className="admin-panel-actions">
+          <button type="button" className="admin-refresh" onClick={refreshAdminStats} disabled={adminLoading}>{adminLoading?'Atualizando...':'Atualizar dados'}</button>
+          <button type="button" className="admin-refresh admin-panel-close" onClick={()=>setAdminPanelOpen(false)} aria-label="Fechar painel administrativo">Fechar painel</button>
+        </div>
       </div>
       {adminError && <p className="admin-error">{adminError}</p>}
       <div className="admin-stats-grid">
