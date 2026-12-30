@@ -3964,3 +3964,20 @@ body.metaday-menu-open {
   }
   .admin-panel-actions .admin-refresh{width:100%}
 }
+
+
+/* Loading state while Supabase checks whether this installed PWA has a session. */
+.auth-session-loading{text-align:center}
+.auth-session-loading .brand-mark{margin:0 auto 22px}
+.auth-session-loading .eyebrow{margin-bottom:9px}
+.auth-session-spinner{
+  width:22px;height:22px;margin:22px auto 0;
+  border:2px solid rgba(197,168,117,.2);
+  border-top-color:var(--md-gold,#c5a875);
+  border-radius:50%;
+  animation:auth-session-spin .8s linear infinite;
+}
+@keyframes auth-session-spin{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){
+  .auth-session-spinner{animation:none;border-top-color:var(--md-gold,#c5a875)}
+}
