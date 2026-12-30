@@ -168,7 +168,7 @@ Deno.serve(async (req: Request) => {
       if (claimError) throw claimError;
       if (!claimedTask) continue;
 
-      const taskTitle = String(task.title || "Sua tarefa").replace(/\\s+/g, " ").slice(0, 100);
+      const taskTitle = String(task.title || "Sua tarefa").replace(/\s+/g, " ").slice(0, 100);
       const minutesBefore = Number(task.reminder_minutes_before) || 10;
       let delivered = false;
       for (const sub of subscriptions) {
