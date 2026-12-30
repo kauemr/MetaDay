@@ -427,6 +427,11 @@ export type Database = {
           estimated_minutes: number | null
           id: string
           priority: string
+          reminder_claimed_at: string | null
+          reminder_enabled: boolean
+          reminder_minutes_before: number
+          reminder_sent_at: string | null
+          reminder_timezone: string
           scheduled_time: string | null
           status: string
           title: string
@@ -441,6 +446,11 @@ export type Database = {
           estimated_minutes?: number | null
           id?: string
           priority?: string
+          reminder_claimed_at?: string | null
+          reminder_enabled?: boolean
+          reminder_minutes_before?: number
+          reminder_sent_at?: string | null
+          reminder_timezone?: string
           scheduled_time?: string | null
           status?: string
           title: string
@@ -454,6 +464,11 @@ export type Database = {
           estimated_minutes?: number | null
           id?: string
           priority?: string
+          reminder_claimed_at?: string | null
+          reminder_enabled?: boolean
+          reminder_minutes_before?: number
+          reminder_sent_at?: string | null
+          reminder_timezone?: string
           scheduled_time?: string | null
           status?: string
           title?: string

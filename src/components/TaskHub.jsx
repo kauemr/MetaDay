@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { CalendarDays, Check, Clock3, Inbox, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
+import { Bell, CalendarDays, Check, Clock3, Inbox, Pencil, Plus, RotateCcw, Trash2, X } from 'lucide-react';
 import { getDailyReviewSummary, getTaskBucket, getTasksForView } from '../lib/taskPlanning.js';
 
 const EMPTY_DRAFT = {
@@ -8,6 +8,8 @@ const EMPTY_DRAFT = {
   scheduled_time: '',
   estimated_minutes: '',
   priority: 'medium',
+  reminder_enabled: false,
+  reminder_minutes_before: '10',
   toInbox: false
 };
 
@@ -19,6 +21,11 @@ function shiftDate(date, amount) {
     String(value.getMonth() + 1).padStart(2, '0'),
     String(value.getDate()).padStart(2, '0')
   ].join('-');
+}
+
+function localTimezone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || 'America/Sao_Paulo'; }
+  catch { return 'America/Sao_Paulo'; }
 }
 
 function formatDate(date) {
@@ -35,7 +42,7 @@ const PRIORITY_LABELS = {
   low: 'Baixa'
 };
 
-export default function TaskHub({ supabase, user, mode, dayStamp, completedHabits = 0, totalHabits = 0 }) {
+export default function TaskHub({ supabase, user, mode, dayStamp, completedHabits = 0, totalHabits = 0, pushEnabled = false, pushBusy = false, onEnablePush = () => {} }) {
   const [tasks, setTasks] = useState([]);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -125,6 +132,10 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       setError('Digite o nome da tarefa para continuar.');
       return;
     }
+    if (draft.reminder_enabled && (draft.toInbox || !draft.due_date || !draft.scheduled_time)) {
+      setError('Para programar um lembrete, escolha uma data e um horário para a tarefa.');
+      return;
+    }
 
     setSaving(true);
     setError('');
@@ -135,7 +146,12 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       scheduled_time: draft.toInbox ? null : (draft.scheduled_time || null),
       estimated_minutes: draft.estimated_minutes ? Number(draft.estimated_minutes) : null,
       priority: draft.priority,
-      status: 'open'
+      status: 'open',
+      reminder_enabled: Boolean(draft.reminder_enabled && !draft.toInbox),
+      reminder_minutes_before: Number(draft.reminder_minutes_before) || 10,
+      reminder_timezone: localTimezone(),
+      reminder_sent_at: null,
+      reminder_claimed_at: null
     };
 
     if (cloudMode) {
@@ -175,7 +191,20 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
     setBusyTaskId(task.id);
     setError('');
     setMessage('');
-    const payload = { ...changes, updated_at: new Date().toISOString() };
+    const sameTime = (value) => value ? String(value).slice(0, 5) : null;
+    const scheduleChanged =
+      (Object.prototype.hasOwnProperty.call(changes, 'due_date') && (changes.due_date || null) !== (task.due_date || null)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'scheduled_time') && sameTime(changes.scheduled_time) !== sameTime(task.scheduled_time)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'reminder_enabled') && Boolean(changes.reminder_enabled) !== Boolean(task.reminder_enabled)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'reminder_minutes_before') && Number(changes.reminder_minutes_before) !== Number(task.reminder_minutes_before || 10)) ||
+      (Object.prototype.hasOwnProperty.call(changes, 'reminder_timezone') && changes.reminder_timezone !== task.reminder_timezone);
+    const payload = {
+      ...changes,
+      ...(scheduleChanged || (changes.status === 'open' && task.status !== 'open')
+        ? { reminder_sent_at: null, reminder_claimed_at: null }
+        : {}),
+      updated_at: new Date().toISOString()
+    };
 
     if (cloudMode) {
       const { data: updated, error: updateError } = await supabase
@@ -238,7 +267,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
         const ids = pending.map(task => task.id);
         const { data: updatedRows, error: updateError } = await supabase
           .from('tasks')
-          .update({ due_date: tomorrow, updated_at: updatedAt })
+          .update({ due_date: tomorrow, reminder_sent_at: null, reminder_claimed_at: null, updated_at: updatedAt })
           .eq('user_id', user.id)
           .in('id', ids)
           .select('*');
@@ -249,7 +278,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       } else {
         const pendingIds = new Set(pending.map(task => task.id));
         setTasks(current => current.map(task => pendingIds.has(task.id)
-          ? { ...task, due_date: tomorrow, updated_at: updatedAt }
+          ? { ...task, due_date: tomorrow, reminder_sent_at: null, reminder_claimed_at: null, updated_at: updatedAt }
           : task));
       }
 
@@ -296,7 +325,9 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       due_date: task.due_date || '',
       scheduled_time: task.scheduled_time ? String(task.scheduled_time).slice(0, 5) : '',
       estimated_minutes: task.estimated_minutes ? String(task.estimated_minutes) : '',
-      priority: task.priority || 'medium'
+      priority: task.priority || 'medium',
+      reminder_enabled: Boolean(task.reminder_enabled),
+      reminder_minutes_before: String(task.reminder_minutes_before || 10)
     });
     setError('');
     setMessage('');
@@ -309,12 +340,19 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       setError('O nome da tarefa não pode ficar vazio.');
       return;
     }
+    if (editDraft.reminder_enabled && (!editDraft.due_date || !editDraft.scheduled_time)) {
+      setError('Para programar um lembrete, escolha uma data e um horário para a tarefa.');
+      return;
+    }
     const success = await updateTask(task, {
       title: cleanTitle,
       due_date: editDraft.due_date || null,
       scheduled_time: editDraft.due_date ? (editDraft.scheduled_time || null) : null,
       estimated_minutes: editDraft.estimated_minutes ? Number(editDraft.estimated_minutes) : null,
-      priority: editDraft.priority
+      priority: editDraft.priority,
+      reminder_enabled: Boolean(editDraft.reminder_enabled),
+      reminder_minutes_before: Number(editDraft.reminder_minutes_before) || 10,
+      reminder_timezone: localTimezone()
     });
     if (success) {
       const destination = !editDraft.due_date ? 'inbox' : editDraft.due_date > dayStamp ? 'upcoming' : 'today';
@@ -362,7 +400,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
             <input
               type="checkbox"
               checked={draft.toInbox}
-              onChange={event => setDraft(current => ({ ...current, toInbox: event.target.checked }))}
+              onChange={event => setDraft(current => ({ ...current, toInbox: event.target.checked, reminder_enabled: event.target.checked ? false : current.reminder_enabled }))}
             />
             <span>Guardar na caixa de entrada</span>
           </label>
@@ -405,6 +443,29 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
                 <option value="high">Alta</option>
               </select>
             </label>
+          </div>
+        )}
+        {detailsOpen && (
+          <div className="task-reminder-settings">
+            <label className="task-reminder-check">
+              <input type="checkbox" checked={draft.reminder_enabled} disabled={!cloudMode || draft.toInbox}
+                onChange={event => setDraft(current => ({ ...current, reminder_enabled: event.target.checked }))}/>
+              <span>Receber lembrete desta tarefa</span>
+            </label>
+            {draft.reminder_enabled && <>
+              <label className="task-reminder-before-label">Avisar
+                <select value={draft.reminder_minutes_before} onChange={event => setDraft(current => ({ ...current, reminder_minutes_before: event.target.value }))}>
+                  <option value="5">5 minutos antes</option><option value="10">10 minutos antes</option>
+                  <option value="15">15 minutos antes</option><option value="30">30 minutos antes</option>
+                </select>
+              </label>
+              <span className="task-reminder-hint">Defina uma data e um horário para programar o aviso.</span>
+              {!pushEnabled && <div className="task-reminder-activation">
+                <span>Ative as notificações neste dispositivo para receber avisos mesmo com o MetaDay fechado.</span>
+                <button type="button" onClick={onEnablePush} disabled={pushBusy}>{pushBusy ? 'Ativando...' : 'Ativar notificações'}</button>
+              </div>}
+            </>}
+            {!cloudMode && <span className="task-reminder-hint">Os lembretes ficam disponíveis quando você entra na sua conta.</span>}
           </div>
         )}
       </form>
@@ -473,6 +534,25 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
                         </select>
                       </label>
                     </div>
+                    <div className="task-reminder-settings task-reminder-settings-edit">
+                      <label className="task-reminder-check">
+                        <input type="checkbox" checked={editDraft.reminder_enabled}
+                          onChange={event => setEditDraft(current => ({ ...current, reminder_enabled: event.target.checked }))}/>
+                        <span>Receber lembrete desta tarefa</span>
+                      </label>
+                      {editDraft.reminder_enabled && <>
+                        <label className="task-reminder-before-label">Avisar
+                          <select value={editDraft.reminder_minutes_before} onChange={event => setEditDraft(current => ({ ...current, reminder_minutes_before: event.target.value }))}>
+                            <option value="5">5 minutos antes</option><option value="10">10 minutos antes</option>
+                            <option value="15">15 minutos antes</option><option value="30">30 minutos antes</option>
+                          </select>
+                        </label>
+                        {!pushEnabled && <div className="task-reminder-activation">
+                          <span>Ative as notificações neste dispositivo para receber avisos mesmo com o MetaDay fechado.</span>
+                          <button type="button" onClick={onEnablePush} disabled={pushBusy}>{pushBusy ? 'Ativando...' : 'Ativar notificações'}</button>
+                        </div>}
+                      </>}
+                    </div>
                     <div className="task-edit-actions">
                       <button type="submit" className="task-edit-save">Salvar alterações</button>
                       <button type="button" className="task-edit-cancel" onClick={() => { setEditingTask(null); setEditDraft(null); }}>Cancelar</button>
@@ -498,6 +578,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
                         {task.scheduled_time && <span><Clock3 size={12}/>{String(task.scheduled_time).slice(0,5)}</span>}
                         {task.estimated_minutes && <span>{task.estimated_minutes} min</span>}
                         <span className={'task-priority-tag ' + (task.priority || 'medium')}>{PRIORITY_LABELS[task.priority] || 'Média'}</span>
+                        {task.reminder_enabled && <span className="task-reminder-tag"><Bell size={12}/> Aviso {task.reminder_minutes_before || 10} min antes</span>}
                       </div>
                     </div>
                     <div className="task-card-actions">
