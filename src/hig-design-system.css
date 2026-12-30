@@ -245,68 +245,131 @@ footer{color:var(--md-ink-tertiary)}
   }
 }
 
+/* ==========================================================================
+   Camada final de design — MetaDay premium
+   Consolida tipografia, cor e movimento sobre as camadas anteriores, sem
+   alterar funcionalidades. Os seletores usam #root para vencer regras antigas.
+   ========================================================================== */
 
-/* Camada final de refinamento visual — contribuição do Claude */
+/* 1. Tipografia. Manrope era referenciada, mas nunca foi carregada, e caía na
+      serifa do sistema. A interface usa DM Sans; Instrument Serif fica só nos
+      momentos editoriais. */
 #root *{font-family:'DM Sans',system-ui,-apple-system,'Segoe UI',sans-serif !important}
 #root .welcome-title .welcome-title-accent,
 #root .auth-card h1,
 #root .brand-mark{font-family:'Instrument Serif',Georgia,serif !important}
 
-/* Paleta premium: carvão, marfim e latão */
-#root .premium-crown{background:rgba(197,168,117,.12)!important;border-color:rgba(197,168,117,.3)!important;color:var(--md-gold-bright)!important}
-#root .premium-showcase{background:var(--md-layer-1)!important;border-color:var(--md-line-strong)!important}
-#root .premium-showcase-side{background:rgba(255,246,226,.03)!important;border-color:var(--md-line-strong)!important}
-#root .premium-showcase span:has(> svg){background:rgba(197,168,117,.12)!important;border-color:rgba(197,168,117,.28)!important}
-#root .premium-showcase svg{color:var(--md-gold-bright)!important}
-#root .premium-showcase h2,#root .premium-showcase strong{color:var(--md-ink)!important}
-#root .premium-showcase div{color:var(--md-ink-secondary)!important}
-#root .premium-showcase p,#root .premium-showcase small{color:var(--md-ink-tertiary)!important}
-#root .plan-banner{background:var(--md-layer-1)!important;border-color:var(--md-line-strong)!important}
-#root .plan-pill,#root .plan-pill.premium-member{color:var(--md-gold-bright)!important;background:rgba(197,168,117,.1)!important;border-color:rgba(197,168,117,.3)!important}
-#root .plan-price strong,#root .premium-price-value{color:var(--md-ink)!important}
-#root .modal-premium,#root .notice-modal,#root .account-modal{border-color:var(--md-line-strong)!important;background:#1b1915!important}
-#root .modal-icon{background:rgba(197,168,117,.12)!important;border-color:rgba(197,168,117,.32)!important;color:var(--md-gold-bright)!important}
-#root .auth-success{background:rgba(197,168,117,.08)!important;border-color:rgba(197,168,117,.3)!important;color:var(--md-gold-bright)!important}
-#root .item-edit-form{background:var(--md-layer-2)!important;border-color:var(--md-line)!important}
-#root .focus-orb{background:rgba(197,168,117,.1)!important;color:var(--md-gold-bright)!important;box-shadow:0 12px 28px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08)!important}
-#root .check.checked{color:#16130d!important;box-shadow:0 0 0 3px rgba(197,168,117,.12)!important}
-#root .stat-icon,#root .stat-icon.green,#root .stat-icon.purple,#root .stat-icon.blue{background:rgba(197,168,117,.08)!important;color:var(--md-gold-bright)!important}
-#root .calendar-day-button,#root .calendar-cell{color:var(--md-ink)!important}
-#root .calendar-day-habit,#root .calendar-day-status{background:rgba(255,246,226,.05)!important}
-#root select{color:var(--md-ink)!important}
+/* 2. Cor. Sem resíduos verdes: latão para destaque, marfim e carvão para leitura. */
+#root .premium-crown{background:rgba(197,168,117,.12) !important;border-color:rgba(197,168,117,.3) !important;color:var(--md-gold-bright) !important}
+#root .premium-showcase{background:var(--md-layer-1) !important;border-color:var(--md-line-strong) !important}
+#root .premium-showcase-side{background:rgba(255,246,226,.03) !important;border-color:var(--md-line-strong) !important}
+#root .premium-showcase span:has(> svg){background:rgba(197,168,117,.12) !important;border-color:rgba(197,168,117,.28) !important}
+#root .premium-showcase svg{color:var(--md-gold-bright) !important}
+#root .premium-showcase h2,
+#root .premium-showcase strong{color:var(--md-ink) !important}
+#root .premium-showcase div{color:var(--md-ink-secondary) !important}
+#root .premium-showcase p,
+#root .premium-showcase small{color:var(--md-ink-tertiary) !important}
+#root .plan-banner{background:var(--md-layer-1) !important;border-color:var(--md-line-strong) !important}
+#root .plan-pill,
+#root .plan-pill.premium-member{color:var(--md-gold-bright) !important;background:rgba(197,168,117,.1) !important;border-color:rgba(197,168,117,.3) !important}
+#root .plan-price strong,
+#root .premium-price-value{color:var(--md-ink) !important}
+#root .modal-premium,
+#root .notice-modal,
+#root .account-modal{border-color:var(--md-line-strong) !important;background:#1b1915 !important}
+#root .modal-icon{background:rgba(197,168,117,.12) !important;border-color:rgba(197,168,117,.32) !important;color:var(--md-gold-bright) !important}
+#root .auth-success{background:rgba(197,168,117,.08) !important;border-color:rgba(197,168,117,.3) !important;color:var(--md-gold-bright) !important}
+#root .item-edit-form{background:var(--md-layer-2) !important;border-color:var(--md-line) !important}
+#root .focus-orb{background:rgba(197,168,117,.1) !important;color:var(--md-gold-bright) !important;box-shadow:0 12px 28px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.08) !important}
+#root .check.checked{color:#16130d !important;box-shadow:0 0 0 3px rgba(197,168,117,.12) !important}
+#root .stat-icon,
+#root .stat-icon.green,
+#root .stat-icon.purple,
+#root .stat-icon.blue{background:rgba(197,168,117,.08) !important;color:var(--md-gold-bright) !important}
+#root .calendar-day-button,
+#root .calendar-cell{color:var(--md-ink) !important}
+#root .calendar-day-habit{background:rgba(255,246,226,.04) !important}
+#root .calendar-day-habit>span:nth-child(2){color:var(--md-ink) !important}
+#root .calendar-day-habit small{color:var(--md-ink-tertiary) !important}
+#root .calendar-day-status{background:rgba(255,246,226,.05) !important;color:var(--md-ink-tertiary) !important}
+#root .calendar-day-status.done{background:rgba(197,168,117,.22) !important;color:var(--md-gold-bright) !important}
+#root select{color:var(--md-ink) !important}
 #root .terms-checkbox input{accent-color:var(--md-gold)}
-#root .premium-art-glow{background:radial-gradient(circle,rgba(197,168,117,.14),transparent 68%)!important}
+#root .premium-art-glow{background:radial-gradient(circle,rgba(197,168,117,.14),transparent 68%) !important}
 
-/* Hero: a ilustração acompanha o texto sem cobrir a descrição */
-#root .welcome-scene{position:relative!important;inset:auto!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;z-index:0;width:min(100%,460px)!important;max-width:100%!important;height:172px!important;margin:22px 0 0!important;overflow:hidden}
-#root .welcome-scene-image{position:absolute!important;inset:0!important;width:100%!important;height:100%!important;transform:none!important;animation:none!important}
+/* 3. Hero. A ilustração volta para o fluxo do texto e não cobre a frase de apoio. */
+#root .welcome-scene{position:relative !important;inset:auto !important;top:auto !important;right:auto !important;bottom:auto !important;left:auto !important;z-index:0;width:min(100%,460px) !important;max-width:100% !important;height:172px !important;margin:22px 0 0 !important;overflow:hidden}
+#root .welcome-scene-image{position:absolute !important;inset:0 !important;width:100% !important;height:100% !important;transform:none !important;animation:none !important}
 #root .welcome-copy{position:relative;z-index:1}
 
-/* Layout mobile */
-@media(max-width:760px){
- #root .welcome-scene{width:100%!important;height:150px!important}
- #root .premium-showcase{display:flex!important;flex-direction:column!important;align-items:stretch!important;grid-template-columns:none!important}
- #root .premium-showcase-main,#root .premium-showcase-side{width:100%!important;max-width:100%!important;min-width:0!important}
- #root .premium-showcase-side{margin-top:16px}
- #root .premium-price-value{white-space:nowrap;font-size:clamp(28px,8vw,34px)!important}
+/* 4. Celular. O card Premium empilha em uma coluna e o preço não quebra. */
+@media (max-width:760px){
+  #root .welcome-scene{width:100% !important;height:150px !important}
+  #root .premium-showcase{grid-template-columns:minmax(0,1fr) !important}
+  #root .premium-showcase-side{width:100% !important;min-width:0 !important}
+  #root .premium-price-value{white-space:nowrap;font-size:clamp(28px,8vw,34px) !important}
 }
 
-/* Foco visível */
-#root .check:focus-visible{outline:2px solid var(--md-focus)!important;outline-offset:3px}
-
-/* Atmosfera neutra, sem brilhos verdes residuais */
-body::before,.auth-page::before,.focus-panel::after,#root .md-scene-light,.metaday-area-art::before,.hydration-scene::before,.evolution-art::before{background-image:none!important}
-.topbar::after{background:linear-gradient(90deg,transparent,rgba(197,168,117,.2),transparent)!important}
-#root .progress i,#root .history-track i{box-shadow:0 0 10px rgba(197,168,117,.18)!important}
-#root .water-actions button,#root .calendar-nav-button,#root .routine-card-action{box-shadow:none!important}
-#root .daily-plan-summary>div{background:var(--md-layer-2)!important}
-#root .daily-plan-summary>div:hover,#root .calendar-month-summary>div:hover{border-color:var(--md-line-strong)!important}
-#root .stat-card::after,#root .panel::after{background-image:none!important}
-#root .auth-card .brand-mark{box-shadow:0 5px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07)!important}
-
-/* Evita movimentos decorativos excessivos sem desativar feedback e transições
-   funcionais da interface. A preferência do sistema por movimento reduzido
-   continua sendo respeitada pela regra existente acima. */
-@media(prefers-reduced-motion:reduce){
- #root .welcome-scene-image,#root .premium-art-glow,#root .md-scene-light{animation:none!important;transition:none!important}
+/* 5. Movimento. Animações contínuas passam a executar um ciclo e param no estado
+      final. Mantemos a duração original para preservar entradas e feedbacks. */
+#root *,
+#root *::before,
+#root *::after{
+  animation-iteration-count:1 !important;
+  animation-fill-mode:both !important;
 }
+
+/* 6. Acessibilidade. Foco visível também nos itens de checagem. */
+#root .check:focus-visible{outline:2px solid var(--md-focus) !important;outline-offset:3px}
+
+/* 7. Atmosfera. Removidos os brilhos verdes de fundo e de cenas. Os destaques
+      restantes são latão discreto, sem competir com o conteúdo. */
+body::before,
+.auth-page::before,
+.focus-panel::after,
+#root .md-scene-light,
+.metaday-area-art::before,
+.hydration-scene::before,
+.evolution-art::before{background-image:none !important}
+.topbar::after{background:linear-gradient(90deg,transparent,rgba(197,168,117,.2),transparent) !important}
+#root .progress i,
+#root .history-track i{box-shadow:0 0 10px rgba(197,168,117,.18) !important}
+#root .water-actions button,
+#root .calendar-nav-button,
+#root .routine-card-action{box-shadow:none !important}
+#root .daily-plan-summary>div{background:var(--md-layer-2) !important}
+#root .daily-plan-summary>div:hover,
+#root .calendar-month-summary>div:hover{border-color:var(--md-line-strong) !important}
+
+/* 8. Celular: o card Premium empilha texto e preço em uma coluna, independentemente
+      de o contêiner ser grid ou flex nas camadas anteriores. */
+@media (max-width:760px){
+  #root .premium-showcase{display:flex !important;flex-direction:column !important;align-items:stretch !important;grid-template-columns:none !important}
+  #root .premium-showcase-main,
+  #root .premium-showcase-side{width:100% !important;max-width:100% !important;min-width:0 !important}
+  #root .premium-showcase-side{margin-top:16px}
+  #root .premium-price-value{white-space:nowrap}
+}
+
+/* 9. Brilhos residuais de cards e do selo de marca, sem tom verde. */
+#root .stat-card::after,
+#root .panel::after{background-image:none !important}
+#root .auth-card .brand-mark{box-shadow:0 5px 16px rgba(0,0,0,.2),inset 0 1px rgba(255,255,255,.07) !important}
+
+/* 10. Estados com dados: dia selecionado, calendário, resumo do dia e check.
+       Conferidos com hábito concluído e dia selecionado. O estado concluído
+       continua visível, em latão. */
+#root .daily-plan-summary>div{border-color:var(--md-line) !important}
+#root .calendar-day-button{border-color:var(--md-line) !important}
+#root .calendar-day-button:hover{border-color:var(--md-line-strong) !important}
+#root .calendar-day-button.selected{outline-color:var(--md-gold) !important;background:rgba(197,168,117,.1) !important}
+#root .calendar-day-habit{border-color:var(--md-line) !important}
+#root .calendar-panel span{color:var(--md-ink-tertiary) !important}
+#root .calendar-panel strong{color:var(--md-ink) !important}
+#root .calendar-month-summary strong,
+#root .calendar-day-details-heading>strong{color:var(--md-gold-bright) !important}
+#root .check{color:#16130d !important}
+#root .history-day{color:var(--md-ink-tertiary) !important}
+#root .history-day strong{color:var(--md-ink) !important}
+#root .premium-benefits span{color:var(--md-gold-bright) !important}
