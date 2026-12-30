@@ -1,4 +1,4 @@
-const ALLOWED_REMINDER_MINUTES = [5, 10, 15, 30];
+const ALLOWED_REMINDER_MINUTES = [0];
 
 function getLocalDateTime(timestamp, timezone) {
   const parts = Object.fromEntries(
@@ -35,7 +35,7 @@ export function isTaskReminderDue(task, now = Date.now()) {
     !task.scheduled_time
   ) return false;
 
-  const minutesBefore = Number(task.reminder_minutes_before ?? 10);
+  const minutesBefore = Number(task.reminder_minutes_before ?? 0);
   if (!ALLOWED_REMINDER_MINUTES.includes(minutesBefore)) return false;
 
   const timezone = typeof task.reminder_timezone === "string" && task.reminder_timezone.trim()
@@ -43,7 +43,7 @@ export function isTaskReminderDue(task, now = Date.now()) {
     : "America/Sao_Paulo";
 
   try {
-    const local = getLocalDateTime(now + minutesBefore * 60_000, timezone);
+    const local = getLocalDateTime(now, timezone);
     return local.date === task.due_date && local.time === String(task.scheduled_time).slice(0, 5);
   } catch {
     return false;

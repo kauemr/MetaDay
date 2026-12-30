@@ -9,7 +9,6 @@ const EMPTY_DRAFT = {
   estimated_minutes: '',
   priority: 'medium',
   reminder_enabled: false,
-  reminder_minutes_before: '10',
   toInbox: false
 };
 
@@ -148,7 +147,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       priority: draft.priority,
       status: 'open',
       reminder_enabled: Boolean(draft.reminder_enabled && !draft.toInbox),
-      reminder_minutes_before: Number(draft.reminder_minutes_before) || 10,
+      reminder_minutes_before: 0,
       reminder_timezone: localTimezone(),
       reminder_sent_at: null,
       reminder_claimed_at: null
@@ -326,8 +325,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       scheduled_time: task.scheduled_time ? String(task.scheduled_time).slice(0, 5) : '',
       estimated_minutes: task.estimated_minutes ? String(task.estimated_minutes) : '',
       priority: task.priority || 'medium',
-      reminder_enabled: Boolean(task.reminder_enabled),
-      reminder_minutes_before: String(task.reminder_minutes_before || 10)
+      reminder_enabled: Boolean(task.reminder_enabled)
     });
     setError('');
     setMessage('');
@@ -351,7 +349,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
       estimated_minutes: editDraft.estimated_minutes ? Number(editDraft.estimated_minutes) : null,
       priority: editDraft.priority,
       reminder_enabled: Boolean(editDraft.reminder_enabled),
-      reminder_minutes_before: Number(editDraft.reminder_minutes_before) || 10,
+      reminder_minutes_before: 0,
       reminder_timezone: localTimezone()
     });
     if (success) {
@@ -450,16 +448,10 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
             <label className="task-reminder-check">
               <input type="checkbox" checked={draft.reminder_enabled} disabled={!cloudMode || draft.toInbox}
                 onChange={event => setDraft(current => ({ ...current, reminder_enabled: event.target.checked }))}/>
-              <span>Receber lembrete desta tarefa</span>
+              <span>Receber lembrete no horário definido</span>
             </label>
             {draft.reminder_enabled && <>
-              <label className="task-reminder-before-label">Avisar
-                <select value={draft.reminder_minutes_before} onChange={event => setDraft(current => ({ ...current, reminder_minutes_before: event.target.value }))}>
-                  <option value="5">5 minutos antes</option><option value="10">10 minutos antes</option>
-                  <option value="15">15 minutos antes</option><option value="30">30 minutos antes</option>
-                </select>
-              </label>
-              <span className="task-reminder-hint">Defina uma data e um horário para programar o aviso.</span>
+              <span className="task-reminder-hint">O aviso será enviado no mesmo horário marcado para esta tarefa.</span>
               {!pushEnabled && <div className="task-reminder-activation">
                 <span>Ative as notificações neste dispositivo para receber avisos mesmo com o MetaDay fechado.</span>
                 <button type="button" onClick={onEnablePush} disabled={pushBusy}>{pushBusy ? 'Ativando...' : 'Ativar notificações'}</button>
@@ -538,15 +530,10 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
                       <label className="task-reminder-check">
                         <input type="checkbox" checked={editDraft.reminder_enabled}
                           onChange={event => setEditDraft(current => ({ ...current, reminder_enabled: event.target.checked }))}/>
-                        <span>Receber lembrete desta tarefa</span>
+                        <span>Receber lembrete no horário definido</span>
                       </label>
                       {editDraft.reminder_enabled && <>
-                        <label className="task-reminder-before-label">Avisar
-                          <select value={editDraft.reminder_minutes_before} onChange={event => setEditDraft(current => ({ ...current, reminder_minutes_before: event.target.value }))}>
-                            <option value="5">5 minutos antes</option><option value="10">10 minutos antes</option>
-                            <option value="15">15 minutos antes</option><option value="30">30 minutos antes</option>
-                          </select>
-                        </label>
+                        <span className="task-reminder-hint">O aviso será enviado no mesmo horário marcado para esta tarefa.</span>
                         {!pushEnabled && <div className="task-reminder-activation">
                           <span>Ative as notificações neste dispositivo para receber avisos mesmo com o MetaDay fechado.</span>
                           <button type="button" onClick={onEnablePush} disabled={pushBusy}>{pushBusy ? 'Ativando...' : 'Ativar notificações'}</button>
@@ -578,7 +565,7 @@ export default function TaskHub({ supabase, user, mode, dayStamp, completedHabit
                         {task.scheduled_time && <span><Clock3 size={12}/>{String(task.scheduled_time).slice(0,5)}</span>}
                         {task.estimated_minutes && <span>{task.estimated_minutes} min</span>}
                         <span className={'task-priority-tag ' + (task.priority || 'medium')}>{PRIORITY_LABELS[task.priority] || 'Média'}</span>
-                        {task.reminder_enabled && <span className="task-reminder-tag"><Bell size={12}/> Aviso {task.reminder_minutes_before || 10} min antes</span>}
+                        {task.reminder_enabled && <span className="task-reminder-tag"><Bell size={12}/> Lembrete no horário</span>}
                       </div>
                     </div>
                     <div className="task-card-actions">

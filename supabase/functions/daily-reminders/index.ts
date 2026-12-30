@@ -169,7 +169,6 @@ Deno.serve(async (req: Request) => {
       if (!claimedTask) continue;
 
       const taskTitle = String(task.title || "Sua tarefa").replace(/\s+/g, " ").slice(0, 100);
-      const minutesBefore = Number(task.reminder_minutes_before) || 10;
       let delivered = false;
       for (const sub of subscriptions) {
         try {
@@ -177,7 +176,7 @@ Deno.serve(async (req: Request) => {
             { endpoint: sub.endpoint, keys: { p256dh: sub.p256dh, auth: sub.auth } },
             JSON.stringify({
               title: "MetaDay · Lembrete de tarefa",
-              body: `Sua tarefa "${taskTitle}" começa em ${minutesBefore} minutos.`,
+              body: `Está na hora de realizar: "${taskTitle}".`,
               url: "/MetaDay/#daily-plan",
             }),
           );
