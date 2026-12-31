@@ -2597,7 +2597,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   z-index:-2;
   background:
     linear-gradient(90deg,rgba(8,8,10,.96) 0%,rgba(8,8,10,.72) 48%,rgba(8,8,10,.48) 100%),
-    url("/MetaDay/visuals/metaday-premium-stilllife.webp") center/cover no-repeat;
+    url("/visuals/metaday-premium-stilllife.webp") center/cover no-repeat;
   transform:scale(1.035);
   animation:auth-scene-drift 24s ease-in-out infinite alternate;
 }
@@ -2669,7 +2669,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible{
   border-radius:26px;
   background:
     linear-gradient(145deg,rgba(8,8,10,.18),rgba(8,8,10,.72)),
-    url("/MetaDay/visuals/metaday-premium-stilllife.webp") center/cover no-repeat;
+    url("/visuals/metaday-premium-stilllife.webp") center/cover no-repeat;
   box-shadow:0 30px 80px rgba(0,0,0,.36),inset 0 1px rgba(255,255,255,.12);
 }
 .page-premium .premium-art-image{opacity:.24;mix-blend-mode:screen}
