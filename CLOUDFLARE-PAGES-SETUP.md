@@ -17,7 +17,7 @@ Na conta Cloudflare do responsável pela hospedagem:
    - Root directory: `/` (raiz do repositório).
    - Node.js version: `22`.
 
-O Cloudflare Pages fornece a variável de build `CF_PAGES=1). O `vite.config.js` usa essa variável para publicar os assets na raiz do novo hostname. No GitHub Pages, o build continua usando `/MetaDay/`.
+O Cloudflare Pages fornece a variável de build `CF_PAGES=1`. O `vite.config.js` usa essa variável para publicar os assets na raiz do novo hostname. No GitHub Pages, o build continua usando `/MetaDay/`.
 
 ## Variáveis de ambiente de produção
 
