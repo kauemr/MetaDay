@@ -32,9 +32,9 @@ function productionSecurityPolicyPlugin(isProductionBuild, securityPolicy) {
         const securityMeta = [
           `<meta http-equiv="Content-Security-Policy" content="${securityPolicy}">`,
           '<meta name="referrer" content="strict-origin-when-cross-origin">',
-        ].join('\n    ')
+        ].join('\\n    ')
 
-        return html.replace('</head>', `    ${securityMeta}\n  </head>`)
+        return html.replace('</head>', `    ${securityMeta}\\n  </head>`)
       },
     },
   }
@@ -48,9 +48,11 @@ export default defineConfig(({ command, mode }) => {
     throw new Error('VITE_SUPABASE_URL must use HTTPS for production builds.')
   }
   const securityPolicy = createSecurityPolicy(parsedSupabaseUrl.origin)
+  // GitHub Pages serves this project under /MetaDay/, while Cloudflare serves it at /.
+  const base = env.VITE_BASE_PATH || '/MetaDay/'
 
   return {
     plugins: [react(), productionSecurityPolicyPlugin(command === 'build', securityPolicy)],
-    base: '/MetaDay/',
+    base,
   }
 })
