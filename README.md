@@ -26,6 +26,14 @@ Aplicativo PWA de organização pessoal, hábitos, metas e rotina. Interface em 
 - Lucide React.
 - GitHub Actions e GitHub Pages.
 
+## Hospedagem alternativa no Cloudflare Pages
+
+O GitHub Pages continua sendo a hospedagem atual e permanece disponível durante a configuração. O projeto também pode ser publicado no Cloudflare Pages conectado ao mesmo repositório `kauemr/MetaDay`.
+
+A configuração do Vite detecta automaticamente a variável de build `CF_PAGES=1` do Cloudflare e muda os caminhos dos arquivos para a raiz (`/`). No GitHub Pages, mantém o caminho `/MetaDay/`; portanto, as duas hospedagens podem coexistir sem alternar código manualmente.
+
+Procedimento de configuração: consulte [`CLOUDFLARE-PAGES-SETUP.md`](CLOUDFLARE-PAGES-SETUP.md). A primeira publicação no novo endereço só deve ser considerada concluída depois de testar login, cadastro, recuperação de senha, instalação PWA e notificações.
+
 ## Executar localmente
 
 É necessário ter Node.js 22 ou compatível com o projeto.
