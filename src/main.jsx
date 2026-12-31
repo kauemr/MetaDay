@@ -1493,6 +1493,10 @@ function App() {
         <form className="account-form account-password-form" onSubmit={changeAccountPassword}><label>Alterar senha<input type="password" autoComplete="new-password" value={accountPassword} onChange={e=>setAccountPassword(e.target.value)} minLength={MIN_NEW_PASSWORD_LENGTH} placeholder={`Nova senha (mínimo ${MIN_NEW_PASSWORD_LENGTH} caracteres)`}/></label><button className="secondary full" disabled={accountBusy || !isNewPasswordValid(accountPassword)}>{accountBusy?'Salvando...':'Atualizar senha'}</button></form>
         {accountError && <p className="error account-feedback">{accountError}</p>}{accountMessage && <p className="auth-success account-feedback">{accountMessage}</p>}
         <p className="account-footnote">Seus dados de conta são protegidos pelo serviço de autenticação do MetaDay.</p>
+        <div className="legal-entry account-logout-entry">
+          <div><strong>Encerrar sessão</strong><p>Sair da sua conta neste dispositivo. Seus dados continuarão salvos.</p></div>
+          <button type="button" className="secondary full" onClick={() => { setProfileOpen(false); logout(); }}><LogOut size={16}/> Sair da conta</button>
+        </div>
         <div className="legal-entry">
           <div><strong>Privacidade e segurança</strong><p>Consulte como seus dados são tratados e as regras de uso do aplicativo.</p></div>
           <button type="button" className="secondary full" onClick={() => { setLegalTab('privacy'); setLegalOpen(true); }}>Abrir central</button>
