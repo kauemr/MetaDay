@@ -49,8 +49,12 @@ export default defineConfig(({ command, mode }) => {
   }
   const securityPolicy = createSecurityPolicy(parsedSupabaseUrl.origin)
 
+  // GitHub Pages serves MetaDay below /MetaDay/, while Cloudflare Pages
+  // serves the same app at the root of its *.pages.dev hostname.
+  const base = env.VITE_BASE_PATH || (process.env.CF_PAGES === '1' ? '/' : '/MetaDay/')
+
   return {
     plugins: [react(), productionSecurityPolicyPlugin(command === 'build', securityPolicy)],
-    base: '/MetaDay/',
+    base,
   }
 })
