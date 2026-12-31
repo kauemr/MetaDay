@@ -36,3 +36,8 @@ test('os redirecionamentos de autenticação não dependem da origem da página'
   assert.ok(source.includes('emailRedirectTo: APP_URL'));
   assert.ok(source.includes('redirectTo: APP_URL'));
 });
+
+test('usa a raiz no Cloudflare Pages e preserva o caminho do GitHub Pages', async () => {
+  const source = await readFile(new URL('../vite.config.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("process.env.CF_PAGES === '1' ? '/' : '/MetaDay/'"));
+});
