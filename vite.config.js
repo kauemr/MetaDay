@@ -32,9 +32,9 @@ function productionSecurityPolicyPlugin(isProductionBuild, securityPolicy) {
         const securityMeta = [
           `<meta http-equiv="Content-Security-Policy" content="${securityPolicy}">`,
           '<meta name="referrer" content="strict-origin-when-cross-origin">',
-        ].join('\\n    ')
+        ].join('\n    ')
 
-        return html.replace('</head>', `    ${securityMeta}\\n  </head>`)
+        return html.replace('</head>', `    ${securityMeta}\n  </head>`)
       },
     },
   }
