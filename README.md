@@ -55,14 +55,16 @@ O arquivo `.env.local` está no `.gitignore` e não deve ser enviado ao GitHub. 
 
 ## Publicação
 
-O deploy do PWA é feito pelo workflow `.github/workflows/deploy.yml` quando há push para `main`.
+O deploy principal do PWA é feito pelo Cloudflare Pages no projeto `metaday-app`, conectado ao repositório GitHub e à branch `main`. Cada push aprovado em `main` inicia automaticamente `npm run build` e publica o conteúdo de `dist` em `https://metaday-app.pages.dev/`.
+
+O workflow `.github/workflows/deploy.yml` mantém a publicação no GitHub Pages como alternativa de contingência.
 
 Secrets necessários no repositório GitHub:
 
 - `VITE_SUPABASE_URL`
 - `VITE_SUPABASE_ANON_KEY`
 
-Antes de publicar, o workflow executa a verificação das Edge Functions, `npm audit --audit-level=high`, `npm test` e `npm run build`. A URL fixa de retorno de autenticação (`VITE_APP_URL`) é definida no próprio workflow para o domínio de produção.
+Antes de publicar, o workflow executa a verificação das Edge Functions, `npm audit --audit-level=high`, `npm test` e `npm run build`. No Cloudflare Pages, configure `VITE_APP_URL=https://metaday-app.pages.dev/`, `VITE_BASE_PATH=/`, `VITE_SUPABASE_URL` e `VITE_SUPABASE_ANON_KEY` nos ambientes Production e Preview. A URL de autenticação também precisa estar permitida nas configurações de redirecionamento do Supabase.
 
 ## Desenvolvimento local com Supabase
 
