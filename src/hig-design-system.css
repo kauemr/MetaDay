@@ -709,3 +709,50 @@ body::after{
   #root .auth-card-editorial{margin-bottom:22px}
   #root .auth-landscape{flex-basis:190px}
 }
+
+
+/* Login restaurado: acesso por e-mail e senha sobre fotografia real em tela cheia. */
+#root .auth-page-editorial{
+  position:relative;
+  isolation:isolate;
+  min-height:100vh;
+  min-height:100svh;
+  align-items:center;
+  justify-content:center;
+  padding:36px 22px;
+  overflow-x:hidden;
+  overflow-y:auto;
+  background:
+    linear-gradient(180deg,rgba(10,10,9,.56),rgba(10,10,9,.72)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=88") center/cover no-repeat!important;
+}
+#root .auth-page-editorial::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  background:linear-gradient(115deg,rgba(8,9,8,.66),rgba(12,12,11,.22) 52%,rgba(8,9,8,.55));
+  pointer-events:none;
+}
+#root .auth-card-editorial{
+  width:min(100%,440px);
+  margin:auto;
+  padding:clamp(28px,5vw,42px);
+  border:1px solid rgba(239,229,208,.22);
+  border-radius:20px;
+  background:rgba(17,17,15,.76)!important;
+  box-shadow:0 24px 80px rgba(0,0,0,.38),inset 0 1px rgba(255,255,255,.07)!important;
+  backdrop-filter:blur(18px);
+  -webkit-backdrop-filter:blur(18px);
+}
+#root .auth-card-editorial .brand-mark{margin-bottom:20px}
+#root .auth-card-editorial>.muted{margin-bottom:24px}
+#root .auth-card-editorial .auth-form-editorial{gap:15px}
+#root .auth-card-editorial .text-button{display:block}
+@media(max-width:600px){
+  #root .auth-page-editorial{padding:22px 16px}
+  #root .auth-card-editorial{padding:26px 22px;border-radius:17px}
+}
+@media(prefers-reduced-motion:reduce){
+  #root .auth-page-editorial{scroll-behavior:auto}
+}
