@@ -4154,3 +4154,27 @@ body.metaday-menu-open {
 }
 .routine-story-step-track h3{color:#f5eee2;}
 .routine-story-step-track p{color:#e0d8ca;}
+
+
+/* Mobile: keep the MetaDay story panel pinned while the three steps scroll. */
+@media (max-width: 700px) {
+  .routine-story {
+    display: block;
+    position: relative;
+  }
+  .routine-story-sticky {
+    position: -webkit-sticky;
+    position: sticky;
+    top: 8px;
+    z-index: 5;
+    min-height: 0;
+    padding: 17px 17px 12px;
+    background:
+      radial-gradient(ellipse at 52% 47%, rgba(158,126,75,.13), transparent 47%),
+      linear-gradient(155deg, #1a1917, #111113 72%);
+  }
+  .routine-story-steps {
+    position: relative;
+    z-index: 1;
+  }
+}
