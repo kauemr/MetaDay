@@ -900,3 +900,23 @@ body:has(#root .auth-page-editorial)::after{
   animation:none!important;
   background:none!important;
 }
+
+
+/* Login: elimina também os gradientes radiais do próprio body e qualquer
+   pseudo-elemento decorativo da tela de autenticação (anel/brilho). */
+body:has(#root .auth-page-editorial){
+  background:#100f0d!important;
+  background-image:none!important;
+}
+body:has(#root .auth-page-editorial)::before,
+body:has(#root .auth-page-editorial)::after,
+#root .auth-page-editorial::before,
+#root .auth-page-editorial::after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+  background:none!important;
+  background-image:none!important;
+  box-shadow:none!important;
+  filter:none!important;
+}
