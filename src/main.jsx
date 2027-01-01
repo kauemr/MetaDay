@@ -1644,12 +1644,16 @@ function App() {
         <p className="eyebrow">UM SISTEMA QUE ACOMPANHA SEU RITMO</p>
         <h2 id="routine-story-title" className="masked-heading"><span className="title-mask"><span>Uma rotina mais clara,</span></span><span className="title-mask"><span>um passo por vez.</span></span></h2>
         <p className="routine-story-intro">O MetaDay transforma pequenas decisões em um caminho que você consegue acompanhar.</p>
-        <div className="routine-story-visual" data-stage={storyStage} aria-label="Ilustração das etapas da sua rotina">
-          <div className="routine-story-ring ring-one"/><div className="routine-story-ring ring-two"/>
-          <div className="story-center"><Activity size={20}/><strong>{storyStage===0?'01':storyStage===1?data.habits.length:progress+'%'}</strong><small>{storyStage===0?'COMEÇO':storyStage===1?'HÁBITOS':'PROGRESSO'}</small></div>
-          <div className="story-node story-node-goal"><Target size={16}/><span>Meta</span></div>
-          <div className="story-node story-node-habit"><Check size={16}/><span>Hábito</span></div>
-          <div className="story-node story-node-growth"><TrendingUp size={16}/><span>Evolução</span></div>
+        <div className="routine-story-visual" data-stage={storyStage} aria-label={storyStage===0 ? "Paisagem de montanha para a etapa definir metas" : "Ilustração das etapas da sua rotina"}>
+          {storyStage===0 ? (
+            <img className="routine-story-stage-image" src="/images/Trail%20Compass%20on%20a%20Rock%20_%20Hiking%20Gear%20at%20a%20Scenic%20Overlook.jpeg" alt="Bússola e equipamento de caminhada sobre uma rocha, diante de uma paisagem panorâmica."/>
+          ) : <>
+            <div className="routine-story-ring ring-one"/><div className="routine-story-ring ring-two"/>
+            <div className="story-center"><Activity size={20}/><strong>{storyStage===1?data.habits.length:progress+'%'}</strong><small>{storyStage===1?'HÁBITOS':'PROGRESSO'}</small></div>
+            <div className="story-node story-node-goal"><Target size={16}/><span>Meta</span></div>
+            <div className="story-node story-node-habit"><Check size={16}/><span>Hábito</span></div>
+            <div className="story-node story-node-growth"><TrendingUp size={16}/><span>Evolução</span></div>
+          </>}
         </div>
         <p className="routine-story-caption" aria-live="polite">{storyStage===0?'Defina o que importa para você.':storyStage===1?'Registre seus hábitos e acompanhe cada conclusão.':'Observe seu histórico e reconheça o caminho percorrido.'}</p>
       </div>

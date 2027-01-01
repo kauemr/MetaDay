@@ -4051,3 +4051,22 @@ body.metaday-menu-open {
     grid-template-columns:1fr;
   }
 }
+
+
+/* Etapa 01 / Definir: fotografia de paisagem, sem os elementos circulares da ilustração. */
+.routine-story-visual[data-stage="0"]{
+  width:min(100%, 480px);
+  aspect-ratio:16 / 10;
+  border:1px solid rgba(216,187,125,.2);
+  border-radius:18px;
+  background:#171514;
+  overflow:hidden;
+  box-shadow:0 18px 48px rgba(0,0,0,.22);
+}
+.routine-story-stage-image{
+  display:block;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  object-position:center;
+}
