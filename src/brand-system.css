@@ -252,3 +252,105 @@ body{color:var(--md-text);font-synthesis:none;text-rendering:optimizeLegibility}
     animation:none!important;transition:none!important;
   }
 }
+
+
+/* Day overview — editorial typography with a distinct MetaDay voice. */
+.welcome-preview-header h2{
+  max-width:330px;
+  color:#f1e9d9!important;
+  font-family:'Instrument Serif',Georgia,serif!important;
+  font-size:clamp(25px,2.5vw,31px)!important;
+  font-weight:400!important;
+  line-height:1.02!important;
+  letter-spacing:-.35px!important;
+  text-shadow:0 3px 22px rgba(0,0,0,.34);
+}
+.welcome-preview-overline,
+.welcome-preview-metric>span,
+.welcome-preview-section-heading>span,
+.welcome-preview-focus>span{
+  color:#c5ad82!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:9px!important;
+  font-weight:700!important;
+  letter-spacing:1.8px!important;
+  text-transform:uppercase;
+}
+.welcome-preview-metric>strong{
+  color:#f2e8d4!important;
+  font-family:'Instrument Serif',Georgia,serif!important;
+  font-size:clamp(55px,5.4vw,68px)!important;
+  font-weight:400!important;
+  line-height:.88!important;
+  letter-spacing:-1.1px!important;
+  font-variant-numeric:lining-nums tabular-nums;
+}
+.welcome-preview-metric>strong small{
+  color:#b9a987!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:17px!important;
+  font-weight:500!important;
+  letter-spacing:-.3px!important;
+}
+.welcome-progress-ring>strong{
+  color:#f1e5cc!important;
+  font-family:'Instrument Serif',Georgia,serif!important;
+  font-size:25px!important;
+  font-weight:400!important;
+  letter-spacing:-.4px!important;
+}
+.welcome-progress-ring>strong small{
+  color:#b6a789!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:10px!important;
+  font-weight:500!important;
+}
+.welcome-preview-date{
+  color:#d4c5a8!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:9px!important;
+  font-weight:600!important;
+  letter-spacing:.55px!important;
+}
+.welcome-preview-section-heading small{
+  color:#a79b85!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:9px!important;
+  font-weight:500!important;
+  letter-spacing:.35px;
+}
+.welcome-week-day small{
+  color:#b1a58f!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:9px!important;
+  font-weight:600!important;
+  letter-spacing:.25px;
+}
+.welcome-preview-focus>strong{
+  color:#eee2ca!important;
+  font-family:'Instrument Serif',Georgia,serif!important;
+  font-size:35px!important;
+  font-weight:400!important;
+  line-height:.95!important;
+  letter-spacing:-.4px!important;
+}
+.welcome-preview-focus>strong small{
+  color:#c1b294!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:11px!important;
+  font-weight:500!important;
+  letter-spacing:.1px!important;
+}
+.welcome-preview-metric>p,
+.welcome-preview-focus>p{
+  color:#b2a995!important;
+  font-family:'DM Sans',sans-serif!important;
+  font-size:11px!important;
+  font-weight:400!important;
+  line-height:1.55!important;
+}
+@media(max-width:760px){
+  .welcome-preview-header h2{font-size:26px!important}
+  .welcome-preview-metric>strong{font-size:57px!important}
+  .welcome-preview-focus>strong{font-size:32px!important}
+}
