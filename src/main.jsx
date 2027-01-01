@@ -1583,7 +1583,7 @@ function App() {
         </form>
       </section>
     </div>}
-    {mode==='cloud'&&<section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 9,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>}
+
 
     <section className="routine-library panel" id="routine-library">
       <div className="routine-library-heading"><div><p className="eyebrow">COMECE COM UM BOM PLANO</p><h2>Biblioteca de rotinas</h2><p>Estruturas simples para sair do zero. Escolha uma rotina e adicione os hábitos à sua lista.</p></div><span className="routine-library-count">04 ROTINAS</span></div>
@@ -1624,27 +1624,7 @@ function App() {
       <p className="daily-plan-note">Edite o horário de cada hábito e salve. Com as notificações ativadas neste dispositivo, você receberá um aviso 5 minutos antes, mesmo com o MetaDay fechado.</p>
       <div className="daily-plan-notification-row"><span>{pushEnabled?'Notificações ativadas neste dispositivo.':'Ative as notificações para receber seus lembretes.'}</span>{mode==='cloud'&&<button type="button" className="daily-plan-link" onClick={pushEnabled?disablePush:enablePush} disabled={pushBusy}>{pushBusy?'Aguarde...':pushEnabled?'Desativar notificações':'Ativar notificações'}</button>}</div>
     </section>
-    <section className={`premium-showcase ${plan==='premium'?'premium-showcase-active':''}`}>
-      <div className="premium-showcase-main">
-        <div className="premium-showcase-heading">
-          <span className="premium-crown"><Crown size={19}/></span>
-          <div><p className="eyebrow">{plan==='premium'?'EXPERIÊNCIA DESBLOQUEADA':'CONHEÇA A EXPERIÊNCIA PREMIUM'}</p><h2>{plan==='premium'?'Seu dia, sem limites.':'Mais espaço para sua evolução.'}</h2></div>
-        </div>
-        <p>{plan==='premium'?'Sua conta tem acesso ao MetaDay Premium. Aproveite a liberdade para organizar todos os seus hábitos e metas.':'Com o MetaDay Premium, você pode organizar quantos hábitos e metas quiser, sem o limite do plano gratuito.'}</p>
-        <div className="premium-benefits">
-          <div><span><Check size={14}/></span><strong>Hábitos ilimitados</strong></div>
-          <div><span><Check size={14}/></span><strong>Metas ilimitadas</strong></div>
-          <div><span><Check size={14}/></span><strong>Lembretes inteligentes de água</strong></div>
-          <div><span><Check size={14}/></span><strong>Todos os recursos do plano Free incluídos</strong></div>
-        </div>
-      </div>
-      <div className="premium-showcase-side">
-        <span className="premium-status"><i/> {plan==='premium'?'PREMIUM ATIVO':'PLANO PREMIUM'}</span>
-        <strong>{plan==='premium'?'Aproveite seu plano':'R$ 9,90'}</strong>
-        <small>{plan==='premium'?'Acesso liberado nesta conta':'por mês · assinatura em preparação'}</small>
-        {plan!=='premium'&&<span className="premium-coming">Assinatura disponível em breve</span>}
-      </div>
-    </section>
+
     {activePage==='home' && <section className="routine-story" aria-labelledby="routine-story-title">
       <div className="routine-story-sticky">
         <p className="eyebrow">UM SISTEMA QUE ACOMPANHA SEU RITMO</p>
@@ -1679,6 +1659,28 @@ function App() {
         <div className="premium-site-benefits"><p className="eyebrow">O QUE ESTÁ INCLUÍDO</p><h2>O essencial, com mais possibilidades.</h2><p>Todos os recursos do plano Free continuam incluídos, com mais espaço para personalizar sua organização.</p><div className="premium-site-benefit-grid"><article><Target size={18}/><strong>Hábitos ilimitados</strong><span>Registre todas as atividades que fazem sentido para sua rotina.</span></article><article><Target size={18}/><strong>Metas ilimitadas</strong><span>Organize diferentes objetivos sem disputar espaço.</span></article><article><Droplets size={18}/><strong>Lembretes de água</strong><span>Escolha intervalos e horários para os avisos.</span></article><article><TrendingUp size={18}/><strong>Visão de evolução</strong><span>Consulte histórico, calendário e relatórios em um só lugar.</span></article></div></div>
         <aside className="premium-site-price"><span className="premium-status"><i/> PLANO PREMIUM</span><p className="eyebrow">VALOR PLANEJADO</p><div className="premium-price-value">R$ 9,90 <small>/ mês</small></div><p>Assinatura recorrente em preparação. A contratação e a cobrança ainda não estão disponíveis.</p><button type="button" className="primary full" onClick={()=>navigatePage('home')}>Voltar ao meu espaço</button><small className="premium-price-note">Você não será cobrado por esta tela.</small></aside>
       </div>
+      {mode==='cloud'&&<section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 9,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>}
+      <section className={`premium-showcase ${plan==='premium'?'premium-showcase-active':''}`}>
+      <div className="premium-showcase-main">
+        <div className="premium-showcase-heading">
+          <span className="premium-crown"><Crown size={19}/></span>
+          <div><p className="eyebrow">{plan==='premium'?'EXPERIÊNCIA DESBLOQUEADA':'CONHEÇA A EXPERIÊNCIA PREMIUM'}</p><h2>{plan==='premium'?'Seu dia, sem limites.':'Mais espaço para sua evolução.'}</h2></div>
+        </div>
+        <p>{plan==='premium'?'Sua conta tem acesso ao MetaDay Premium. Aproveite a liberdade para organizar todos os seus hábitos e metas.':'Com o MetaDay Premium, você pode organizar quantos hábitos e metas quiser, sem o limite do plano gratuito.'}</p>
+        <div className="premium-benefits">
+          <div><span><Check size={14}/></span><strong>Hábitos ilimitados</strong></div>
+          <div><span><Check size={14}/></span><strong>Metas ilimitadas</strong></div>
+          <div><span><Check size={14}/></span><strong>Lembretes inteligentes de água</strong></div>
+          <div><span><Check size={14}/></span><strong>Todos os recursos do plano Free incluídos</strong></div>
+        </div>
+      </div>
+      <div className="premium-showcase-side">
+        <span className="premium-status"><i/> {plan==='premium'?'PREMIUM ATIVO':'PLANO PREMIUM'}</span>
+        <strong>{plan==='premium'?'Aproveite seu plano':'R$ 9,90'}</strong>
+        <small>{plan==='premium'?'Acesso liberado nesta conta':'por mês · assinatura em preparação'}</small>
+        {plan!=='premium'&&<span className="premium-coming">Assinatura disponível em breve</span>}
+      </div>
+    </section>
     </section>}
     <section className="stats-grid" id="overview"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Target/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article>{mode==='cloud'&&<article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article>}</section>
     <section className="content-grid"><div className="panel" id="habits"><div className="panel-heading"><div><p className="eyebrow">CONSISTÊNCIA DIÁRIA</p><h2>Meus hábitos</h2></div><span className="count">{completed}/{data.habits.length} · {plan==='premium'?'Ilimitados':(Math.max(0,5-data.habits.length))+' vagas'}</span></div><div className="metaday-area-art habits-art" data-visual-reveal aria-hidden="true">{activePage === 'habits' && <LazyMetaDayScene type="habits" completed={completed} total={data.habits.length}/>}<span>CONSTÂNCIA COM INTENÇÃO</span></div><form className="add-form" onSubmit={e=>{e.preventDefault();addItem('habits',habitText);setHabitText('')}}><input value={habitText} onChange={e=>setHabitText(e.target.value)} placeholder="Adicionar um hábito..."/><button className="primary" aria-label="Adicionar hábito"><Plus size={18}/></button></form><ItemList kind="habits" items={data.habits}/></div>
