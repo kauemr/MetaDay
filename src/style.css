@@ -3994,3 +3994,58 @@ body.metaday-menu-open {
 .task-reminder-activation button:disabled{opacity:.55;cursor:wait}
 .task-reminder-tag{display:inline-flex;align-items:center;gap:4px;color:#d7bd85}
 @media(max-width:620px){.task-reminder-activation{align-items:flex-start;flex-direction:column}.task-reminder-activation button{width:100%}}
+
+
+/* Logout confirmation uses a full-screen layout to avoid a clipped modal at the previous page scroll position. */
+.modal-overlay.logout-workspace-overlay{
+  position:fixed!important;
+  inset:0!important;
+  z-index:1300!important;
+  display:grid!important;
+  place-items:center!important;
+  width:100%!important;
+  height:100dvh!important;
+  min-height:100dvh!important;
+  padding:0!important;
+  overflow:hidden!important;
+  background:#080d0a!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  overscroll-behavior:contain;
+}
+.modal-overlay.logout-workspace-overlay .logout-modal{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  max-width:none;
+  min-height:100dvh;
+  max-height:none!important;
+  margin:0;
+  padding:clamp(28px,8vh,80px) clamp(20px,8vw,120px);
+  overflow-y:auto;
+  border:0;
+  border-radius:0;
+  box-shadow:none;
+  background:#080d0a;
+  text-align:center;
+  animation:none;
+}
+.modal-overlay.logout-workspace-overlay .modal-close{
+  position:fixed;
+  top:max(16px,env(safe-area-inset-top));
+  right:max(16px,env(safe-area-inset-right));
+  z-index:2;
+}
+.modal-overlay.logout-workspace-overlay .logout-actions{
+  width:min(100%,420px);
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:12px;
+}
+@media(max-width:420px){
+  .modal-overlay.logout-workspace-overlay .logout-actions{
+    grid-template-columns:1fr;
+  }
+}
