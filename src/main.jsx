@@ -1475,7 +1475,7 @@ function App() {
         <button className="primary modal-action" onClick={()=>{const fromDemo=mode==='demo'&&notice.toLowerCase().includes('demonstração');setNotice('');if(fromDemo){setAuthMode('signup');setMode('auth')}}}>{mode==='demo'&&notice.toLowerCase().includes('demonstração')?'Criar conta gratuita':'Entendi'}</button>
       </section>
     </div>}
-    {logoutConfirm && <div className="modal-overlay account-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setLogoutConfirm(false)}}>
+    {logoutConfirm && <div className="modal-overlay account-overlay logout-workspace-overlay" onMouseDown={e=>{if(e.target===e.currentTarget)setLogoutConfirm(false)}}>
       <section className="notice-modal logout-modal" role="dialog" aria-modal="true" aria-labelledby="logout-title">
         <button className="modal-close" onClick={()=>setLogoutConfirm(false)} aria-label="Fechar">×</button>
         <div className="modal-icon"><LogOut size={24}/></div>
