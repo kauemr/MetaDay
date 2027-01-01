@@ -4065,13 +4065,13 @@ body.metaday-menu-open {
   content:"";
   position:absolute;
   inset:0;
-  z-index:0;
+  z-index:1;
   background:linear-gradient(90deg,rgba(12,11,10,.88) 0%,rgba(12,11,10,.66) 48%,rgba(12,11,10,.22) 100%),linear-gradient(0deg,rgba(12,11,10,.38),transparent 65%);
 }
 .routine-story-step-define .define-step-image{
   position:absolute;
   inset:0;
-  z-index:-1;
+  z-index: 0;
   display:block;
   width:100%;
   height:100%;
@@ -4082,7 +4082,7 @@ body.metaday-menu-open {
 .routine-story-step-define h3,
 .routine-story-step-define p{
   position:relative;
-  z-index:1;
+  z-index:2;
 }
 .routine-story-step-define h3{color:#f5eee2;}
 .routine-story-step-define p{color:#e0d8ca;}
@@ -4099,13 +4099,13 @@ body.metaday-menu-open {
   content:"";
   position:absolute;
   inset:0;
-  z-index:0;
+  z-index:1;
   background:linear-gradient(90deg,rgba(12,11,10,.88) 0%,rgba(12,11,10,.66) 48%,rgba(12,11,10,.22) 100%),linear-gradient(0deg,rgba(12,11,10,.38),transparent 65%);
 }
 .routine-story-step-practice .practice-step-image{
   position:absolute;
   inset:0;
-  z-index:-1;
+  z-index: 0;
   display:block;
   width:100%;
   height:100%;
@@ -4116,7 +4116,7 @@ body.metaday-menu-open {
 .routine-story-step-practice h3,
 .routine-story-step-practice p{
   position:relative;
-  z-index:1;
+  z-index:2;
 }
 .routine-story-step-practice h3{color:#f5eee2;}
 .routine-story-step-practice p{color:#e0d8ca;}
@@ -4133,13 +4133,13 @@ body.metaday-menu-open {
   content:"";
   position:absolute;
   inset:0;
-  z-index:0;
+  z-index:1;
   background:linear-gradient(90deg,rgba(12,11,10,.88) 0%,rgba(12,11,10,.66) 48%,rgba(12,11,10,.22) 100%),linear-gradient(0deg,rgba(12,11,10,.38),transparent 65%);
 }
 .routine-story-step-track .track-step-image{
   position:absolute;
   inset:0;
-  z-index:-1;
+  z-index: 0;
   display:block;
   width:100%;
   height:100%;
@@ -4150,7 +4150,7 @@ body.metaday-menu-open {
 .routine-story-step-track h3,
 .routine-story-step-track p{
   position:relative;
-  z-index:1;
+  z-index:2;
 }
 .routine-story-step-track h3{color:#f5eee2;}
 .routine-story-step-track p{color:#e0d8ca;}
