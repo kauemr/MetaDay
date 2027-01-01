@@ -756,3 +756,122 @@ body::after{
 @media(prefers-reduced-motion:reduce){
   #root .auth-page-editorial{scroll-behavior:auto}
 }
+
+
+/* Login final: conteúdo solto sobre fotografia de paisagem em tela cheia. */
+#root .auth-page-editorial{
+  position:relative!important;
+  isolation:isolate!important;
+  display:flex!important;
+  min-height:100vh!important;
+  min-height:100svh!important;
+  width:100%!important;
+  align-items:center!important;
+  justify-content:flex-start!important;
+  padding:clamp(28px,7vh,76px) clamp(24px,8vw,112px)!important;
+  overflow-x:hidden!important;
+  overflow-y:auto!important;
+  background-color:#11100e!important;
+  background-image:
+    linear-gradient(90deg,rgba(8,9,8,.78) 0%,rgba(8,9,8,.56) 42%,rgba(8,9,8,.12) 100%),
+    linear-gradient(0deg,rgba(8,9,8,.28),rgba(8,9,8,.08)),
+    url("https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=90")!important;
+  background-position:center,center,center!important;
+  background-size:cover,cover,cover!important;
+  background-repeat:no-repeat!important;
+}
+#root .auth-page-editorial::before{
+  content:""!important;
+  position:fixed!important;
+  inset:0!important;
+  z-index:-1!important;
+  background:linear-gradient(90deg,rgba(8,9,8,.16),transparent 72%)!important;
+  pointer-events:none!important;
+}
+#root .auth-card-editorial{
+  position:relative!important;
+  z-index:2!important;
+  display:block!important;
+  width:min(100%,470px)!important;
+  max-width:470px!important;
+  margin:0!important;
+  padding:0!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  backdrop-filter:none!important;
+  -webkit-backdrop-filter:none!important;
+}
+#root .auth-card-editorial .brand-mark{
+  display:none!important;
+}
+#root .auth-card-editorial>.eyebrow{
+  margin:0 0 18px!important;
+  color:#e0c99e!important;
+  text-shadow:0 2px 16px rgba(0,0,0,.5)!important;
+}
+#root .auth-card-editorial h1{
+  margin:0 0 12px!important;
+  color:#fffaf0!important;
+  font-size:clamp(38px,5vw,58px)!important;
+  line-height:1.04!important;
+  text-shadow:0 3px 24px rgba(0,0,0,.48)!important;
+}
+#root .auth-card-editorial>.muted{
+  margin:0 0 30px!important;
+  color:rgba(255,250,240,.88)!important;
+  font-size:15px!important;
+  text-shadow:0 2px 14px rgba(0,0,0,.55)!important;
+}
+#root .auth-card-editorial .auth-form-editorial{
+  display:grid!important;
+  gap:17px!important;
+  width:100%!important;
+}
+#root .auth-card-editorial .auth-form-editorial>label{
+  color:#fffaf0!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.6)!important;
+}
+#root .auth-card-editorial .auth-form-editorial input.auth-input-simple{
+  min-height:52px!important;
+  border:1px solid rgba(255,250,240,.46)!important;
+  border-radius:9px!important;
+  background:rgba(15,15,13,.34)!important;
+  color:#fff!important;
+  box-shadow:0 5px 22px rgba(0,0,0,.12)!important;
+  backdrop-filter:blur(5px)!important;
+  -webkit-backdrop-filter:blur(5px)!important;
+}
+#root .auth-card-editorial .auth-form-editorial input.auth-input-simple::placeholder{
+  color:rgba(255,255,255,.68)!important;
+}
+#root .auth-card-editorial .auth-submit{
+  min-height:52px!important;
+  margin-top:5px!important;
+}
+#root .auth-card-editorial .text-button{
+  display:block!important;
+  width:max-content!important;
+  max-width:100%!important;
+  padding:12px 0 0!important;
+  color:#f0d7a6!important;
+  text-align:left!important;
+  text-shadow:0 2px 12px rgba(0,0,0,.65)!important;
+}
+#root .auth-card-editorial .text-button.muted{
+  color:rgba(255,250,240,.88)!important;
+}
+#root .auth-card-editorial .error,
+#root .auth-card-editorial .auth-success{
+  text-shadow:0 2px 12px rgba(0,0,0,.65)!important;
+}
+@media(max-width:600px){
+  #root .auth-page-editorial{
+    justify-content:center!important;
+    padding:34px 24px!important;
+    background-position:center,center,58% center!important;
+  }
+  #root .auth-card-editorial{width:100%!important;max-width:460px!important}
+  #root .auth-card-editorial h1{font-size:clamp(36px,10vw,48px)!important}
+}
