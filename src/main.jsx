@@ -713,6 +713,7 @@ function App() {
         setNotice('Não foi possível carregar seus dados. Confira sua conexão e tente novamente.');
         return;
       }
+      setNotice(current => current === 'Não foi possível carregar seus dados. Confira sua conexão e tente novamente.' ? '' : current);
       const rows = dashboard.history || [];
       setData(d => ({
         ...d,
