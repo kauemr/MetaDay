@@ -889,3 +889,14 @@ body::after{
     background-size:cover,cover,cover!important;
   }
 }
+
+
+/* Login: remove a atmosfera animada global apenas nesta tela,
+   preservando a fotografia em tela cheia e seu enquadramento. */
+body:has(#root .auth-page-editorial)::before,
+body:has(#root .auth-page-editorial)::after{
+  content:none!important;
+  display:none!important;
+  animation:none!important;
+  background:none!important;
+}
