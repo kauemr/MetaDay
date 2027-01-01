@@ -767,6 +767,20 @@ function App() {
     return () => { active = false; };
   }, [mode, user, calendarViewDate, data.habitCompletions, connectionRefresh]);
 
+  async function startOAuth(provider) {
+    setAuthError('');
+    setAuthSuccess('');
+    setBusy(true);
+    try {
+      const { error } = await supabase.auth.signInWithOAuth({ provider, options: { redirectTo: APP_URL } });
+      if (error) throw error;
+    } catch (err) {
+      const providerName = provider === 'google' ? 'Google' : 'Apple';
+      setAuthError(err.message || ('Não foi possível entrar com ' + providerName + '.'));
+      setBusy(false);
+    }
+  }
+
   async function authenticate(e) {
     e.preventDefault(); setAuthError(''); setAuthSuccess('');
     if (authMode === 'signup') {
@@ -1296,7 +1310,7 @@ function App() {
 
   if (!supabase && mode === 'config-error') return <main className="auth-page"><div className="auth-card config-error-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">METADAY</p><h1>Estamos preparando seu acesso.</h1><p className="muted">Não foi possível conectar o serviço de contas. Seus dados pessoais não serão carregados neste modo. Tente atualizar a página ou use a demonstração para conhecer o aplicativo.</p><button className="primary full" onClick={()=>window.location.reload()}>Tentar novamente</button><button className="text-button muted" onClick={()=>setMode('demo')}>Usar sem conta (sessão temporária)</button></div></main>;
 
-  if (mode === 'auth' && supabase && !user) return <main className="auth-page"><div className="auth-card"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p><form onSubmit={authenticate}><label>E-mail<input type="email" required value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input type="password" required minLength={authMode==='signup'?MIN_NEW_PASSWORD_LENGTH:MIN_LOGIN_PASSWORD_LENGTH} autoComplete={authMode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder={authMode==='signup'?`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`:'Sua senha'}/></label>{authMode==='signup'&&<div className="terms-accept">
+  if (mode === 'auth' && supabase && !user) return <main className="auth-page auth-page-editorial"><div className="auth-card auth-card-editorial"><div className="brand-mark" aria-hidden="true">M</div><p className="eyebrow">ROTINA COM PROPÓSITO</p><h1>Seu dia, no seu ritmo.</h1><p className="muted">Entre para acompanhar seus hábitos e metas.</p>{authMode==='login'&&<div className="auth-socials" aria-label="Outras formas de entrar"><button type="button" className="auth-social-button" onClick={()=>startOAuth('google')} disabled={busy}><span className="auth-social-g" aria-hidden="true">G</span>Continuar com Google</button><button type="button" className="auth-social-button" onClick={()=>startOAuth('apple')} disabled={busy}><span className="auth-social-apple" aria-hidden="true">●</span>Continuar com Apple</button><div className="auth-divider"><span>ou entre com e-mail</span></div></div>}<form className="auth-form-editorial" onSubmit={authenticate}><label>E-mail<input className="auth-input-simple" type="email" required autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} placeholder="voce@email.com"/></label><label>Senha<input className="auth-input-simple" type="password" required minLength={authMode==='signup'?MIN_NEW_PASSWORD_LENGTH:MIN_LOGIN_PASSWORD_LENGTH} autoComplete={authMode==='login'?'current-password':'new-password'} value={password} onChange={e=>setPassword(e.target.value)} placeholder={authMode==='signup'?`Mínimo de ${MIN_NEW_PASSWORD_LENGTH} caracteres`:'Sua senha'}/></label>{authMode==='signup'&&<div className="terms-accept">
   <div className="signup-age-gate">
     <label htmlFor="signup-age-band">Confirmação de idade mínima</label>
     <select id="signup-age-band" required value={ageBand} onChange={e=>{setAgeBand(e.target.value);setAuthError('')}}>
@@ -1332,7 +1346,7 @@ function App() {
     <p><strong>ECA Digital.</strong> A Lei nº 15.211/2025 também deve ser avaliada porque alcança serviços digitais direcionados a crianças e adolescentes ou de acesso provável por esse público. Ela prevê medidas proporcionais de prevenção de riscos, privacidade, segurança e prevenção do uso compulsivo. A classificação de risco e as medidas concretas do MetaDay ainda precisam ser documentadas por análise específica.</p>
     <p><strong>Transparência.</strong> A identificação completa do controlador, o canal externo de privacidade, as bases legais por finalidade e os prazos de retenção ainda precisam ser validados antes da abertura pública ampla.</p>
   </div></details>
-</div>}<button className="primary full" disabled={busy || (authMode==='signup' && (!termsAccepted || !privacyAcknowledged || !getSignupAgeEligibility(ageBand).eligible))}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setPrivacyAcknowledged(false);setAgeBand('');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Usar sem conta (sessão temporária)</button></div></main>;
+</div>}<button className="primary full" disabled={busy || (authMode==='signup' && (!termsAccepted || !privacyAcknowledged || !getSignupAgeEligibility(ageBand).eligible))}>{busy?'Aguarde...':authMode==='login'?'Entrar':'Criar conta'}</button></form>{authError && <p className="error">{authError}</p>}{authSuccess && <p className="auth-success">{authSuccess}</p>}{authMode==='login'&&<button className="text-button muted" onClick={()=>{setAuthMode('forgot');setAuthError('');setAuthSuccess('')}}>Esqueci minha senha</button>}<button className="text-button" onClick={()=>{setAuthMode(authMode==='login'?'signup':'login');setTermsAccepted(false);setPrivacyAcknowledged(false);setAgeBand('');setAuthError('');setAuthSuccess('')}}>{authMode==='login'?'Não tem uma conta? Criar conta':'Já tem uma conta? Entrar'}</button><button className="text-button muted" onClick={()=>setMode('demo')}>Usar sem conta (sessão temporária)</button></div><div className="auth-landscape" aria-label="Paisagem natural ao entardecer"><img src="https://images.unsplash.com/photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=2400&q=88" alt="Paisagem natural de montanhas refletidas em um lago" loading="eager" decoding="async"/><div className="auth-landscape-caption"><span>METADAY</span><span>Um novo dia começa com uma escolha.</span></div></div></main>;
 
   return <main className={`app-shell page-${activePage}`}>
     
