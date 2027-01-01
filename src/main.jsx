@@ -835,7 +835,7 @@ function App() {
       if (mode === 'demo') {
         setNotice(`A demonstração permite testar até 2 ${itemLabel}. Crie sua conta gratuita para organizar até 5 ${itemLabel}, salvar seus dados com segurança e acompanhar seu progresso em outros dispositivos.`);
       } else {
-        setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 14,90/mês, você terá ${itemLabel} ilimitados e lembretes inteligentes de água. A assinatura estará disponível em breve.`);
+        setNotice(`Você chegou ao limite de 5 ${itemLabel} do plano gratuito. No MetaDay Premium, por R$ 9,90/mês, você terá ${itemLabel} ilimitados e lembretes inteligentes de água. A assinatura estará disponível em breve.`);
       }
       return;
     }
@@ -1471,7 +1471,7 @@ function App() {
         <p className="eyebrow">{notice.toLowerCase().includes('limite do plano gratuito') ? 'DESBLOQUEIE MAIS POSSIBILIDADES' : noticeTone === 'success' ? 'CONCLUÍDO' : noticeTone === 'error' ? 'ERRO' : noticeTone === 'warning' ? 'ATENÇÃO' : 'INFORMAÇÃO'}</p>
         <h2 id="notice-title">{notice.toLowerCase().includes('limite do plano gratuito') ? 'Você chegou ao seu limite gratuito' : noticeHeading}</h2>
         <p className="modal-message">{notice}</p>
-        {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Check size={16}/> MetaDay Premium</span><strong>R$ 14,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
+        {notice.toLowerCase().includes('limite do plano gratuito') && <div className="modal-premium"><span><Check size={16}/> MetaDay Premium</span><strong>R$ 9,90 <small>/ mês</small></strong><small>Mais espaço para organizar seus hábitos e metas. Assinatura em preparação.</small></div>}
         <button className="primary modal-action" onClick={()=>{const fromDemo=mode==='demo'&&notice.toLowerCase().includes('demonstração');setNotice('');if(fromDemo){setAuthMode('signup');setMode('auth')}}}>{mode==='demo'&&notice.toLowerCase().includes('demonstração')?'Criar conta gratuita':'Entendi'}</button>
       </section>
     </div>}
@@ -1583,7 +1583,7 @@ function App() {
         </form>
       </section>
     </div>}
-    {mode==='cloud'&&<section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 14,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>}
+    {mode==='cloud'&&<section className="plan-banner"><div><p className="eyebrow">SEU PLANO</p><strong>{plan==='premium'?'Você está no MetaDay Premium':'MetaDay Free — até 5 hábitos'}</strong><span>{plan==='premium'?'Aproveite todos os recursos Premium.':'O essencial para construir sua rotina. O Premium terá hábitos ilimitados e recursos avançados.'}</span></div><div className="plan-price"><strong>{plan==='premium'?'Premium':'R$ 9,90'}</strong><small>{plan==='premium'?'Plano ativo':'por mês · em preparação'}</small></div></section>}
 
     <section className="routine-library panel" id="routine-library">
       <div className="routine-library-heading"><div><p className="eyebrow">COMECE COM UM BOM PLANO</p><h2>Biblioteca de rotinas</h2><p>Estruturas simples para sair do zero. Escolha uma rotina e adicione os hábitos à sua lista.</p></div><span className="routine-library-count">04 ROTINAS</span></div>
@@ -1640,7 +1640,7 @@ function App() {
       </div>
       <div className="premium-showcase-side">
         <span className="premium-status"><i/> {plan==='premium'?'PREMIUM ATIVO':'PLANO PREMIUM'}</span>
-        <strong>{plan==='premium'?'Aproveite seu plano':'R$ 14,90'}</strong>
+        <strong>{plan==='premium'?'Aproveite seu plano':'R$ 9,90'}</strong>
         <small>{plan==='premium'?'Acesso liberado nesta conta':'por mês · assinatura em preparação'}</small>
         {plan!=='premium'&&<span className="premium-coming">Assinatura disponível em breve</span>}
       </div>
@@ -1677,7 +1677,7 @@ function App() {
       </div>
       <div className="premium-site-lower">
         <div className="premium-site-benefits"><p className="eyebrow">O QUE ESTÁ INCLUÍDO</p><h2>O essencial, com mais possibilidades.</h2><p>Todos os recursos do plano Free continuam incluídos, com mais espaço para personalizar sua organização.</p><div className="premium-site-benefit-grid"><article><Target size={18}/><strong>Hábitos ilimitados</strong><span>Registre todas as atividades que fazem sentido para sua rotina.</span></article><article><Target size={18}/><strong>Metas ilimitadas</strong><span>Organize diferentes objetivos sem disputar espaço.</span></article><article><Droplets size={18}/><strong>Lembretes de água</strong><span>Escolha intervalos e horários para os avisos.</span></article><article><TrendingUp size={18}/><strong>Visão de evolução</strong><span>Consulte histórico, calendário e relatórios em um só lugar.</span></article></div></div>
-        <aside className="premium-site-price"><span className="premium-status"><i/> PLANO PREMIUM</span><p className="eyebrow">VALOR PLANEJADO</p><div className="premium-price-value">R$ 14,90 <small>/ mês</small></div><p>Assinatura recorrente em preparação. A contratação e a cobrança ainda não estão disponíveis.</p><button type="button" className="primary full" onClick={()=>navigatePage('home')}>Voltar ao meu espaço</button><small className="premium-price-note">Você não será cobrado por esta tela.</small></aside>
+        <aside className="premium-site-price"><span className="premium-status"><i/> PLANO PREMIUM</span><p className="eyebrow">VALOR PLANEJADO</p><div className="premium-price-value">R$ 9,90 <small>/ mês</small></div><p>Assinatura recorrente em preparação. A contratação e a cobrança ainda não estão disponíveis.</p><button type="button" className="primary full" onClick={()=>navigatePage('home')}>Voltar ao meu espaço</button><small className="premium-price-note">Você não será cobrado por esta tela.</small></aside>
       </div>
     </section>}
     <section className="stats-grid" id="overview"><article className="stat-card"><div className="stat-icon green"><Target/></div><p>Hábitos concluídos</p><strong>{completed}<small> / {data.habits.length}</small></strong><div className="progress"><i style={{width:progress+'%'}}/></div></article><article className="stat-card"><div className="stat-icon purple"><Target/></div><p>Metas em andamento</p><strong>{data.goals.filter(g=>!g.completed).length}<small> restantes</small></strong><span className="stat-foot">Continue no seu ritmo</span></article>{mode==='cloud'&&<article className="stat-card"><div className="stat-icon blue"><Droplets/></div><p>Água hoje</p><strong>{(data.water/1000).toFixed(1).replace('.',',')}<small> L</small></strong><span className="stat-foot">Meta ilustrativa: 2 L</span></article>}</section>
